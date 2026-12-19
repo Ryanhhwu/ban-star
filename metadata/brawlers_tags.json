@@ -1,0 +1,1223 @@
+{
+  "16000000": {
+    "id": 16000000,
+    "name": "SHELLY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000000.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000001": {
+    "id": 16000001,
+    "name": "COLT",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000001.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000002": {
+    "id": 16000002,
+    "name": "BULL",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000002.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000003": {
+    "id": 16000003,
+    "name": "BROCK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000003.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000004": {
+    "id": 16000004,
+    "name": "RICO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000004.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000005": {
+    "id": 16000005,
+    "name": "SPIKE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000005.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000006": {
+    "id": 16000006,
+    "name": "BARLEY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000006.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000007": {
+    "id": 16000007,
+    "name": "JESSIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000007.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000008": {
+    "id": 16000008,
+    "name": "NITA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000008.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000009": {
+    "id": 16000009,
+    "name": "DYNAMIKE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000009.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000010": {
+    "id": 16000010,
+    "name": "EL PRIMO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000010.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000011": {
+    "id": 16000011,
+    "name": "MORTIS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000011.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000012": {
+    "id": 16000012,
+    "name": "CROW",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000012.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000013": {
+    "id": 16000013,
+    "name": "POCO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000013.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000014": {
+    "id": 16000014,
+    "name": "BO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000014.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000015": {
+    "id": 16000015,
+    "name": "PIPER",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000015.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000016": {
+    "id": 16000016,
+    "name": "PAM",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000016.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000017": {
+    "id": 16000017,
+    "name": "TARA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000017.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000018": {
+    "id": 16000018,
+    "name": "DARRYL",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000018.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000019": {
+    "id": 16000019,
+    "name": "PENNY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000019.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000020": {
+    "id": 16000020,
+    "name": "FRANK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000020.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000021": {
+    "id": 16000021,
+    "name": "GENE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000021.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000022": {
+    "id": 16000022,
+    "name": "TICK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000022.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000023": {
+    "id": 16000023,
+    "name": "LEON",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000023.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000024": {
+    "id": 16000024,
+    "name": "ROSA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000024.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000025": {
+    "id": 16000025,
+    "name": "CARL",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000025.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000026": {
+    "id": 16000026,
+    "name": "BIBI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000026.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000027": {
+    "id": 16000027,
+    "name": "8-BIT",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000027.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000028": {
+    "id": 16000028,
+    "name": "SANDY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000028.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000029": {
+    "id": 16000029,
+    "name": "BEA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000029.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000030": {
+    "id": 16000030,
+    "name": "EMZ",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000030.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000031": {
+    "id": 16000031,
+    "name": "MR. P",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000031.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000032": {
+    "id": 16000032,
+    "name": "MAX",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000032.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000034": {
+    "id": 16000034,
+    "name": "JACKY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000034.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000035": {
+    "id": 16000035,
+    "name": "GALE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000035.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000036": {
+    "id": 16000036,
+    "name": "NANI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000036.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000037": {
+    "id": 16000037,
+    "name": "SPROUT",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000037.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000038": {
+    "id": 16000038,
+    "name": "SURGE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000038.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000039": {
+    "id": 16000039,
+    "name": "COLETTE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000039.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000040": {
+    "id": 16000040,
+    "name": "AMBER",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000040.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000041": {
+    "id": 16000041,
+    "name": "LOU",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000041.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000042": {
+    "id": 16000042,
+    "name": "BYRON",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000042.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000043": {
+    "id": 16000043,
+    "name": "EDGAR",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000043.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000044": {
+    "id": 16000044,
+    "name": "RUFFS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000044.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000045": {
+    "id": 16000045,
+    "name": "STU",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000045.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000046": {
+    "id": 16000046,
+    "name": "BELLE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000046.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000047": {
+    "id": 16000047,
+    "name": "SQUEAK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000047.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000048": {
+    "id": 16000048,
+    "name": "GROM",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000048.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000049": {
+    "id": 16000049,
+    "name": "BUZZ",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000049.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000050": {
+    "id": 16000050,
+    "name": "GRIFF",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000050.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000051": {
+    "id": 16000051,
+    "name": "ASH",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000051.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000052": {
+    "id": 16000052,
+    "name": "MEG",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000052.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000053": {
+    "id": 16000053,
+    "name": "LOLA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000053.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000054": {
+    "id": 16000054,
+    "name": "FANG",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000054.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000056": {
+    "id": 16000056,
+    "name": "EVE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000056.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000057": {
+    "id": 16000057,
+    "name": "JANET",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000057.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000058": {
+    "id": 16000058,
+    "name": "BONNIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000058.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000059": {
+    "id": 16000059,
+    "name": "OTIS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000059.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000060": {
+    "id": 16000060,
+    "name": "SAM",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000060.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000061": {
+    "id": 16000061,
+    "name": "GUS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000061.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000062": {
+    "id": 16000062,
+    "name": "BUSTER",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000062.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000063": {
+    "id": 16000063,
+    "name": "CHESTER",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000063.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000064": {
+    "id": 16000064,
+    "name": "GRAY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000064.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000065": {
+    "id": 16000065,
+    "name": "MANDY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000065.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000066": {
+    "id": 16000066,
+    "name": "R-T",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000066.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000067": {
+    "id": 16000067,
+    "name": "WILLOW",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000067.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000068": {
+    "id": 16000068,
+    "name": "MAISIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000068.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000069": {
+    "id": 16000069,
+    "name": "HANK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000069.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000070": {
+    "id": 16000070,
+    "name": "CORDELIUS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000070.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000071": {
+    "id": 16000071,
+    "name": "DOUG",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000071.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000072": {
+    "id": 16000072,
+    "name": "PEARL",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000072.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000073": {
+    "id": 16000073,
+    "name": "CHUCK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000073.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000074": {
+    "id": 16000074,
+    "name": "CHARLIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000074.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000075": {
+    "id": 16000075,
+    "name": "MICO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000075.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000076": {
+    "id": 16000076,
+    "name": "KIT",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000076.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000077": {
+    "id": 16000077,
+    "name": "LARRY & LAWRIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000077.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000078": {
+    "id": 16000078,
+    "name": "MELODIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000078.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000079": {
+    "id": 16000079,
+    "name": "ANGELO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000079.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000080": {
+    "id": 16000080,
+    "name": "DRACO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000080.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000081": {
+    "id": 16000081,
+    "name": "LILY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000081.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000082": {
+    "id": 16000082,
+    "name": "BERRY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000082.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000083": {
+    "id": 16000083,
+    "name": "CLANCY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000083.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000084": {
+    "id": 16000084,
+    "name": "MOE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000084.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000085": {
+    "id": 16000085,
+    "name": "KENJI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000085.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000086": {
+    "id": 16000086,
+    "name": "SHADE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000086.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000087": {
+    "id": 16000087,
+    "name": "JUJU",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000087.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000089": {
+    "id": 16000089,
+    "name": "MEEPLE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000089.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000090": {
+    "id": 16000090,
+    "name": "OLLIE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000090.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000091": {
+    "id": 16000091,
+    "name": "LUMI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000091.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000092": {
+    "id": 16000092,
+    "name": "FINX",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000092.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000093": {
+    "id": 16000093,
+    "name": "JAE-YONG",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000093.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000094": {
+    "id": 16000094,
+    "name": "KAZE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000094.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000095": {
+    "id": 16000095,
+    "name": "ALLI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000095.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000096": {
+    "id": 16000096,
+    "name": "TRUNK",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000096.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000097": {
+    "id": 16000097,
+    "name": "MINA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000097.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000098": {
+    "id": 16000098,
+    "name": "ZIGGY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000098.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000099": {
+    "id": 16000099,
+    "name": "PIERCE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000099.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000100": {
+    "id": 16000100,
+    "name": "GIGI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000100.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000101": {
+    "id": 16000101,
+    "name": "GLOWY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000101.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000102": {
+    "id": 16000102,
+    "name": "SIRIUS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000102.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000103": {
+    "id": 16000103,
+    "name": "NAJIA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000103.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000104": {
+    "id": 16000104,
+    "name": "DAMIAN",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000104.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000105": {
+    "id": 16000105,
+    "name": "STARR NOVA",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000105.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000106": {
+    "id": 16000106,
+    "name": "BOLT",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000106.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000107": {
+    "id": 16000107,
+    "name": "NORI",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000107.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000108": {
+    "id": 16000108,
+    "name": "WENDY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000108.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000109": {
+    "id": 16000109,
+    "name": "COSMO",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000109.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000110": {
+    "id": 16000110,
+    "name": "VINCE",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000110.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000111": {
+    "id": 16000111,
+    "name": "THUNDER FROGS",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000111.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000112": {
+    "id": 16000112,
+    "name": "REY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000112.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  },
+  "16000113": {
+    "id": 16000113,
+    "name": "RUBY",
+    "image_url": "https://cdn.brawlify.com/brawlers/borderless/16000113.png",
+    "tactical_tags": {
+      "wall_break": false,
+      "range": "medium",
+      "role": "damage_dealer"
+    },
+    "needs_review": true
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "updated_at": "2026-12-19T06:58:01.661047+00:00",
+  "maps": [
+    {
+      "event_id": 15000368,
+      "map_name": "Belle's Rock",
+      "mode": "knockout",
+      "total_matches": 1384
+    },
+    {
+      "event_id": 15000011,
+      "map_name": "Undermine",
+      "mode": "gemGrab",
+      "total_matches": 1328
+    },
+    {
+      "event_id": 15000005,
+      "map_name": "Shooting Star",
+      "mode": "bounty",
+      "total_matches": 1324
+    },
+    {
+      "event_id": 15000440,
+      "map_name": "Flaring Phoenix",
+      "mode": "knockout",
+      "total_matches": 1306
+    },
+    {
+      "event_id": 15000548,
+      "map_name": "Out in the Open",
+      "mode": "knockout",
+      "total_matches": 1249
+    },
+    {
+      "event_id": 15000022,
+      "map_name": "Hideout",
+      "mode": "bounty",
+      "total_matches": 1239
+    },
+    {
+      "event_id": 15000007,
+      "map_name": "Hard Rock Mine",
+      "mode": "gemGrab",
+      "total_matches": 1235
+    },
+    {
+      "event_id": 15000019,
+      "map_name": "Safe Zone",
+      "mode": "heist",
+      "total_matches": 1231
+    },
+    {
+      "event_id": 15000053,
+      "map_name": "Hot Potato",
+      "mode": "heist",
+      "total_matches": 1230
+    },
+    {
+      "event_id": 15000010,
+      "map_name": "Gem Fort",
+      "mode": "gemGrab",
+      "total_matches": 1229
+    },
+    {
+      "event_id": 15000082,
+      "map_name": "Layer Cake",
+      "mode": "bounty",
+      "total_matches": 1224
+    },
+    {
+      "event_id": 15000118,
+      "map_name": "Pinball Dreams",
+      "mode": "brawlBall",
+      "total_matches": 1221
+    },
+    {
+      "event_id": 15000115,
+      "map_name": "Double Swoosh",
+      "mode": "gemGrab",
+      "total_matches": 1207
+    },
+    {
+      "event_id": 15000703,
+      "map_name": "New Horizons",
+      "mode": "knockout",
+      "total_matches": 1206
+    },
+    {
+      "event_id": 15000132,
+      "map_name": "Center Stage",
+      "mode": "brawlBall",
+      "total_matches": 1204
+    },
+    {
+      "event_id": 15000050,
+      "map_name": "Sneaky Fields",
+      "mode": "brawlBall",
+      "total_matches": 1194
+    },
+    {
+      "event_id": 15000306,
+      "map_name": "Dueling Beetles",
+      "mode": "hotZone",
+      "total_matches": 1186
+    },
+    {
+      "event_id": 15000018,
+      "map_name": "Kaboom Canyon",
+      "mode": "heist",
+      "total_matches": 1184
+    },
+    {
+      "event_id": 15000083,
+      "map_name": "Dry Season",
+      "mode": "bounty",
+      "total_matches": 1164
+    },
+    {
+      "event_id": 15000300,
+      "map_name": "Ring of Fire",
+      "mode": "hotZone",
+      "total_matches": 1158
+    },
+    {
+      "event_id": 15000293,
+      "map_name": "Parallel Plays",
+      "mode": "hotZone",
+      "total_matches": 1148
+    },
+    {
+      "event_id": 15000025,
+      "map_name": "Triple Dribble",
+      "mode": "brawlBall",
+      "total_matches": 1144
+    },
+    {
+      "event_id": 15000292,
+      "map_name": "Open Business",
+      "mode": "hotZone",
+      "total_matches": 1135
+    },
+    {
+      "event_id": 15000072,
+      "map_name": "Bridge Too Far",
+      "mode": "heist",
+      "total_matches": 1074
+    }
+  ]
+}

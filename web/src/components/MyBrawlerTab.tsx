@@ -1,0 +1,608 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import {
+  BrawlerTagMeta,
+  PlayerBrawlerInfo,
+  PlayerProfileData,
+} from '@/types/brawl';
+import { getBrawlerImageUrl } from '@/lib/bpScoring';
+import { useBrawlerTint } from '@/lib/colorExtract';
+import {
+  BrawlerStaticInfo,
+  getBrawlerStaticInfo,
+  matchesBrawlerSearch,
+  ROLE_LABELS,
+} from '@/lib/zhTwMap';
+import {
+  Check,
+  Filter,
+  Search,
+  Trash2,
+  Trophy,
+  UserCheck,
+  X,
+} from 'lucide-react';
+
+interface MyBrawlerTabProps {
+  profile: PlayerProfileData | null;
+  allBrawlersMeta: BrawlerTagMeta[];
+  onProfileLoaded: (data: PlayerProfileData | null) => void;
+}
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_PLAYER_API_URL || 'http://localhost:8000';
+
+type CountFilter = 'all' | '2' | '1' | '0';
+type RosterSort = 'power' | 'trophies' | 'name';
+
+function MyBrawlerCard({
+  brawler: b,
+  onSelect,
+}: {
+  brawler: PlayerBrawlerInfo;
+  onSelect: (b: PlayerBrawlerInfo) => void;
+}) {
+  const tintGradient = useBrawlerTint(b.id);
+  const readyCount =
+    (b.gadgets.length >= 2 ? 1 : 0) +
+    (b.starPowers.length >= 2 ? 1 : 0) +
+    (b.gears.length >= 2 ? 1 : 0);
+
+  const readinessTitle = `武裝配件 ${b.gadgets.length}/2 • 能力之星 ${b.starPowers.length}/2 • 強化裝置 ${b.gears.length}/2+`;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(b)}
+      style={tintGradient ? { backgroundImage: tintGradient } : undefined}
+      className="brawl-card flex items-center justify-between gap-3 rounded-2xl bg-[#131b33] p-3.5 text-left transition hover:-translate-y-0.5"
+    >
+      {/* Left: Portrait + Name + Level underneath */}
+      <div className="flex min-w-0 items-center gap-3">
+        <img
+          src={getBrawlerImageUrl(b.id)}
+          alt={b.name}
+          className="h-12 w-12 shrink-0 rounded-xl border-2 border-black bg-slate-900 object-cover"
+        />
+        <div className="min-w-0">
+          <div className="truncate text-sm font-black text-white">{b.name}</div>
+          <div className="mt-0.5 text-xs font-bold text-slate-300">
+            Lv.{b.power}
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Trophies + Vertical Checkmarks to the right */}
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="text-right font-mono text-xs font-black text-[#FFC800]">
+          🏆 {b.trophies}
+        </div>
+        {readyCount > 0 && (
+          <div
+            title={readinessTitle}
+            className="flex flex-col items-center justify-center gap-0.5"
+          >
+            {Array.from({ length: readyCount }).map((_, idx) => (
+              <Check key={idx} className="h-3 w-3 stroke-[3] text-[#84cc16]" />
+            ))}
+          </div>
+        )}
+      </div>
+    </button>
+  );
+}
+
+export function MyBrawlerTab({
+  profile,
+  allBrawlersMeta,
+  onProfileLoaded,
+}: MyBrawlerTabProps) {
+  const totalBrawlerCount = allBrawlersMeta.length;
+  const [tagInput, setTagInput] = useState(profile?.tag ?? '');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [levelFilter, setLevelFilter] = useState<
+    'all' | 'max' | 'not_max' | 'locked'
+  >('all');
+  const [gadgetFilter, setGadgetFilter] = useState<CountFilter>('all');
+  const [spFilter, setSpFilter] = useState<CountFilter>('all');
+  const [gearFilter, setGearFilter] = useState<CountFilter>('all');
+  const [selectedRoles, setSelectedRoles] = useState<BrawlerStaticInfo['role'][]>([]);
+  const [rosterSort, setRosterSort] = useState<RosterSort>('power');
+  const [selectedBrawler, setSelectedBrawler] = useState<PlayerBrawlerInfo | null>(null);
+
+  const handleTagChange = (raw: string) => {
+    const sanitized = raw.toUpperCase().replace(/[^#A-Z0-9]/g, '');
+    setTagInput(sanitized);
+  };
+
+  const handleLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = tagInput.trim().toUpperCase();
+    if (!cleaned) return;
+    const normalized = cleaned.startsWith('#') ? cleaned : `#${cleaned}`;
+
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const resp = await fetch(
+        `${API_BASE}/api/player/${encodeURIComponent(normalized)}`
+      );
+      const data = await resp.json();
+      if (!resp.ok) {
+        setErrorMsg(data.error || `查詢失敗 (${resp.status})`);
+      } else {
+        onProfileLoaded(data);
+      }
+    } catch {
+      setErrorMsg(
+        '無法連線至查詢伺服器，請確認已開啟 `py -m src.api_server`。'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleRole = (role: BrawlerStaticInfo['role']) => {
+    setSelectedRoles((prev) =>
+      prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]
+    );
+  };
+
+  const matchCountFilter = (count: number, filter: CountFilter) => {
+    if (filter === 'all') return true;
+    if (filter === '2') return count >= 2;
+    if (filter === '1') return count === 1;
+    return count === 0;
+  };
+
+  const lockedBrawlers = useMemo(() => {
+    if (!profile) return [];
+    const unlockedIds = new Set(profile.brawlers.map((b) => b.id));
+    return allBrawlersMeta
+      .filter((m) => !unlockedIds.has(m.id))
+      .filter((m) => {
+        if (selectedRoles.length > 0) {
+          const role = getBrawlerStaticInfo(m.name, m.tactical_tags).role;
+          if (!selectedRoles.includes(role)) return false;
+        }
+        if (searchQuery.trim() && !matchesBrawlerSearch(m.name, searchQuery)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [profile, allBrawlersMeta, selectedRoles, searchQuery]);
+
+  const totalLockedCount = useMemo(() => {
+    if (!profile) return 0;
+    const unlockedIds = new Set(profile.brawlers.map((b) => b.id));
+    return allBrawlersMeta.filter((m) => !unlockedIds.has(m.id)).length;
+  }, [profile, allBrawlersMeta]);
+
+  const filteredBrawlers = useMemo(() => {
+    if (!profile || levelFilter === 'locked') return [];
+    return profile.brawlers
+      .filter((b) => {
+        if (levelFilter === 'max' && b.power < 11) return false;
+        if (levelFilter === 'not_max' && b.power >= 11) return false;
+        if (!matchCountFilter(b.gadgets.length, gadgetFilter)) return false;
+        if (!matchCountFilter(b.starPowers.length, spFilter)) return false;
+        if (!matchCountFilter(b.gears.length, gearFilter)) return false;
+
+        if (selectedRoles.length > 0) {
+          const role = getBrawlerStaticInfo(b.name).role;
+          if (!selectedRoles.includes(role)) return false;
+        }
+
+        if (searchQuery.trim() && !matchesBrawlerSearch(b.name, searchQuery)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (rosterSort === 'trophies') return b.trophies - a.trophies;
+        if (rosterSort === 'name') return a.name.localeCompare(b.name);
+        return b.power - a.power || b.trophies - a.trophies;
+      });
+  }, [
+    profile,
+    levelFilter,
+    gadgetFilter,
+    spFilter,
+    gearFilter,
+    selectedRoles,
+    searchQuery,
+    rosterSort,
+  ]);
+
+  const maxCount = useMemo(
+    () => profile?.brawlers.filter((b) => b.power >= 11).length ?? 0,
+    [profile]
+  );
+
+  const hasAnyFilter =
+    levelFilter !== 'all' ||
+    gadgetFilter !== 'all' ||
+    spFilter !== 'all' ||
+    gearFilter !== 'all' ||
+    selectedRoles.length > 0;
+
+  return (
+    <div className="space-y-6">
+      {/* Player Tag Lookup Panel */}
+      <section className="brawl-panel rounded-2xl bg-[#131b33] p-5">
+        <form
+          onSubmit={handleLookup}
+          className="flex flex-col gap-3 sm:flex-row sm:items-center"
+        >
+          <div className="relative flex-1">
+            <UserCheck className="absolute left-3.5 top-3 h-4 w-4 text-[#00E5FF]" />
+            <input
+              type="text"
+              lang="en"
+              inputMode="text"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              value={tagInput}
+              onChange={(e) => handleTagChange(e.target.value)}
+              placeholder="輸入 Player Tag（例：#2PP，僅限英文與數字）"
+              className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2.5 pl-10 pr-4 font-mono text-sm font-bold uppercase text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="brawl-btn rounded-xl bg-[#FFC800] px-6 py-2.5 text-sm font-black text-black hover:bg-amber-300 disabled:opacity-50"
+          >
+            {loading ? '查詢中...' : '查詢我的角色'}
+          </button>
+          {profile && (
+            <button
+              type="button"
+              onClick={() => {
+                onProfileLoaded(null);
+                setTagInput('');
+              }}
+              className="brawl-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-700"
+            >
+              <Trash2 className="h-4 w-4" />
+              清除綁定
+            </button>
+          )}
+        </form>
+
+        {errorMsg && (
+          <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-300">
+            {errorMsg}
+          </div>
+        )}
+
+        {profile && (
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-black/50 pt-4 text-sm">
+            <div>
+              <span className="text-xs text-slate-400">玩家名稱：</span>
+              <span className="font-black text-white">{profile.name}</span>
+              <span className="ml-1.5 font-mono text-xs text-slate-400">
+                {profile.tag}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[#FFC800]">
+              <Trophy className="h-4 w-4" />
+              <span className="font-mono font-black">{profile.trophies}</span>
+            </div>
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
+              已解鎖 {profile.brawlers.length}
+              {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} 隻 • 滿等 Lv.11：
+              {maxCount} 隻
+            </div>
+          </div>
+        )}
+      </section>
+
+      {profile && (
+        <>
+          {/* Multi-Filter & Sort Bar */}
+          <div className="brawl-panel space-y-3 rounded-2xl bg-[#131b33] p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="relative flex-1 lg:max-w-xs">
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="搜尋英雄（支援中英文）"
+                  className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {(
+                  [
+                    { key: 'all', label: `已解鎖 (${profile.brawlers.length})` },
+                    { key: 'max', label: `已滿 11 等 (${maxCount})` },
+                    {
+                      key: 'not_max',
+                      label: `未滿 11 等 (${profile.brawlers.length - maxCount})`,
+                    },
+                    { key: 'locked', label: `未解鎖 (${totalLockedCount})` },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => setLevelFilter(item.key)}
+                    className={`brawl-btn rounded-lg px-3 py-1.5 font-bold ${
+                      levelFilter === item.key
+                        ? 'bg-[#00E5FF] text-black'
+                        : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+
+                <span className="mx-1 hidden h-4 w-px bg-slate-700 sm:inline-block" />
+                <span className="text-slate-400">排序：</span>
+                {(
+                  [
+                    { key: 'power', label: '等級' },
+                    { key: 'trophies', label: '獎盃' },
+                    { key: 'name', label: '名稱' },
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.key}
+                    onClick={() => setRosterSort(s.key)}
+                    className={`brawl-btn rounded-lg px-2.5 py-1.5 font-bold ${
+                      rosterSort === s.key
+                        ? 'bg-[#FFC800] text-black'
+                        : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Granular Accessory Filters */}
+            <div className="grid gap-2.5 border-t-2 border-black/50 pt-3 text-xs md:grid-cols-3">
+              {/* Gadgets */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-emerald-300">武裝配件：</span>
+                {(
+                  [
+                    { key: 'all', label: '不限' },
+                    { key: '2', label: '2 個' },
+                    { key: '1', label: '缺 1' },
+                    { key: '0', label: '缺 2' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setGadgetFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      gadgetFilter === opt.key
+                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Star Powers (能力之星) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-[#FFC800]">能力之星：</span>
+                {(
+                  [
+                    { key: 'all', label: '不限' },
+                    { key: '2', label: '2 個' },
+                    { key: '1', label: '缺 1' },
+                    { key: '0', label: '缺 2' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setSpFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      spFilter === opt.key
+                        ? 'border-[#FFC800] bg-[#FFC800]/20 text-[#FFC800]'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Gears */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-[#00E5FF]">強化裝置：</span>
+                {(
+                  [
+                    { key: 'all', label: '不限' },
+                    { key: '2', label: '2+ 個' },
+                    { key: '1', label: '缺 1' },
+                    { key: '0', label: '缺 2' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setGearFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      gearFilter === opt.key
+                        ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Role Filter */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
+              <div className="flex items-center gap-1 text-slate-300">
+                <Filter className="h-3.5 w-3.5 text-[#00E5FF]" />
+                <span>定位：</span>
+              </div>
+              {(Object.keys(ROLE_LABELS) as BrawlerStaticInfo['role'][]).map((role) => {
+                const active = selectedRoles.includes(role);
+                return (
+                  <button
+                    key={role}
+                    onClick={() => toggleRole(role)}
+                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                      active
+                        ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+                    }`}
+                  >
+                    {ROLE_LABELS[role]}
+                  </button>
+                );
+              })}
+              {hasAnyFilter && (
+                <button
+                  onClick={() => {
+                    setLevelFilter('all');
+                    setGadgetFilter('all');
+                    setSpFilter('all');
+                    setGearFilter('all');
+                    setSelectedRoles([]);
+                  }}
+                  className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
+                >
+                  重設篩選
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Simplified Click-to-Expand Roster Grid (or Locked Brawlers) */}
+          <section className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {levelFilter === 'locked'
+              ? lockedBrawlers.map((m) => (
+                  <div
+                    key={m.id}
+                    className="brawl-card flex items-center justify-between gap-3 rounded-2xl bg-[#090d1a] p-3.5 opacity-75"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={getBrawlerImageUrl(m.id)}
+                        alt={m.name}
+                        className="h-12 w-12 shrink-0 rounded-xl border-2 border-black bg-slate-900 object-cover grayscale"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-black text-slate-300">
+                          {m.name}
+                        </div>
+                        <div className="mt-0.5 text-xs text-slate-500">
+                          {ROLE_LABELS[getBrawlerStaticInfo(m.name, m.tactical_tags).role]}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-xl border-2 border-black bg-slate-800 px-2.5 py-1 text-xs font-black text-slate-400">
+                      未解鎖
+                    </span>
+                  </div>
+                ))
+              : filteredBrawlers.map((b) => (
+                  <MyBrawlerCard
+                    key={b.id}
+                    brawler={b}
+                    onSelect={setSelectedBrawler}
+                  />
+                ))}
+          </section>
+        </>
+      )}
+
+      {/* Expanded Detail Modal */}
+      {selectedBrawler && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          onClick={() => setSelectedBrawler(null)}
+        >
+          <div
+            className="brawl-panel w-full max-w-md rounded-2xl bg-[#0d1424] p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={getBrawlerImageUrl(selectedBrawler.id)}
+                  alt={selectedBrawler.name}
+                  className="h-16 w-16 rounded-xl border-2 border-black bg-slate-900 object-cover"
+                />
+                <div>
+                  <h3 className="text-xl font-black text-white">
+                    {selectedBrawler.name}
+                  </h3>
+                  <div className="mt-1 flex items-center gap-2 text-xs">
+                    <span className="rounded-md bg-slate-800 px-2 py-0.5 font-bold text-[#FFC800]">
+                      Lv.{selectedBrawler.power}
+                    </span>
+                    <span className="text-slate-300">
+                      🏆 {selectedBrawler.trophies}（最高 {selectedBrawler.highestTrophies}）
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedBrawler(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs">
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                <div className="mb-1 flex items-center justify-between font-bold text-emerald-300">
+                  <span>武裝配件 (Gadgets)</span>
+                  <span>{selectedBrawler.gadgets.length} / 2</span>
+                </div>
+                <p className="text-slate-200">
+                  {selectedBrawler.gadgets.length > 0
+                    ? selectedBrawler.gadgets.map((g) => g.name).join('、')
+                    : '尚未擁有'}
+                </p>
+              </div>
+
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                <div className="mb-1 flex items-center justify-between font-bold text-[#FFC800]">
+                  <span>能力之星 (Star Powers)</span>
+                  <span>{selectedBrawler.starPowers.length} / 2</span>
+                </div>
+                <p className="text-slate-200">
+                  {selectedBrawler.starPowers.length > 0
+                    ? selectedBrawler.starPowers.map((sp) => sp.name).join('、')
+                    : '尚未擁有'}
+                </p>
+              </div>
+
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                <div className="mb-1 flex items-center justify-between font-bold text-[#00E5FF]">
+                  <span>強化裝置 (Gears)</span>
+                  <span>{selectedBrawler.gears.length} 個</span>
+                </div>
+                <p className="text-slate-200">
+                  {selectedBrawler.gears.length > 0
+                    ? selectedBrawler.gears.map((g) => g.name).join('、')
+                    : '尚未擁有'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

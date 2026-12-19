@@ -1,0 +1,249 @@
+export interface BrawlerStaticInfo {
+  zh: string;
+  role: 'damage_dealer' | 'marksman' | 'assassin' | 'tank' | 'support' | 'controller' | 'artillery';
+  range: 'short' | 'medium' | 'long';
+  wall_break: boolean;
+}
+
+export const ROLE_LABELS: Record<BrawlerStaticInfo['role'], string> = {
+  damage_dealer: '火力輸出',
+  marksman: '神射手',
+  assassin: '刺客',
+  tank: '坦克',
+  support: '輔助',
+  controller: '控場',
+  artillery: '投擲',
+};
+
+export const RANGE_LABELS: Record<BrawlerStaticInfo['range'], string> = {
+  short: '近距離',
+  medium: '中距離',
+  long: '遠距離',
+};
+
+export const MAP_ZH_NAMES: Record<string, string> = {
+  'Out in the Open': '空曠荒野',
+  'New Horizons': '新地平線',
+  'Shooting Star': '射擊之星',
+  'Dueling Beetles': '甲蟲決鬥',
+  'Undermine': '十面埋伏',
+  'Center Stage': '中心舞台',
+  'Pinball Dreams': '夢幻彈珠',
+  'Triple Dribble': '三重威脅',
+  'Bridge Too Far': '遙遠的橋',
+  'Layer Cake': '夾心蛋糕',
+  "Belle's Rock": '搖滾蓓爾',
+  'Belles Rock': '搖滾蓓爾',
+  'Open Business': '開門大吉',
+  'Hard Rock Mine': '堅石礦井',
+  'Double Swoosh': '咻咻作響',
+  'Canal Grande': '大運河',
+  'Safe Zone': '安全區域',
+  'Kaboom Canyon': '轟隆峽谷',
+  'Hot Potato': '燙手山芋',
+  'Ring of Fire': '灼熱火圈',
+  'Parallel Plays': '平行遊戲',
+  'Flaring Phoenix': '烈焰鳳凰',
+  'Goldarm Gulch': '金臂峽谷',
+  'Sneaky Fields': '綠蔭球場',
+  'Beach Ball': '沙灘足球',
+  'Super Beach': '超級沙灘',
+  'Hideout': '草叢迷蹤',
+  'Dry Season': '乾燥季節',
+  'Gem Fort': '寶石要塞',
+  'Last Stop': '終點站',
+  'Acute Angle': '銳角',
+  'Rustic Arcade': '復古街機',
+};
+
+export const BRAWLER_INFO: Record<string, BrawlerStaticInfo> = {
+  SHELLY: { zh: '雪莉', role: 'damage_dealer', range: 'short', wall_break: true },
+  COLT: { zh: '柯爾特', role: 'damage_dealer', range: 'long', wall_break: true },
+  BULL: { zh: '公牛', role: 'tank', range: 'short', wall_break: true },
+  BROCK: { zh: '布洛克', role: 'marksman', range: 'long', wall_break: true },
+  RICO: { zh: '彈射', role: 'damage_dealer', range: 'long', wall_break: false },
+  SPIKE: { zh: '史派克', role: 'damage_dealer', range: 'medium', wall_break: false },
+  BARLEY: { zh: '保力', role: 'artillery', range: 'medium', wall_break: false },
+  JESSIE: { zh: '潔西', role: 'controller', range: 'medium', wall_break: false },
+  NITA: { zh: '妮塔', role: 'damage_dealer', range: 'medium', wall_break: false },
+  DYNAMIKE: { zh: '爆破麥克', role: 'artillery', range: 'medium', wall_break: true },
+  'EL PRIMO': { zh: '艾爾·普里莫', role: 'tank', range: 'short', wall_break: true },
+  MORTIS: { zh: '莫提斯', role: 'assassin', range: 'short', wall_break: false },
+  CROW: { zh: '鴉', role: 'assassin', range: 'long', wall_break: false },
+  POCO: { zh: '波可', role: 'support', range: 'medium', wall_break: false },
+  BO: { zh: '阿渤', role: 'controller', range: 'long', wall_break: true },
+  PIPER: { zh: '派珀', role: 'marksman', range: 'long', wall_break: true },
+  PAM: { zh: '帕姆', role: 'support', range: 'medium', wall_break: false },
+  TARA: { zh: '塔拉', role: 'damage_dealer', range: 'medium', wall_break: true },
+  DARRYL: { zh: '達里爾', role: 'tank', range: 'short', wall_break: false },
+  PENNY: { zh: '佩妮', role: 'controller', range: 'medium', wall_break: false },
+  FRANK: { zh: '弗蘭肯', role: 'tank', range: 'short', wall_break: true },
+  GENE: { zh: '吉恩', role: 'controller', range: 'long', wall_break: true },
+  TICK: { zh: '迪克', role: 'artillery', range: 'long', wall_break: true },
+  LEON: { zh: '里昂', role: 'assassin', range: 'medium', wall_break: false },
+  ROSA: { zh: '羅莎', role: 'tank', range: 'short', wall_break: false },
+  CARL: { zh: '卡爾', role: 'damage_dealer', range: 'medium', wall_break: false },
+  BIBI: { zh: '比比', role: 'tank', range: 'short', wall_break: false },
+  '8-BIT': { zh: '8位元', role: 'damage_dealer', range: 'long', wall_break: false },
+  SANDY: { zh: '沙迪', role: 'controller', range: 'medium', wall_break: false },
+  BEA: { zh: '貝亞', role: 'marksman', range: 'long', wall_break: false },
+  EMZ: { zh: '艾魅', role: 'controller', range: 'medium', wall_break: false },
+  'MR. P': { zh: 'P先生', role: 'controller', range: 'long', wall_break: false },
+  MAX: { zh: '麥克絲', role: 'support', range: 'medium', wall_break: false },
+  JACKY: { zh: '賈姬', role: 'tank', range: 'short', wall_break: false },
+  GALE: { zh: '格爾', role: 'controller', range: 'medium', wall_break: false },
+  NANI: { zh: '納妮', role: 'marksman', range: 'long', wall_break: true },
+  SPROUT: { zh: '芽芽', role: 'artillery', range: 'long', wall_break: false },
+  SURGE: { zh: '瑟奇', role: 'damage_dealer', range: 'medium', wall_break: false },
+  COLETTE: { zh: '柯萊特', role: 'damage_dealer', range: 'long', wall_break: false },
+  AMBER: { zh: '安柏', role: 'controller', range: 'medium', wall_break: false },
+  LOU: { zh: '路', role: 'controller', range: 'long', wall_break: false },
+  BYRON: { zh: '拜倫', role: 'support', range: 'long', wall_break: false },
+  EDGAR: { zh: '艾德加', role: 'assassin', range: 'short', wall_break: false },
+  RUFFS: { zh: '拉夫上校', role: 'support', range: 'long', wall_break: true },
+  STU: { zh: '斯圖', role: 'assassin', range: 'medium', wall_break: true },
+  BELLE: { zh: '貝兒', role: 'marksman', range: 'long', wall_break: false },
+  SQUEAK: { zh: '史奎克', role: 'controller', range: 'medium', wall_break: false },
+  GROM: { zh: '格羅姆', role: 'artillery', range: 'long', wall_break: true },
+  BUZZ: { zh: '巴茲', role: 'assassin', range: 'short', wall_break: false },
+  GRIFF: { zh: '格里夫', role: 'controller', range: 'medium', wall_break: true },
+  ASH: { zh: '阿什', role: 'tank', range: 'short', wall_break: false },
+  MEG: { zh: '梅格', role: 'tank', range: 'medium', wall_break: false },
+  LOLA: { zh: '蘿拉', role: 'damage_dealer', range: 'long', wall_break: false },
+  FANG: { zh: '范', role: 'assassin', range: 'medium', wall_break: false },
+  EVE: { zh: '伊芙', role: 'damage_dealer', range: 'long', wall_break: false },
+  JANET: { zh: '珍妮特', role: 'marksman', range: 'long', wall_break: false },
+  BONNIE: { zh: '邦妮', role: 'marksman', range: 'long', wall_break: false },
+  OTIS: { zh: '奧蒂斯', role: 'controller', range: 'medium', wall_break: false },
+  SAM: { zh: '山姆', role: 'assassin', range: 'short', wall_break: false },
+  GUS: { zh: '格斯', role: 'support', range: 'long', wall_break: false },
+  BUSTER: { zh: '巴斯特', role: 'tank', range: 'short', wall_break: false },
+  CHESTER: { zh: '切斯特', role: 'damage_dealer', range: 'medium', wall_break: true },
+  GRAY: { zh: '葛雷', role: 'support', range: 'long', wall_break: true },
+  MANDY: { zh: '曼迪', role: 'marksman', range: 'long', wall_break: false },
+  'R-T': { zh: 'R-T', role: 'damage_dealer', range: 'long', wall_break: false },
+  WILLOW: { zh: '薇洛', role: 'controller', range: 'medium', wall_break: false },
+  MAISIE: { zh: '梅西', role: 'marksman', range: 'long', wall_break: false },
+  HANK: { zh: '漢克', role: 'tank', range: 'short', wall_break: false },
+  CORDELIUS: { zh: '科迪琉斯', role: 'assassin', range: 'short', wall_break: false },
+  DOUG: { zh: '道格', role: 'support', range: 'short', wall_break: false },
+  PEARL: { zh: '珀爾', role: 'damage_dealer', range: 'medium', wall_break: true },
+  CHUCK: { zh: '查克', role: 'controller', range: 'medium', wall_break: false },
+  CHARLIE: { zh: '查理', role: 'controller', range: 'long', wall_break: false },
+  MICO: { zh: '米科', role: 'assassin', range: 'short', wall_break: false },
+  KIT: { zh: '凱特', role: 'support', range: 'short', wall_break: false },
+  'LARRY & LAWRIE': { zh: '拉里與勞里', role: 'artillery', range: 'medium', wall_break: false },
+  MELODIE: { zh: '梅洛迪', role: 'assassin', range: 'medium', wall_break: false },
+  ANGELO: { zh: '安吉洛', role: 'marksman', range: 'long', wall_break: false },
+  DRACO: { zh: '德拉科', role: 'tank', range: 'short', wall_break: false },
+  LILY: { zh: '莉莉', role: 'assassin', range: 'short', wall_break: false },
+  BERRY: { zh: '貝瑞', role: 'support', range: 'medium', wall_break: false },
+  CLANCY: { zh: '克蘭西', role: 'damage_dealer', range: 'medium', wall_break: false },
+  MOE: { zh: '莫', role: 'damage_dealer', range: 'medium', wall_break: false },
+  KENJI: { zh: '賢治', role: 'assassin', range: 'short', wall_break: false },
+  JUJU: { zh: '朱朱', role: 'artillery', range: 'medium', wall_break: false },
+  SHADE: { zh: '謝德', role: 'assassin', range: 'short', wall_break: false },
+  MEEPLE: { zh: '米普爾', role: 'controller', range: 'medium', wall_break: false },
+  OLLIE: { zh: '奧利', role: 'tank', range: 'short', wall_break: false },
+  FINX: { zh: '芬克斯', role: 'controller', range: 'medium', wall_break: false },
+  LUMI: { zh: '露米', role: 'damage_dealer', range: 'medium', wall_break: false },
+};
+
+export function getMapZhName(englishName: string): string {
+  return MAP_ZH_NAMES[englishName] ?? englishName;
+}
+
+export function getBrawlerStaticInfo(
+  englishName: string,
+  fallback?: { role?: string; range?: string; wall_break?: boolean }
+): BrawlerStaticInfo {
+  const key = englishName.trim().toUpperCase();
+  if (BRAWLER_INFO[key]) {
+    return BRAWLER_INFO[key];
+  }
+  return {
+    zh: englishName,
+    role: (fallback?.role as BrawlerStaticInfo['role']) ?? 'damage_dealer',
+    range: (fallback?.range as BrawlerStaticInfo['range']) ?? 'medium',
+    wall_break: fallback?.wall_break ?? false,
+  };
+}
+
+const HOMOPHONE_GROUPS = [
+  '莉麗利理力里',
+  '貝蓓培佩',
+  '柯科克客可',
+  '爾耳二兒',
+  '斯史思司師絲',
+  '蒂提迪的弟',
+  '羅洛蘿勞盧路',
+  '傑潔結捷',
+  '妮尼泥',
+  '艾愛埃',
+  '梅美魅妹',
+  '安阿暗',
+  '亞雅呀',
+  '拉娜辣',
+  '卡加伽',
+  '布普卜波珀',
+  '特德得',
+  '森生深',
+  '歐奧偶',
+  '吉基極',
+  '索莎沙薩',
+  '塔達大',
+  '麥邁賣',
+  '雷萊來賴',
+  '比畢碧',
+  '帕巴霸',
+  '格葛戈哥',
+  '莫魔墨',
+  '朱啾祝',
+  '謝夏斜',
+  '菲費飛',
+  '露路陸魯',
+  '米密迷',
+  '倫蘭藍',
+  '威薇維微',
+];
+
+const CHAR_TO_CANONICAL = new Map<string, string>();
+for (const group of HOMOPHONE_GROUPS) {
+  const canonical = group[0];
+  for (const ch of group) {
+    CHAR_TO_CANONICAL.set(ch, canonical);
+  }
+}
+
+function normalizeZhHomophone(text: string): string {
+  return Array.from(text.trim())
+    .map((ch) => CHAR_TO_CANONICAL.get(ch) ?? ch)
+    .join('');
+}
+
+export function matchesBrawlerSearch(englishName: string, rawQuery: string): boolean {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return true;
+
+  const en = englishName.toLowerCase();
+  if (en.includes(q)) return true;
+
+  const info = getBrawlerStaticInfo(englishName);
+  const zh = info.zh.toLowerCase();
+  if (zh.includes(q)) return true;
+
+  // Homophone-normalized match (e.g. "雪麗" matches "雪莉", "貝爾" matches "貝兒")
+  const normZh = normalizeZhHomophone(zh);
+  const normQ = normalizeZhHomophone(q);
+  if (normZh.includes(normQ)) return true;
+
+  // Fuzzy character overlap for Chinese queries >= 2 chars
+  const qChars = Array.from(normQ).filter((c) => /[\u4e00-\u9fff]/.test(c));
+  if (qChars.length >= 2) {
+    const zhSet = new Set(Array.from(normZh));
+    const hits = qChars.filter((c) => zhSet.has(c)).length;
+    if (hits / qChars.length >= 0.6) return true;
+  }
+
+  return false;
+}

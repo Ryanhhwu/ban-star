@@ -1,0 +1,242 @@
+import { BrawlerMapStat, ScoredBrawler } from '@/types/brawl';
+
+export type SortMetric =
+  | 'bpScore'
+  | 'win_rate'
+  | 'pick_rate'
+  | 'counterDelta';
+
+export type SortOrder = 'desc' | 'asc';
+
+export const SORT_METRIC_LABELS: Record<SortMetric, string> = {
+  bpScore: '綜合分數',
+  win_rate: '統計勝率',
+  pick_rate: '出場率',
+  counterDelta: '對位克制',
+};
+
+export function getBrawlerImageUrl(id: number): string {
+  return `https://cdn.brawlify.com/brawlers/borderless/${id}.png`;
+}
+
+export function getMapImageUrl(eventId: number): string {
+  return `https://cdn.brawlify.com/maps/regular/${eventId}.png`;
+}
+
+export const MODE_LABELS: Record<
+  string,
+  {
+    label: string;
+    iconId: number;
+    activeBg: string;
+    activeText: string;
+    pageBg: string;
+    pageGradient: string;
+  }
+> = {
+  knockout: {
+    label: '極限淘汰賽',
+    iconId: 48000020,
+    activeBg: '#F59E0B',
+    activeText: '#000000',
+    pageBg: '#161106',
+    pageGradient:
+      'radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.28), transparent 45%), radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.16), transparent 42%)',
+  },
+  bounty: {
+    label: '搶星大作戰',
+    iconId: 48000003,
+    activeBg: '#06B6D4',
+    activeText: '#000000',
+    pageBg: '#05151c',
+    pageGradient:
+      'radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.28), transparent 45%), radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.18), transparent 42%)',
+  },
+  hotZone: {
+    label: '據點搶奪戰',
+    iconId: 48000017,
+    activeBg: '#E11D48',
+    activeText: '#FFFFFF',
+    pageBg: '#1a070d',
+    pageGradient:
+      'radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.30), transparent 45%), radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.18), transparent 42%)',
+  },
+  gemGrab: {
+    label: '寶石爭奪戰',
+    iconId: 48000000,
+    activeBg: '#9333EA',
+    activeText: '#FFFFFF',
+    pageBg: '#12081f',
+    pageGradient:
+      'radial-gradient(circle at 12% 0%, rgba(147, 51, 234, 0.32), transparent 45%), radial-gradient(circle at 88% 12%, rgba(192, 132, 252, 0.18), transparent 42%)',
+  },
+  brawlBall: {
+    label: '亂鬥足球',
+    iconId: 48000005,
+    activeBg: '#2563EB',
+    activeText: '#FFFFFF',
+    pageBg: '#071126',
+    pageGradient:
+      'radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.32), transparent 45%), radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.18), transparent 42%)',
+  },
+  heist: {
+    label: '金庫攻防戰',
+    iconId: 48000002,
+    activeBg: '#EA580C',
+    activeText: '#FFFFFF',
+    pageBg: '#1b0c05',
+    pageGradient:
+      'radial-gradient(circle at 12% 0%, rgba(234, 88, 12, 0.30), transparent 45%), radial-gradient(circle at 88% 12%, rgba(251, 146, 60, 0.18), transparent 42%)',
+  },
+};
+
+export function getModeIconUrl(mode: string): string {
+  const id = MODE_LABELS[mode]?.iconId ?? 48000000;
+  return `https://cdn.brawlify.com/game-modes/regular/${id}.png`;
+}
+
+function wilsonLowerBound(wins: number, total: number, z = 1.96): number {
+  if (total <= 0) return 0;
+  const p = Math.min(1, Math.max(0, wins / total));
+  const z2 = z * z;
+  const denom = 1 + z2 / total;
+  const center = p + z2 / (2 * total);
+  const margin = z * Math.sqrt((p * (1 - p) + z2 / (4 * total)) / total);
+  return Math.max(0, (center - margin) / denom);
+}
+
+function computeRawStrength(
+  b: BrawlerMapStat,
+  counterDelta: number,
+  synergyDelta: number
+): number {
+  if (b.matches <= 0) return 0.45;
+  const pickPenalty = Math.max(0, (0.025 - b.pick_rate) * 1.2);
+  const adjustedWr = Math.min(
+    1,
+    Math.max(0, b.win_rate + counterDelta + 0.5 * synergyDelta)
+  );
+  const priorMatches = 40;
+  const smoothedTotal = b.matches + priorMatches;
+  const smoothedWins = adjustedWr * b.matches + 0.48 * priorMatches;
+  return wilsonLowerBound(smoothedWins, smoothedTotal, 1.96) - pickPenalty;
+}
+
+/**
+ * Normal-Distribution Z-Score Composite Score (Mean = 50, StdDev = 15):
+ * Standardizes all brawlers on the map so scores follow N(50, 15^2),
+ * clamped to [5.0, 99.0].
+ */
+export function scoreBrawlersForDraft(
+  brawlers: BrawlerMapStat[],
+  enemyIds: number[],
+  allyIds: number[],
+  sortBy: SortMetric = 'bpScore',
+  sortOrder: SortOrder = 'desc'
+): ScoredBrawler[] {
+  const pickedSet = new Set([...enemyIds, ...allyIds]);
+
+  const enriched = brawlers.map((b) => {
+    let counterDelta = 0;
+    if (enemyIds.length > 0) {
+      const sum = enemyIds.reduce(
+        (acc, eid) => acc + (b.counters[String(eid)] ?? 0),
+        0
+      );
+      counterDelta = sum / enemyIds.length;
+    }
+
+    let synergyDelta = 0;
+    if (allyIds.length > 0) {
+      const sum = allyIds.reduce(
+        (acc, aid) => acc + (b.synergies[String(aid)] ?? 0),
+        0
+      );
+      synergyDelta = sum / allyIds.length;
+    }
+
+    const raw = computeRawStrength(b, counterDelta, synergyDelta);
+    return { b, counterDelta, synergyDelta, raw };
+  });
+
+  const n = enriched.length || 1;
+  const mean = enriched.reduce((acc, x) => acc + x.raw, 0) / n;
+  const variance =
+    enriched.reduce((acc, x) => acc + (x.raw - mean) ** 2, 0) / n;
+  const stdDev = Math.max(0.005, Math.sqrt(variance));
+
+  return enriched
+    .filter(({ b }) => !pickedSet.has(b.id))
+    .map(({ b, counterDelta, synergyDelta, raw }) => {
+      const z = (raw - mean) / stdDev;
+      const normalScore = Math.min(99.0, Math.max(5.0, Number((50 + 15 * z).toFixed(1))));
+      return {
+        ...b,
+        bpScore: normalScore,
+        counterDelta,
+        synergyDelta,
+      };
+    })
+    .sort((a, b) =>
+      sortOrder === 'desc' ? b[sortBy] - a[sortBy] : a[sortBy] - b[sortBy]
+    );
+}
+
+/**
+ * Logistic Match Win Probability Estimator:
+ * Combines team base win-rate advantage, intra-team synergy, and head-to-head counters.
+ */
+export function estimateMatchWinRate(
+  brawlerMap: Map<number, BrawlerMapStat>,
+  allyIds: number[],
+  enemyIds: number[]
+): number | null {
+  if (allyIds.length === 0 && enemyIds.length === 0) return null;
+
+  const avgBaseAdv = (ids: number[]) => {
+    if (ids.length === 0) return 0;
+    const sum = ids.reduce((acc, id) => {
+      const b = brawlerMap.get(id);
+      return acc + (b ? b.win_rate - 0.5 : 0);
+    }, 0);
+    return sum / ids.length;
+  };
+
+  const avgTeamSynergy = (ids: number[]) => {
+    if (ids.length < 2) return 0;
+    let sum = 0;
+    let count = 0;
+    for (let i = 0; i < ids.length; i++) {
+      const b = brawlerMap.get(ids[i]);
+      if (!b) continue;
+      for (let j = i + 1; j < ids.length; j++) {
+        sum += b.synergies[String(ids[j])] ?? 0;
+        count++;
+      }
+    }
+    return count > 0 ? sum / count : 0;
+  };
+
+  let matchupAdv = 0;
+  if (allyIds.length > 0 && enemyIds.length > 0) {
+    let sum = 0;
+    let count = 0;
+    for (const aid of allyIds) {
+      const ally = brawlerMap.get(aid);
+      if (!ally) continue;
+      for (const eid of enemyIds) {
+        sum += ally.counters[String(eid)] ?? 0;
+        count++;
+      }
+    }
+    matchupAdv = count > 0 ? sum / count : 0;
+  }
+
+  const allyPower = avgBaseAdv(allyIds) + avgTeamSynergy(allyIds);
+  const enemyPower = avgBaseAdv(enemyIds) + avgTeamSynergy(enemyIds);
+  const netAdvantage = allyPower - enemyPower + matchupAdv;
+
+  // Logistic curve (k = 8.0)
+  const prob = 1 / (1 + Math.exp(-8.0 * netAdvantage));
+  return Number((prob * 100).toFixed(1));
+}

@@ -1,0 +1,655 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  BrawlerMapStat,
+  BrawlerTagMeta,
+  MapDetailData,
+  MapIndexData,
+  PlayerProfileData,
+  ScoredBrawler,
+} from '@/types/brawl';
+import {
+  getBrawlerImageUrl,
+  getMapImageUrl,
+  getModeIconUrl,
+  MODE_LABELS,
+  scoreBrawlersForDraft,
+  SORT_METRIC_LABELS,
+  SortMetric,
+  SortOrder,
+} from '@/lib/bpScoring';
+import {
+  BrawlerStaticInfo,
+  getBrawlerStaticInfo,
+  matchesBrawlerSearch,
+  RANGE_LABELS,
+  ROLE_LABELS,
+} from '@/lib/zhTwMap';
+import { DraftBar } from '@/components/DraftBar';
+import { BrawlerModal } from '@/components/BrawlerModal';
+import { BrawlerCard } from '@/components/BrawlerCard';
+import { MyBrawlerTab } from '@/components/MyBrawlerTab';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Crosshair,
+  Eye,
+  EyeOff,
+  Filter,
+  Search,
+} from 'lucide-react';
+
+const PLAYER_GREETINGS = [
+  'Welcome, {name}!',
+  'Draft sharp, {name}!',
+  'Lock it in, {name}!',
+  'Victory awaits, {name}!',
+  'Pick smart, {name}!',
+  'Eyes on Masters, {name}!',
+  'Outdraft them, {name}!',
+  'Good luck, {name}!',
+  'Unstoppable, {name}!',
+  'Bring your A-game, {name}!',
+  'Carry the squad, {name}!',
+  'Easy wins, {name}!',
+  'Star Player, {name}!',
+  'Make it count, {name}!',
+  'Power up, {name}!',
+  'See you on top, {name}!',
+  'Stay sharp, {name}!',
+  'Own the meta, {name}!',
+  'Rank up, {name}!',
+  'Brawl o’clock, {name}!',
+];
+
+export default function HomePage() {
+  const [indexData, setIndexData] = useState<MapIndexData | null>(null);
+  const [selectedMode, setSelectedMode] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
+  const [mapDetail, setMapDetail] = useState<MapDetailData | null>(null);
+  const [tagMetaMap, setTagMetaMap] = useState<Record<string, BrawlerTagMeta>>({});
+
+  // Search, Sort (metric + asc/desc) & Multi-select Filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortMetric>('bpScore');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const [selectedPopularity, setSelectedPopularity] = useState<
+    ('popular' | 'normal' | 'niche')[]
+  >(['popular', 'normal', 'niche']);
+  const [selectedRoles, setSelectedRoles] = useState<BrawlerStaticInfo['role'][]>([]);
+  const [selectedRanges, setSelectedRanges] = useState<BrawlerStaticInfo['range'][]>([]);
+  const [onlyWallBreak, setOnlyWallBreak] = useState(false);
+
+  // Developer inspection toggle for sample counts
+  const [showSampleDebug, setShowSampleDebug] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
+  const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
+
+  const [enemyIds, setEnemyIds] = useState<number[]>([]);
+  const [allyIds, setAllyIds] = useState<number[]>([]);
+  const [activeBrawler, setActiveBrawler] = useState<ScoredBrawler | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('debug') === '1') {
+        setShowSampleDebug(true);
+      }
+      const savedProfile = localStorage.getItem('banstar_player_profile');
+      if (savedProfile) {
+        try {
+          setPlayerProfile(JSON.parse(savedProfile));
+        } catch {}
+      }
+    }
+
+    fetch('/data/maps/index.json')
+      .then((r) => r.json())
+      .then((data: MapIndexData) => {
+        setIndexData(data);
+        if (data.maps.length > 0) {
+          const firstMode = data.maps[0].mode;
+          setSelectedMode(firstMode);
+          setSelectedEventId(data.maps[0].event_id);
+        }
+      });
+
+    fetch('/data/brawlers_tags.json')
+      .then((r) => r.json())
+      .then((data: Record<string, BrawlerTagMeta>) => setTagMetaMap(data))
+      .catch(() => {});
+  }, []);
+
+  const handleProfileLoaded = (data: PlayerProfileData | null) => {
+    setPlayerProfile(data);
+    if (typeof window !== 'undefined') {
+      if (data) {
+        localStorage.setItem('banstar_player_profile', JSON.stringify(data));
+      } else {
+        localStorage.removeItem('banstar_player_profile');
+      }
+    }
+  };
+
+  const myBrawlerPowerMap = useMemo(() => {
+    if (!playerProfile) return null;
+    const map = new Map<number, number>();
+    playerProfile.brawlers.forEach((b) => map.set(b.id, b.power));
+    return map;
+  }, [playerProfile]);
+
+  const availableModes = useMemo(() => {
+    if (!indexData) return [];
+    return Array.from(new Set(indexData.maps.map((m) => m.mode)));
+  }, [indexData]);
+
+  const modeMaps = useMemo(() => {
+    if (!indexData || !selectedMode) return [];
+    return indexData.maps.filter((m) => m.mode === selectedMode);
+  }, [indexData, selectedMode]);
+
+  const handleSelectMode = (mode: string) => {
+    setSelectedMode(mode);
+    const first = indexData?.maps.find((m) => m.mode === mode);
+    if (first) {
+      setSelectedEventId(first.event_id);
+    }
+  };
+
+  const handleSortClick = (metric: SortMetric) => {
+    if (sortBy === metric) {
+      setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));
+    } else {
+      setSortBy(metric);
+      setSortOrder('desc');
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedEventId) return;
+    setEnemyIds([]);
+    setAllyIds([]);
+    fetch(`/data/maps/${selectedEventId}.json`)
+      .then((r) => r.json())
+      .then((data: MapDetailData) => setMapDetail(data));
+  }, [selectedEventId]);
+
+  const brawlerMap = useMemo(() => {
+    const map = new Map<number, BrawlerMapStat>();
+    mapDetail?.brawlers.forEach((b) => map.set(b.id, b));
+    return map;
+  }, [mapDetail]);
+
+  const togglePopularity = (tier: 'popular' | 'normal' | 'niche') => {
+    setSelectedPopularity((prev) =>
+      prev.includes(tier) ? prev.filter((t) => t !== tier) : [...prev, tier]
+    );
+  };
+
+  const toggleRole = (role: BrawlerStaticInfo['role']) => {
+    setSelectedRoles((prev) =>
+      prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]
+    );
+  };
+
+  const toggleRange = (range: BrawlerStaticInfo['range']) => {
+    setSelectedRanges((prev) =>
+      prev.includes(range) ? prev.filter((r) => r !== range) : [...prev, range]
+    );
+  };
+
+  const scoredBrawlers = useMemo(() => {
+    if (!mapDetail) return [];
+    let list = scoreBrawlersForDraft(
+      mapDetail.brawlers,
+      enemyIds,
+      allyIds,
+      sortBy,
+      sortOrder
+    );
+
+    if (selectedPopularity.length < 3) {
+      list = list.filter((b) => {
+        const tier =
+          b.matches > 300 ? 'popular' : b.matches >= 50 ? 'normal' : 'niche';
+        return selectedPopularity.includes(tier);
+      });
+    }
+
+    if (selectedRoles.length > 0 || selectedRanges.length > 0 || onlyWallBreak) {
+      list = list.filter((b) => {
+        const info = getBrawlerStaticInfo(
+          b.name,
+          tagMetaMap[String(b.id)]?.tactical_tags
+        );
+        if (selectedRoles.length > 0 && !selectedRoles.includes(info.role)) return false;
+        if (selectedRanges.length > 0 && !selectedRanges.includes(info.range)) return false;
+        if (onlyWallBreak && !info.wall_break) return false;
+        return true;
+      });
+    }
+
+    if (searchQuery.trim()) {
+      list = list.filter((b) => matchesBrawlerSearch(b.name, searchQuery));
+    }
+    return list;
+  }, [
+    mapDetail,
+    enemyIds,
+    allyIds,
+    sortBy,
+    sortOrder,
+    selectedPopularity,
+    selectedRoles,
+    selectedRanges,
+    onlyWallBreak,
+    searchQuery,
+    tagMetaMap,
+  ]);
+
+  const addEnemy = (id: number) => {
+    if (enemyIds.length < 3 && !enemyIds.includes(id) && !allyIds.includes(id)) {
+      setEnemyIds((prev) => [...prev, id]);
+    }
+  };
+
+  const addAlly = (id: number) => {
+    if (allyIds.length < 2 && !allyIds.includes(id) && !enemyIds.includes(id)) {
+      setAllyIds((prev) => [...prev, id]);
+    }
+  };
+
+  const greetingText = useMemo(() => {
+    if (!playerProfile) return null;
+    const idx = Math.floor(Math.random() * PLAYER_GREETINGS.length);
+    return PLAYER_GREETINGS[idx].replace('{name}', playerProfile.name);
+  }, [playerProfile]);
+
+  const currentModeTheme = MODE_LABELS[selectedMode];
+
+  return (
+    <div
+      className="min-h-screen w-full transition-colors duration-500"
+      style={{
+        backgroundColor: currentModeTheme?.pageBg ?? '#0b1021',
+        backgroundImage: currentModeTheme?.pageGradient,
+      }}
+    >
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {/* Memphis Design Ban Star Header + Tab Switcher */}
+        <header className="mb-6 flex flex-col gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="relative inline-flex items-center">
+              {/* Memphis geometric backdrop */}
+              <div className="relative rounded-2xl border-2 border-black bg-[#FF4D8D] px-6 py-2.5 shadow-[6px_6px_0_#00E5FF,10px_10px_0_#000]">
+                <span className="absolute -left-2 -top-2 h-4 w-4 rounded-full border-2 border-black bg-[#00E5FF]" />
+                <span className="absolute -bottom-2 -right-2 h-4 w-4 rotate-45 border-2 border-black bg-[#A3E635]" />
+                <svg
+                  className="pointer-events-none absolute -right-8 -top-3 h-6 w-12"
+                  viewBox="0 0 48 20"
+                  fill="none"
+                >
+                  <path
+                    d="M2 15 L10 5 L18 15 L26 5 L34 15 L42 5"
+                    stroke="#FFC800"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <h1
+                  className="relative select-none text-5xl tracking-wide text-[#FFC800] sm:text-6xl"
+                  style={{
+                    fontFamily: "'Lilita One', sans-serif",
+                    WebkitTextStroke: '2.5px #000',
+                    textShadow: '3px 3px 0 #000',
+                  }}
+                >
+                  Ban Star
+                </h1>
+              </div>
+            </div>
+
+            {/* Page Tabs */}
+            <nav className="flex items-center gap-2">
+              <button
+                onClick={() => setActiveTab('banpick')}
+                className={`brawl-btn rounded-xl px-4 py-2 text-sm font-black transition ${
+                  activeTab === 'banpick'
+                    ? 'bg-[#FFC800] text-black'
+                    : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
+                }`}
+              >
+                P/B Analysis
+              </button>
+              <button
+                onClick={() => setActiveTab('mybrawler')}
+                className={`brawl-btn rounded-xl px-4 py-2 text-sm font-black transition ${
+                  activeTab === 'mybrawler'
+                    ? 'bg-[#00E5FF] text-black'
+                    : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
+                }`}
+              >
+                My Brawler
+              </button>
+            </nav>
+          </div>
+
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            {greetingText && (
+              <div className="max-w-[240px] truncate rounded-xl border-2 border-black bg-[#9333EA] px-3.5 py-1.5 text-xs font-black text-white shadow-[0_3px_0_#000]">
+                {greetingText}
+              </div>
+            )}
+            {indexData && (
+              <div className="brawl-panel rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300">
+                最後更新：
+                {new Date(indexData.updated_at).toLocaleString('zh-TW', {
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true,
+                })}
+              </div>
+            )}
+          </div>
+        </header>
+
+        {activeTab === 'mybrawler' ? (
+          <MyBrawlerTab
+            profile={playerProfile}
+            allBrawlersMeta={Object.values(tagMetaMap)}
+            onProfileLoaded={handleProfileLoaded}
+          />
+        ) : (
+          <>
+
+      {/* Mode Tabs + 4-Column Map Selector (Clean 4x1 row on desktop) */}
+      <section className="brawl-panel mb-6 rounded-2xl bg-[#131b33] p-4">
+        <div className="mb-4 border-b-2 border-black/60 pb-3">
+          <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+            對戰模式
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            {availableModes.map((mode) => {
+              const meta = MODE_LABELS[mode] ?? {
+                label: mode,
+                iconId: 48000000,
+                activeBg: '#00E5FF',
+                activeText: '#000000',
+              };
+              const isSelected = selectedMode === mode;
+              return (
+                <button
+                  key={mode}
+                  onClick={() => handleSelectMode(mode)}
+                  style={
+                    isSelected
+                      ? { backgroundColor: meta.activeBg, color: meta.activeText }
+                      : undefined
+                  }
+                  className={`brawl-btn flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-black transition ${
+                    isSelected
+                      ? 'ring-2 ring-white'
+                      : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
+                  }`}
+                >
+                  <img
+                    src={getModeIconUrl(mode)}
+                    alt={meta.label}
+                    className="h-5 w-5 shrink-0 object-contain"
+                  />
+                  <span>{meta.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4-Column Grid on Desktop, 2-Column on Mobile/Tablet */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {modeMaps.map((m) => {
+            const active = m.event_id === selectedEventId;
+            return (
+              <button
+                key={m.event_id}
+                onClick={() => setSelectedEventId(m.event_id)}
+                className={`brawl-btn flex items-center gap-3 rounded-xl p-2.5 text-left transition ${
+                  active
+                    ? 'bg-[#1d4ed8] ring-2 ring-[#FFC800]'
+                    : 'bg-[#0f172a] hover:bg-[#1e293b]'
+                }`}
+              >
+                <img
+                  src={getMapImageUrl(m.event_id)}
+                  alt={m.map_name}
+                  className="h-12 w-12 shrink-0 rounded-lg border border-black bg-slate-900 object-cover"
+                />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-black text-white">
+                    {m.map_name}
+                  </div>
+                  {showSampleDebug && (
+                    <div className="mt-0.5 text-[11px] font-semibold text-cyan-300">
+                      樣本：{m.total_matches} 場
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Sticky Cyber Brawl Draft Bar */}
+      <DraftBar
+        enemyIds={enemyIds}
+        allyIds={allyIds}
+        brawlerMap={brawlerMap}
+        onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
+        onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
+        onClearAll={() => {
+          setEnemyIds([]);
+          setAllyIds([]);
+        }}
+      />
+
+      {/* Multi-Filter & Multi-Sort Control Panel */}
+      <section className="brawl-panel my-6 space-y-3 rounded-2xl bg-[#131b33] p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Search */}
+          <div className="relative flex-1 lg:max-w-xs">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="搜尋英雄（支援中英文）"
+              className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
+            />
+          </div>
+
+          {/* Sort Metric (Click again to reverse) & Popularity Filter */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex items-center gap-1.5 text-slate-300">
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#00E5FF]" />
+              <span>排序：</span>
+            </div>
+            {(Object.keys(SORT_METRIC_LABELS) as SortMetric[]).map((metric) => {
+              const isActive = sortBy === metric;
+              return (
+                <button
+                  key={metric}
+                  onClick={() => handleSortClick(metric)}
+                  className={`brawl-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-bold transition ${
+                    isActive
+                      ? 'bg-[#FFC800] text-black'
+                      : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
+                  }`}
+                >
+                  <span>{SORT_METRIC_LABELS[metric]}</span>
+                  {isActive &&
+                    (sortOrder === 'desc' ? (
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    ) : (
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    ))}
+                </button>
+              );
+            })}
+
+            <span className="mx-1 hidden h-4 w-px bg-slate-700 sm:inline-block" />
+
+            <span className="text-slate-300">熱度：</span>
+            {(
+              [
+                { key: 'popular', label: '熱門' },
+                { key: 'normal', label: '一般' },
+                { key: 'niche', label: '冷門' },
+              ] as const
+            ).map((item) => {
+              const active = selectedPopularity.includes(item.key);
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => togglePopularity(item.key)}
+                  className={`brawl-btn rounded-lg px-2.5 py-1.5 font-bold transition ${
+                    active
+                      ? 'bg-[#84cc16] text-black'
+                      : 'bg-[#1e293b] text-slate-400 hover:bg-[#273549]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Multi-Select Tactical Tag Filters: Row 1 = Role, Row 2 = Range & Wall-break */}
+        <div className="space-y-2.5 border-t-2 border-black/50 pt-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 text-slate-300">
+              <Filter className="h-3.5 w-3.5 text-[#00E5FF]" />
+              <span>定位：</span>
+            </div>
+            {(Object.keys(ROLE_LABELS) as BrawlerStaticInfo['role'][]).map((role) => {
+              const active = selectedRoles.includes(role);
+              return (
+                <button
+                  key={role}
+                  onClick={() => toggleRole(role)}
+                  className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                    active
+                      ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                      : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+                  }`}
+                >
+                  {ROLE_LABELS[role]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 text-slate-300">
+              <Crosshair className="h-3.5 w-3.5 text-[#00E5FF]" />
+              <span>射程與破牆：</span>
+            </div>
+            {(Object.keys(RANGE_LABELS) as BrawlerStaticInfo['range'][]).map((range) => {
+              const active = selectedRanges.includes(range);
+              return (
+                <button
+                  key={range}
+                  onClick={() => toggleRange(range)}
+                  className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                    active
+                      ? 'border-[#FFC800] bg-[#FFC800]/20 text-[#FFC800]'
+                      : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+                  }`}
+                >
+                  {RANGE_LABELS[range]}
+                </button>
+              );
+            })}
+
+            <span className="mx-1 h-4 w-px bg-slate-700" />
+            <button
+              onClick={() => setOnlyWallBreak((p) => !p)}
+              className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                onlyWallBreak
+                  ? 'border-rose-400 bg-rose-500/20 text-rose-300'
+                  : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+              }`}
+            >
+              只看可破牆
+            </button>
+
+            {(selectedRoles.length > 0 || selectedRanges.length > 0 || onlyWallBreak) && (
+              <button
+                onClick={() => {
+                  setSelectedRoles([]);
+                  setSelectedRanges([]);
+                  setOnlyWallBreak(false);
+                }}
+                className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
+              >
+                清除標籤篩選
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Supercell Style 5: 3-Column Cyber Brawl Card Grid */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {scoredBrawlers.map((b, idx) => (
+          <BrawlerCard
+            key={b.id}
+            brawler={b}
+            rankIndex={idx}
+            tagMeta={tagMetaMap[String(b.id)]}
+            showSampleDebug={showSampleDebug}
+            myPowerLevel={
+              myBrawlerPowerMap ? (myBrawlerPowerMap.get(b.id) ?? null) : undefined
+            }
+            enemyDisabled={enemyIds.length >= 3}
+            allyDisabled={allyIds.length >= 2}
+            onAddEnemy={addEnemy}
+            onAddAlly={addAlly}
+            onOpenModal={setActiveBrawler}
+          />
+        ))}
+      </section>
+
+      <BrawlerModal
+        brawler={activeBrawler}
+        brawlerMap={brawlerMap}
+        tagMeta={activeBrawler ? tagMetaMap[String(activeBrawler.id)] : undefined}
+        showSampleDebug={showSampleDebug}
+        onClose={() => setActiveBrawler(null)}
+      />
+          </>
+        )}
+
+      <footer className="mt-12 flex flex-col items-center justify-between gap-3 border-t-2 border-black pt-6 text-xs text-slate-500 sm:flex-row">
+        <span>
+          This content is not affiliated with, endorsed, sponsored, or specifically approved by
+          Supercell and Supercell is not responsible for it.
+        </span>
+        <button
+          onClick={() => setShowSampleDebug((p) => !p)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-[11px] text-slate-400 hover:text-slate-200"
+        >
+          {showSampleDebug ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+          {showSampleDebug ? '隱藏樣本數據' : '檢視樣本數據'}
+        </button>
+      </footer>
+      </main>
+    </div>
+  );
+}

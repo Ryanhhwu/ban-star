@@ -1,0 +1,15 @@
+[Unit]
+Description=Ban Star Player Lookup API Proxy
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ban-star
+ExecStart=/home/ubuntu/ban-star/venv/bin/python -m src.api_server
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
