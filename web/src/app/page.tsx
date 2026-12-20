@@ -456,15 +456,15 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Horizontal Map Row */}
-        <div className="flex gap-2.5 overflow-x-auto pb-1">
+        {/* Horizontal Map Row (Vertical cards: larger map image on top + name below) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {modeMaps.map((m) => {
             const active = m.event_id === selectedEventId;
             return (
               <button
                 key={m.event_id}
                 onClick={() => setSelectedEventId(m.event_id)}
-                className={`brawl-btn flex min-w-[175px] flex-1 items-center gap-3 rounded-xl p-2.5 text-left transition ${
+                className={`brawl-btn flex flex-col items-center justify-center gap-2 rounded-xl p-2.5 text-center transition ${
                   active
                     ? 'bg-[#1d4ed8] ring-2 ring-[#FFC800]'
                     : 'bg-[#0f172a] hover:bg-[#1e293b]'
@@ -473,10 +473,12 @@ export default function HomePage() {
                 <img
                   src={getMapImageUrl(m.event_id)}
                   alt={m.map_name}
-                  className="h-12 w-12 shrink-0 rounded-lg border border-black bg-slate-900 object-cover"
+                  className={`w-full rounded-lg border border-black bg-slate-900 object-contain ${
+                    matchMode ? 'h-20' : 'h-28'
+                  }`}
                 />
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-black text-white">
+                <div className="w-full">
+                  <div className="truncate text-xs font-black text-white sm:text-sm">
                     {m.map_name}
                   </div>
                   {showSampleDebug && (
