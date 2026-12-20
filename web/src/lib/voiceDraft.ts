@@ -138,19 +138,22 @@ function extractBrawlersFromSpeech(
   const leftoverChunks = remaining
     .split(/\s+/)
     .map((s) => s.trim())
-    .filter((s) => s.length >= 2);
+    .filter((s) => s.length >= 1);
 
   for (const chunk of leftoverChunks) {
     let textLeft = chunk;
     let guard = 0;
-    while (textLeft.length >= 2 && guard < 4) {
+    while (textLeft.length >= 1 && guard < 4) {
       guard += 1;
       const windows: { text: string; start: number; end: number }[] = [
         { text: textLeft, start: 0, end: textLeft.length },
       ];
-      if (textLeft.length >= 3) {
-        for (let i = 0; i <= textLeft.length - 2; i++) {
-          windows.push({ text: textLeft.slice(i, i + 2), start: i, end: i + 2 });
+      if (textLeft.length >= 2) {
+        for (let i = 0; i <= textLeft.length - 1; i++) {
+          windows.push({ text: textLeft.slice(i, i + 1), start: i, end: i + 1 });
+          if (i <= textLeft.length - 2) {
+            windows.push({ text: textLeft.slice(i, i + 2), start: i, end: i + 2 });
+          }
           if (i <= textLeft.length - 3) {
             windows.push({ text: textLeft.slice(i, i + 3), start: i, end: i + 3 });
           }
@@ -168,9 +171,11 @@ function extractBrawlersFromSpeech(
       for (const win of windows) {
         for (const c of candidates) {
           if (seenIds.has(c.brawler.id)) continue;
-          if (c.pattern.length < 2) continue;
+          if (c.pattern.length === 1 && win.text.length !== 1) continue;
+          if (c.pattern.length > 1 && win.text.length === 1) continue;
           const sim = phoneticSimilarity(win.text, c.pattern);
-          if (sim > bestScore) {
+          const minReq = c.pattern.length === 1 ? 0.85 : bestScore;
+          if (sim > minReq && sim > bestScore) {
             bestScore = sim;
             bestMatch = c.brawler;
             bestStart = win.start;

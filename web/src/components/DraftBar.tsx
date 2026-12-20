@@ -248,13 +248,17 @@ export function DraftBar({
     };
 
     rec.onend = () => {
-      // Auto-restart if user hasn't turned Voice Control off
-      if (voiceActiveRef.current) {
-        try {
-          rec.start();
-        } catch {
-          stopVoice(false);
-        }
+      // Auto-restart with a short delay so Chrome finishes tearing down the session
+      if (voiceActiveRef.current && recognitionRef.current === rec) {
+        setTimeout(() => {
+          if (voiceActiveRef.current && recognitionRef.current === rec) {
+            try {
+              rec.start();
+            } catch {
+              stopVoice(false);
+            }
+          }
+        }, 150);
       }
     };
 
