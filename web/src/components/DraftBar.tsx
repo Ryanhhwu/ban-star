@@ -157,7 +157,7 @@ export function DraftBar({
         const names = action.brawlers.map((b) => b.name).join(', ');
         const prefix =
           action.target === 'enemy' ? '敵方' : action.target === 'ally' ? '我方' : '禁用';
-        setVoiceStatus(`${prefix} +${names}`);
+        setVoiceStatus(`「${transcript}」➔ ${prefix} +${names}`);
       }
     };
 

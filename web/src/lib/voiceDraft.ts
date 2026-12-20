@@ -1,5 +1,9 @@
 import { BrawlerMapStat } from '@/types/brawl';
-import { getBrawlerStaticInfo, matchesBrawlerSearch } from '@/lib/zhTwMap';
+import {
+  getBrawlerStaticInfo,
+  normalizeZhHomophone,
+  SPOKEN_ALIASES,
+} from '@/lib/zhTwMap';
 
 export function playVoiceBeep(kind: 'start' | 'stop' | 'ok'): void {
   if (typeof window === 'undefined') return;
@@ -39,7 +43,7 @@ export function playVoiceBeep(kind: 'start' | 'stop' | 'ok'): void {
       osc.stop(now + 0.09);
     }
   } catch {
-    // Ignore audio errors if blocked by browser autoplay policy
+    // Ignore audio errors
   }
 }
 
@@ -48,25 +52,75 @@ export type VoiceAction =
   | { type: 'clear_all' }
   | { type: 'pick'; target: 'enemy' | 'ally' | 'ban'; brawlers: BrawlerMapStat[] };
 
-function findBestBrawlerMatch(
-  token: string,
+interface MatchCandidate {
+  brawler: BrawlerMapStat;
+  pattern: string;
+  normPattern: string;
+}
+
+function buildCandidates(allBrawlers: BrawlerMapStat[]): MatchCandidate[] {
+  const list: MatchCandidate[] = [];
+  for (const b of allBrawlers) {
+    const en = b.name.toLowerCase();
+    const zh = getBrawlerStaticInfo(b.name).zh.toLowerCase();
+    const aliases = SPOKEN_ALIASES[b.name.toUpperCase()] ?? [];
+
+    const patterns = new Set([en, zh, ...aliases.map((a) => a.toLowerCase())]);
+    for (const p of patterns) {
+      if (p.length >= 1) {
+        list.push({
+          brawler: b,
+          pattern: p,
+          normPattern: normalizeZhHomophone(p),
+        });
+      }
+    }
+  }
+  // Sort longest pattern first so greedy matching prefers full names
+  return list.sort((a, b) => b.pattern.length - a.pattern.length);
+}
+
+/**
+ * Extracts multiple brawlers from a continuous Chinese/English transcript
+ * even when there are no spaces between brawler names (e.g. "雪莉莫提斯貝兒").
+ */
+function extractBrawlersFromSpeech(
+  phrase: string,
   allBrawlers: BrawlerMapStat[]
-): BrawlerMapStat | null {
-  const cleaned = token.trim();
-  if (!cleaned) return null;
+): BrawlerMapStat[] {
+  const candidates = buildCandidates(allBrawlers);
+  const found: BrawlerMapStat[] = [];
+  const seenIds = new Set<number>();
 
-  const lower = cleaned.toLowerCase();
-  // 1. Exact English or exact Chinese match first
-  for (const b of allBrawlers) {
-    if (b.name.toLowerCase() === lower) return b;
-    if (getBrawlerStaticInfo(b.name).zh.toLowerCase() === lower) return b;
+  // Strip filler words
+  let remaining = phrase
+    .toLowerCase()
+    .replace(/[，,、。.!！?？]/g, ' ')
+    .replace(/(和|跟|與|還有|以及|加上)/g, ' ');
+  let normRemaining = normalizeZhHomophone(remaining);
+
+  // Pass 1: exact English / Chinese / alias substring matches (longest first)
+  for (const c of candidates) {
+    if (seenIds.has(c.brawler.id)) continue;
+    if (remaining.includes(c.pattern)) {
+      seenIds.add(c.brawler.id);
+      found.push(c.brawler);
+      remaining = remaining.replace(c.pattern, ' ');
+      normRemaining = normalizeZhHomophone(remaining);
+    }
   }
 
-  // 2. Fuzzy / homophone match via matchesBrawlerSearch
-  for (const b of allBrawlers) {
-    if (matchesBrawlerSearch(b.name, cleaned)) return b;
+  // Pass 2: homophone-normalized substring matches on whatever wasn't matched yet
+  for (const c of candidates) {
+    if (seenIds.has(c.brawler.id)) continue;
+    if (c.normPattern.length >= 2 && normRemaining.includes(c.normPattern)) {
+      seenIds.add(c.brawler.id);
+      found.push(c.brawler);
+      normRemaining = normRemaining.replace(c.normPattern, ' ');
+    }
   }
-  return null;
+
+  return found;
 }
 
 export function parseVoiceCommand(
@@ -77,7 +131,6 @@ export function parseVoiceCommand(
   if (!text) return null;
   const lower = text.toLowerCase();
 
-  // Check voice-off commands
   if (
     /關閉語音|停止語音|關閉麥克風|結束語音|stop voice|close voice|turn off voice/.test(
       lower
@@ -88,7 +141,6 @@ export function parseVoiceCommand(
     return { type: 'stop_voice' };
   }
 
-  // Check clear commands
   if (/^(清空|重選|全部清除|重置|clear)$/.test(lower)) {
     return { type: 'clear_all' };
   }
@@ -96,35 +148,20 @@ export function parseVoiceCommand(
   let target: 'enemy' | 'ally' | 'ban' | null = null;
   let rest = text;
 
-  if (/^(禁用|禁|ban)\s*/i.test(text)) {
+  if (/^(禁用|禁|被禁|ban)\s*/i.test(text)) {
     target = 'ban';
-    rest = text.replace(/^(禁用|禁|ban)\s*/i, '');
-  } else if (/^(敵方|敵人|對手|enemy)\s*/i.test(text)) {
+    rest = text.replace(/^(禁用|禁|被禁|ban)\s*/i, '');
+  } else if (/^(敵方|敵人|對手|對面|enemy)\s*/i.test(text)) {
     target = 'enemy';
-    rest = text.replace(/^(敵方|敵人|對手|enemy)\s*/i, '');
-  } else if (/^(我方|隊友|友方|ally)\s*/i.test(text)) {
+    rest = text.replace(/^(敵方|敵人|對手|對面|enemy)\s*/i, '');
+  } else if (/^(我方|隊友|友方|我們|ally)\s*/i.test(text)) {
     target = 'ally';
-    rest = text.replace(/^(我方|隊友|友方|ally)\s*/i, '');
+    rest = text.replace(/^(我方|隊友|友方|我們|ally)\s*/i, '');
   }
 
   if (!target || !rest.trim()) return null;
 
-  const tokens = rest
-    .split(/[\s,，、和與跟]+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-
-  const matched: BrawlerMapStat[] = [];
-  const seen = new Set<number>();
-
-  for (const tok of tokens) {
-    const found = findBestBrawlerMatch(tok, allBrawlers);
-    if (found && !seen.has(found.id)) {
-      seen.add(found.id);
-      matched.push(found);
-    }
-  }
-
+  const matched = extractBrawlersFromSpeech(rest, allBrawlers);
   if (matched.length === 0) return null;
   return { type: 'pick', target, brawlers: matched };
 }

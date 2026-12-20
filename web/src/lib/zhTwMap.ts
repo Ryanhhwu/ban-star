@@ -180,41 +180,47 @@ export function getBrawlerStaticInfo(
 }
 
 const HOMOPHONE_GROUPS = [
-  '莉麗利理力里',
-  '貝蓓培佩',
-  '柯科克客可',
+  '莉麗利理力里李',
+  '貝蓓培佩倍背',
+  '柯科克客可刻',
   '爾耳二兒',
-  '斯史思司師絲',
-  '蒂提迪的弟',
-  '羅洛蘿勞盧路',
-  '傑潔結捷',
-  '妮尼泥',
-  '艾愛埃',
-  '梅美魅妹',
-  '安阿暗',
-  '亞雅呀',
-  '拉娜辣',
-  '卡加伽',
-  '布普卜波珀',
+  '斯史思司師絲死',
+  '蒂提迪的弟帝',
+  '羅洛蘿勞盧路魯',
+  '傑潔結捷姐',
+  '妮尼泥你',
+  '艾愛埃矮',
+  '梅美魅妹每',
+  '安阿暗按',
+  '亞雅呀壓',
+  '拉娜辣啦',
+  '卡加伽咖',
+  '布普卜波珀破',
   '特德得',
-  '森生深',
+  '森生深升',
   '歐奧偶',
-  '吉基極',
-  '索莎沙薩',
+  '吉基極幾',
+  '索莎沙薩殺',
   '塔達大',
   '麥邁賣',
   '雷萊來賴',
-  '比畢碧',
-  '帕巴霸',
-  '格葛戈哥',
-  '莫魔墨',
-  '朱啾祝',
-  '謝夏斜',
-  '菲費飛',
-  '露路陸魯',
+  '比畢碧筆彼',
+  '帕巴霸八',
+  '格葛戈哥各',
+  '莫魔墨默沒',
+  '朱啾祝豬',
+  '謝夏斜寫',
+  '菲費飛非',
+  '露路陸魯鹿',
   '米密迷',
   '倫蘭藍',
-  '威薇維微',
+  '威薇維微為',
+  '法發',
+  '夫弗福',
+  '鴉壓呀鴨',
+  '珀波破',
+  '恩嗯',
+  '佩培沛',
 ];
 
 const CHAR_TO_CANONICAL = new Map<string, string>();
@@ -225,11 +231,46 @@ for (const group of HOMOPHONE_GROUPS) {
   }
 }
 
-function normalizeZhHomophone(text: string): string {
+export function normalizeZhHomophone(text: string): string {
   return Array.from(text.trim())
     .map((ch) => CHAR_TO_CANONICAL.get(ch) ?? ch)
     .join('');
 }
+
+// Extra Taiwan spoken aliases / common nicknames for voice & search
+export const SPOKEN_ALIASES: Record<string, string[]> = {
+  '8-BIT': ['8比特', '八比特', '八位元'],
+  'EL PRIMO': ['普里莫', '艾爾', '摔角手'],
+  'MR. P': ['p先生', '皮先生', '企鵝'],
+  SPIKE: ['仙人掌', '史派克', '斯派克'],
+  CROW: ['烏鴉', '黑鴉', '鴉'],
+  FRANK: ['法蘭克', '弗蘭肯', '大槌'],
+  AMBER: ['琥珀', '安柏'],
+  LOU: ['小羅', '路'],
+  BELLE: ['貝兒', '蓓爾', '貝爾'],
+  PIPER: ['派珀', '佩珀', '佩佩'],
+  SHELLY: ['雪莉', '雪麗'],
+  MORTIS: ['莫提斯', '莫蒂斯', '鏟子'],
+  BYRON: ['拜倫', '白倫'],
+  EDGAR: ['艾德加', '艾德嘉'],
+  COLT: ['柯爾特', '科爾特'],
+  BROCK: ['布洛克', '布魯克'],
+  DYNAMIKE: ['爆破麥克', '麥克'],
+  TICK: ['迪克', '的克'],
+  BARLEY: ['保力', '酒保'],
+  STU: ['斯圖', '思圖'],
+  GENE: ['吉恩', '基恩'],
+  SANDY: ['沙迪', '山迪'],
+  MAX: ['麥克絲', '麥克斯'],
+  GALE: ['格爾', '蓋爾'],
+  SURGE: ['瑟奇', '色奇'],
+  COLETTE: ['柯萊特', '科萊特'],
+  MELODIE: ['梅洛迪', '美樂蒂'],
+  ANGELO: ['安吉洛', '安傑羅'],
+  KENJI: ['健二', '賢治'],
+  JUJU: ['啾啾', '朱朱'],
+  MEEPLE: ['米普', '米普爾'],
+};
 
 export function matchesBrawlerSearch(englishName: string, rawQuery: string): boolean {
   const q = rawQuery.trim().toLowerCase();
