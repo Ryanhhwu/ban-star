@@ -5,7 +5,7 @@ import { getBrawlerImageUrl } from '@/lib/bpScoring';
 import { useBrawlerTint } from '@/lib/colorExtract';
 import { getBrawlerStaticInfo, ROLE_LABELS } from '@/lib/zhTwMap';
 import { RollingNumber } from '@/components/RollingNumber';
-import { AlertTriangle, Info, Shield, Swords } from 'lucide-react';
+import { AlertTriangle, Ban, Info, Shield, Swords } from 'lucide-react';
 
 interface BrawlerCardProps {
   brawler: ScoredBrawler;
@@ -13,11 +13,14 @@ interface BrawlerCardProps {
   tagMeta?: BrawlerTagMeta;
   showSampleDebug: boolean;
   compact?: boolean;
+  banMode?: boolean;
   myPowerLevel?: number | null; // undefined = not loaded; null = not unlocked; 1..11 = level
   enemyDisabled: boolean;
   allyDisabled: boolean;
+  banDisabled: boolean;
   onAddEnemy: (id: number) => void;
   onAddAlly: (id: number) => void;
+  onAddBan: (id: number) => void;
   onOpenModal: (b: ScoredBrawler) => void;
 }
 
@@ -27,11 +30,14 @@ export function BrawlerCard({
   tagMeta,
   showSampleDebug,
   compact = false,
+  banMode = false,
   myPowerLevel,
   enemyDisabled,
   allyDisabled,
+  banDisabled,
   onAddEnemy,
   onAddAlly,
+  onAddBan,
   onOpenModal,
 }: BrawlerCardProps) {
   const tintGradient = useBrawlerTint(b.id);
@@ -199,28 +205,44 @@ export function BrawlerCard({
 
       {/* Action Buttons */}
       <div className={`flex items-center gap-1.5 ${compact ? 'mt-2' : 'mt-3.5 gap-2'}`}>
-        <button
-          onClick={() => onAddEnemy(b.id)}
-          disabled={enemyDisabled}
-          title="敵方選"
-          className={`brawl-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 text-xs font-black text-white hover:bg-rose-500 disabled:opacity-40 ${
-            compact ? 'py-1.5' : 'py-2'
-          }`}
-        >
-          <Swords className="h-3.5 w-3.5" />
-          {!compact && <span>敵方選</span>}
-        </button>
-        <button
-          onClick={() => onAddAlly(b.id)}
-          disabled={allyDisabled}
-          title="我方選"
-          className={`brawl-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#00E5FF] text-xs font-black text-black hover:bg-cyan-300 disabled:opacity-40 ${
-            compact ? 'py-1.5' : 'py-2'
-          }`}
-        >
-          <Shield className="h-3.5 w-3.5" />
-          {!compact && <span>我方選</span>}
-        </button>
+        {banMode ? (
+          <button
+            onClick={() => onAddBan(b.id)}
+            disabled={banDisabled}
+            title="禁用此角色"
+            className={`brawl-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 text-xs font-black text-black hover:bg-amber-300 disabled:opacity-40 ${
+              compact ? 'py-1.5' : 'py-2'
+            }`}
+          >
+            <Ban className="h-3.5 w-3.5" />
+            {!compact && <span>禁用</span>}
+          </button>
+        ) : (
+          <>
+            <button
+              onClick={() => onAddEnemy(b.id)}
+              disabled={enemyDisabled}
+              title="敵方選"
+              className={`brawl-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 text-xs font-black text-white hover:bg-rose-500 disabled:opacity-40 ${
+                compact ? 'py-1.5' : 'py-2'
+              }`}
+            >
+              <Swords className="h-3.5 w-3.5" />
+              {!compact && <span>敵方選</span>}
+            </button>
+            <button
+              onClick={() => onAddAlly(b.id)}
+              disabled={allyDisabled}
+              title="我方選"
+              className={`brawl-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#00E5FF] text-xs font-black text-black hover:bg-cyan-300 disabled:opacity-40 ${
+                compact ? 'py-1.5' : 'py-2'
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              {!compact && <span>我方選</span>}
+            </button>
+          </>
+        )}
         <button
           onClick={() => onOpenModal(b)}
           className={`brawl-btn rounded-xl bg-[#1e293b] font-bold text-slate-200 hover:bg-[#273549] ${

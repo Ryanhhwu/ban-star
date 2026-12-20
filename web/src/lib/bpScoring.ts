@@ -132,9 +132,10 @@ export function scoreBrawlersForDraft(
   enemyIds: number[],
   allyIds: number[],
   sortBy: SortMetric = 'bpScore',
-  sortOrder: SortOrder = 'desc'
+  sortOrder: SortOrder = 'desc',
+  banIds: number[] = []
 ): ScoredBrawler[] {
-  const pickedSet = new Set([...enemyIds, ...allyIds]);
+  const pickedSet = new Set([...enemyIds, ...allyIds, ...banIds]);
 
   const enriched = brawlers.map((b) => {
     let counterDelta = 0;

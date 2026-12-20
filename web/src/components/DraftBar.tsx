@@ -3,30 +3,45 @@
 import { BrawlerMapStat } from '@/types/brawl';
 import { estimateMatchWinRate, getBrawlerImageUrl } from '@/lib/bpScoring';
 import { RollingNumber } from '@/components/RollingNumber';
-import { RotateCcw, ShieldAlert, TrendingUp, Users, X, Zap } from 'lucide-react';
+import {
+  Ban,
+  RotateCcw,
+  ShieldAlert,
+  TrendingUp,
+  Users,
+  X,
+} from 'lucide-react';
 
 interface DraftBarProps {
   enemyIds: number[];
   allyIds: number[];
+  banIds: number[];
   brawlerMap: Map<number, BrawlerMapStat>;
   matchMode: boolean;
+  banMode: boolean;
   onToggleMatchMode: () => void;
+  onToggleBanMode: () => void;
   onRemoveEnemy: (id: number) => void;
   onRemoveAlly: (id: number) => void;
+  onRemoveBan: (id: number) => void;
   onClearAll: () => void;
 }
 
 export function DraftBar({
   enemyIds,
   allyIds,
+  banIds,
   brawlerMap,
   matchMode,
+  banMode,
   onToggleMatchMode,
+  onToggleBanMode,
   onRemoveEnemy,
   onRemoveAlly,
+  onRemoveBan,
   onClearAll,
 }: DraftBarProps) {
-  const hasAny = enemyIds.length > 0 || allyIds.length > 0;
+  const hasAny = enemyIds.length > 0 || allyIds.length > 0 || banIds.length > 0;
   const estWinRate = estimateMatchWinRate(brawlerMap, allyIds, enemyIds);
 
   const winRateColor =
@@ -126,9 +141,9 @@ export function DraftBar({
           </div>
         </div>
 
-        {/* Right: Estimated Match Win Rate + Clear Button */}
-        <div className="flex items-center justify-between gap-3 border-t border-slate-800 pt-3 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:pt-0">
-          <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#090d1a] px-4 py-2.5 shadow-[0_3px_0_#000]">
+        {/* Right: Estimated Match Win Rate + Switches (對局模式 & 禁用) + Clear */}
+        <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-3 sm:items-end sm:border-t-0 sm:pt-0">
+          <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#090d1a] px-4 py-2 shadow-[0_3px_0_#000]">
             <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
             <div className="text-right">
               <div className="text-[11px] font-bold text-slate-400">系統預估勝率</div>
@@ -138,32 +153,105 @@ export function DraftBar({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Match Mode Left/Right Slider Switch */}
             <button
               type="button"
+              role="switch"
+              aria-checked={matchMode}
               onClick={onToggleMatchMode}
-              className={`brawl-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition ${
-                matchMode
-                  ? 'bg-[#84cc16] text-black'
-                  : 'bg-[#1e293b] text-slate-200 hover:bg-[#273549]'
-              }`}
+              className="inline-flex items-center gap-2 text-xs font-bold text-slate-200"
             >
-              <Zap className="h-3.5 w-3.5" />
-              對局模式
+              <span>對局模式</span>
+              <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  matchMode ? 'bg-[#84cc16]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    matchMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </span>
+            </button>
+
+            {/* Ban Mode Left/Right Slider Switch */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={banMode}
+              onClick={onToggleBanMode}
+              className="inline-flex items-center gap-2 text-xs font-bold text-slate-200"
+            >
+              <span className={banMode ? 'text-amber-300' : ''}>
+                禁用 ({banIds.length}/6)
+              </span>
+              <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  banMode ? 'bg-amber-400' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    banMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </span>
             </button>
 
             {hasAny && (
               <button
                 onClick={onClearAll}
-                className="brawl-btn inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                className="brawl-btn inline-flex items-center gap-1 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                清空重選
+                清空
               </button>
             )}
           </div>
         </div>
       </div>
+
+      {/* Ban Slots Row (shown when Ban Mode is ON or at least 1 brawler is banned) */}
+      {(banMode || banIds.length > 0) && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-3">
+          <div className="flex w-28 items-center gap-1.5 text-xs font-bold text-amber-400">
+            <Ban className="h-4 w-4 shrink-0" />
+            <span>禁用角色 ({banIds.length}/6)</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {[0, 1, 2, 3, 4, 5].map((idx) => {
+              const id = banIds[idx];
+              const brawler = id ? brawlerMap.get(id) : undefined;
+              return brawler ? (
+                <button
+                  key={id}
+                  onClick={() => onRemoveBan(id)}
+                  title={`解除禁用 ${brawler.name}`}
+                  className="group relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border-2 border-amber-400 bg-slate-900"
+                >
+                  <img
+                    src={getBrawlerImageUrl(id)}
+                    alt={brawler.name}
+                    className="h-full w-full object-cover opacity-75 grayscale"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/65 opacity-0 transition group-hover:opacity-100">
+                    <X className="h-4 w-4 text-white" />
+                  </span>
+                </button>
+              ) : (
+                <div
+                  key={`empty-b-${idx}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-amber-400/30 bg-amber-950/15 text-[10px] font-medium text-amber-400/50"
+                >
+                  禁 {idx + 1}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
