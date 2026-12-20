@@ -781,7 +781,7 @@ export default function HomePage() {
           <BrawlerCard
             key={b.id}
             brawler={b}
-            rankIndex={idx}
+            rankIndex={b.sortRank ?? idx}
             tagMeta={tagMetaMap[String(b.id)]}
             showSampleDebug={showSampleDebug}
             compact={matchMode}

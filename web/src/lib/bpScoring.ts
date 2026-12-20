@@ -177,7 +177,7 @@ function computeDraftOrderMap(
 
     if (firstScore >= 0.35) {
       result.set(b.id, 'first');
-    } else if (lastScore >= 0.028) {
+    } else if (best >= 0.045 && lastScore >= 0.045) {
       result.set(b.id, 'last');
     }
   }
@@ -272,7 +272,8 @@ export function scoreBrawlersForDraft(
     })
     .sort((a, b) =>
       sortOrder === 'desc' ? b[sortBy] - a[sortBy] : a[sortBy] - b[sortBy]
-    );
+    )
+    .map((b, i) => ({ ...b, sortRank: i }));
 }
 
 /**

@@ -53,6 +53,7 @@ export interface ScoredBrawler extends BrawlerMapStat {
   counterDelta: number;
   synergyDelta: number;
   draftOrder?: 'first' | 'last' | null;
+  sortRank?: number;
 }
 
 export interface PlayerAccessory {
