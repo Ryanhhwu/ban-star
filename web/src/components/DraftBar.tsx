@@ -1,9 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { BrawlerMapStat } from '@/types/brawl';
+import { BrawlerMapStat, MapIndexEntry } from '@/types/brawl';
 import { estimateMatchWinRate, getBrawlerImageUrl } from '@/lib/bpScoring';
-import { parseVoiceCommand, playVoiceBeep } from '@/lib/voiceDraft';
+import {
+  parseVoiceAlternatives,
+  playVoiceBeep,
+  VoicePrefix,
+} from '@/lib/voiceDraft';
 import { RollingNumber } from '@/components/RollingNumber';
 import {
   Ban,
@@ -20,7 +24,8 @@ interface SpeechRecLike {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+  maxAlternatives: number;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }> & { length: number; isFinal: boolean }> }) => void) | null;
   onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -33,16 +38,26 @@ interface DraftBarProps {
   banIds: number[];
   brawlerMap: Map<number, BrawlerMapStat>;
   allBrawlers: BrawlerMapStat[];
+  allMaps: MapIndexEntry[];
   matchMode: boolean;
   onToggleMatchMode: () => void;
   onAddEnemy: (id: number) => void;
   onAddAlly: (id: number) => void;
   onAddBan: (id: number) => void;
+  onSelectMap: (map: MapIndexEntry) => void;
+  onUndoLast: () => void;
   onRemoveEnemy: (id: number) => void;
   onRemoveAlly: (id: number) => void;
   onRemoveBan: (id: number) => void;
   onClearAll: () => void;
 }
+
+const PREFIX_LABELS: Record<VoicePrefix, string> = {
+  ban: '禁用',
+  enemy: '敵方',
+  ally: '我方',
+  map: '地圖',
+};
 
 export function DraftBar({
   enemyIds,
@@ -50,11 +65,14 @@ export function DraftBar({
   banIds,
   brawlerMap,
   allBrawlers,
+  allMaps,
   matchMode,
   onToggleMatchMode,
   onAddEnemy,
   onAddAlly,
   onAddBan,
+  onSelectMap,
+  onUndoLast,
   onRemoveEnemy,
   onRemoveAlly,
   onRemoveBan,
@@ -65,28 +83,41 @@ export function DraftBar({
 
   const [voiceActive, setVoiceActive] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
+  const [activePrefix, setActivePrefix] = useState<VoicePrefix | null>(null);
   const recognitionRef = useRef<SpeechRecLike | null>(null);
   const voiceActiveRef = useRef(false);
+  const activePrefixRef = useRef<VoicePrefix | null>(null);
 
-  // Keep latest callbacks in refs so speech listener never uses stale closures
   const handlersRef = useRef({
     allBrawlers,
+    allMaps,
     onAddEnemy,
     onAddAlly,
     onAddBan,
+    onSelectMap,
+    onUndoLast,
     onClearAll,
   });
   handlersRef.current = {
     allBrawlers,
+    allMaps,
     onAddEnemy,
     onAddAlly,
     onAddBan,
+    onSelectMap,
+    onUndoLast,
     onClearAll,
+  };
+
+  const updatePrefix = (p: VoicePrefix | null) => {
+    activePrefixRef.current = p;
+    setActivePrefix(p);
   };
 
   const stopVoice = (playTone = true) => {
     voiceActiveRef.current = false;
     setVoiceActive(false);
+    updatePrefix(null);
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -120,17 +151,31 @@ export function DraftBar({
     rec.lang = 'zh-TW';
     rec.continuous = true;
     rec.interimResults = false;
+    rec.maxAlternatives = 5;
 
     rec.onresult = (ev) => {
       const lastIdx = ev.results.length - 1;
       const result = ev.results[lastIdx];
       if (!result || !result.isFinal) return;
-      const transcript = result[0]?.transcript?.trim() ?? '';
-      if (!transcript) return;
 
-      const action = parseVoiceCommand(transcript, handlersRef.current.allBrawlers);
+      const transcripts: string[] = [];
+      for (let i = 0; i < result.length; i++) {
+        const t = result[i]?.transcript?.trim();
+        if (t) transcripts.push(t);
+      }
+      if (transcripts.length === 0) return;
+
+      const action = parseVoiceAlternatives(
+        transcripts,
+        activePrefixRef.current,
+        handlersRef.current.allBrawlers,
+        handlersRef.current.allMaps
+      );
+
       if (!action) {
-        setVoiceStatus(`聽到「${transcript}」（請以 禁用 / 敵方 / 我方 / 關閉 開頭）`);
+        setVoiceStatus(
+          `聽到「${transcripts[0]}」（請說 禁用 / 敵方 / 我方 / 地圖）`
+        );
         return;
       }
 
@@ -143,21 +188,44 @@ export function DraftBar({
       if (action.type === 'clear_all') {
         playVoiceBeep('ok');
         handlersRef.current.onClearAll();
-        setVoiceStatus('已清空選角');
+        setVoiceStatus('已清除所有選角');
+        return;
+      }
+
+      if (action.type === 'undo_last') {
+        playVoiceBeep('ok');
+        handlersRef.current.onUndoLast();
+        setVoiceStatus('已取消上一個操作');
+        return;
+      }
+
+      if (action.type === 'set_prefix') {
+        playVoiceBeep('ok');
+        updatePrefix(action.prefix);
+        setVoiceStatus(`已切換至【${PREFIX_LABELS[action.prefix]}】模式`);
+        return;
+      }
+
+      if (action.type === 'select_map') {
+        playVoiceBeep('ok');
+        updatePrefix(action.nextPrefix);
+        handlersRef.current.onSelectMap(action.map);
+        setVoiceStatus(`「${transcripts[0]}」➔ 切換地圖 ${action.map.map_name}`);
         return;
       }
 
       if (action.type === 'pick') {
         playVoiceBeep('ok');
+        updatePrefix(action.target);
         action.brawlers.forEach((b) => {
           if (action.target === 'enemy') handlersRef.current.onAddEnemy(b.id);
           else if (action.target === 'ally') handlersRef.current.onAddAlly(b.id);
           else handlersRef.current.onAddBan(b.id);
         });
         const names = action.brawlers.map((b) => b.name).join(', ');
-        const prefix =
-          action.target === 'enemy' ? '敵方' : action.target === 'ally' ? '我方' : '禁用';
-        setVoiceStatus(`「${transcript}」➔ ${prefix} +${names}`);
+        setVoiceStatus(
+          `「${transcripts[0]}」➔ ${PREFIX_LABELS[action.target]} +${names}`
+        );
       }
     };
 
@@ -408,8 +476,13 @@ export function DraftBar({
           </div>
 
           {voiceStatus && (
-            <div className="max-w-xs truncate rounded-lg border border-slate-700 bg-[#090d1a] px-2.5 py-1 text-[11px] font-medium text-cyan-200">
-              {voiceStatus}
+            <div className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#090d1a] px-2.5 py-1 text-[11px] font-medium text-cyan-200">
+              {activePrefix && (
+                <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
+                  {PREFIX_LABELS[activePrefix]}
+                </span>
+              )}
+              <span className="max-w-[240px] truncate">{voiceStatus}</span>
             </div>
           )}
         </div>

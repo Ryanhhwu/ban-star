@@ -92,6 +92,9 @@ export default function HomePage() {
   const [enemyIds, setEnemyIds] = useState<number[]>([]);
   const [allyIds, setAllyIds] = useState<number[]>([]);
   const [banIds, setBanIds] = useState<number[]>([]);
+  const [actionHistory, setActionHistory] = useState<
+    { target: 'enemy' | 'ally' | 'ban'; id: number }[]
+  >([]);
   const [activeBrawler, setActiveBrawler] = useState<ScoredBrawler | null>(null);
 
   useEffect(() => {
@@ -175,6 +178,7 @@ export default function HomePage() {
     setEnemyIds([]);
     setAllyIds([]);
     setBanIds([]);
+    setActionHistory([]);
     fetch(`/data/maps/${selectedEventId}.json`)
       .then((r) => r.json())
       .then((data: MapDetailData) => setMapDetail(data));
@@ -276,6 +280,7 @@ export default function HomePage() {
       !banIds.includes(id)
     ) {
       setEnemyIds((prev) => [...prev, id]);
+      setActionHistory((prev) => [...prev, { target: 'enemy', id }]);
     }
   };
 
@@ -287,6 +292,7 @@ export default function HomePage() {
       !banIds.includes(id)
     ) {
       setAllyIds((prev) => [...prev, id]);
+      setActionHistory((prev) => [...prev, { target: 'ally', id }]);
     }
   };
 
@@ -298,7 +304,23 @@ export default function HomePage() {
       !allyIds.includes(id)
     ) {
       setBanIds((prev) => [...prev, id]);
+      setActionHistory((prev) => [...prev, { target: 'ban', id }]);
     }
+  };
+
+  const handleUndoLast = () => {
+    setActionHistory((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1];
+      if (last.target === 'enemy') {
+        setEnemyIds((e) => e.filter((x) => x !== last.id));
+      } else if (last.target === 'ally') {
+        setAllyIds((a) => a.filter((x) => x !== last.id));
+      } else {
+        setBanIds((b) => b.filter((x) => x !== last.id));
+      }
+      return prev.slice(0, -1);
+    });
   };
 
   const greetingText = useMemo(() => {
@@ -500,11 +522,17 @@ export default function HomePage() {
         banIds={banIds}
         brawlerMap={brawlerMap}
         allBrawlers={mapDetail?.brawlers ?? []}
+        allMaps={indexData?.maps ?? []}
         matchMode={matchMode}
         onToggleMatchMode={() => setMatchMode((p) => !p)}
         onAddEnemy={addEnemy}
         onAddAlly={addAlly}
         onAddBan={addBan}
+        onSelectMap={(m) => {
+          setSelectedMode(m.mode);
+          setSelectedEventId(m.event_id);
+        }}
+        onUndoLast={handleUndoLast}
         onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
         onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
         onRemoveBan={(id) => setBanIds((p) => p.filter((x) => x !== id))}
@@ -512,6 +540,7 @@ export default function HomePage() {
           setEnemyIds([]);
           setAllyIds([]);
           setBanIds([]);
+          setActionHistory([]);
         }}
       />
 
