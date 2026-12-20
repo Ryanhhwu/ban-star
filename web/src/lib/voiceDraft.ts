@@ -7,7 +7,7 @@ import {
 } from '@/lib/zhTwMap';
 import { phoneticSimilarity } from '@/lib/pinyinLight';
 
-export type VoicePrefix = 'enemy' | 'ally' | 'ban' | 'map';
+export type VoicePrefix = 'enemy' | 'ally' | 'ban' | 'map' | 'remove';
 
 export function playVoiceBeep(kind: 'start' | 'stop' | 'ok'): void {
   if (typeof window === 'undefined') return;
@@ -57,6 +57,7 @@ export type VoiceAction =
   | { type: 'undo_last' }
   | { type: 'set_prefix'; prefix: VoicePrefix }
   | { type: 'select_map'; map: MapIndexEntry; nextPrefix: VoicePrefix }
+  | { type: 'remove'; brawlers: BrawlerMapStat[] }
   | {
       type: 'pick';
       target: 'enemy' | 'ally' | 'ban';
@@ -263,6 +264,11 @@ const CANONICAL_PREFIXES: {
     exact: /^(地圖|換地圖|map)\s*/i,
     phoneticTargets: ['地圖'],
   },
+  {
+    prefix: 'remove',
+    exact: /^(移除|刪除|刪掉|拿掉|去掉|remove)\s*/i,
+    phoneticTargets: ['移除', '刪除', '刪掉'],
+  },
 ];
 
 function extractNormalizedPrefix(
@@ -396,11 +402,14 @@ export function parseVoiceAlternatives(
       const score = confidence + (detectedPrefix ? 0.1 : 0) + asrBonus;
       if (score > bestRankScore) {
         bestRankScore = score;
-        bestAction = {
-          type: 'pick',
-          target: nextPrefix,
-          brawlers,
-        };
+        bestAction =
+          nextPrefix === 'remove'
+            ? { type: 'remove', brawlers }
+            : {
+                type: 'pick',
+                target: nextPrefix,
+                brawlers,
+              };
       }
     }
   });

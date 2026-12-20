@@ -12,6 +12,7 @@ import {
 import { RollingNumber } from '@/components/RollingNumber';
 import {
   Ban,
+  HelpCircle,
   Mic,
   MicOff,
   RotateCcw,
@@ -58,6 +59,7 @@ const PREFIX_LABELS: Record<VoicePrefix, string> = {
   enemy: '敵方',
   ally: '我方',
   map: '地圖',
+  remove: '移除',
 };
 
 export function DraftBar({
@@ -85,6 +87,7 @@ export function DraftBar({
   const [voiceActive, setVoiceActive] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
   const [activePrefix, setActivePrefix] = useState<VoicePrefix | null>(null);
+  const [showVoiceHelp, setShowVoiceHelp] = useState(false);
   const recognitionRef = useRef<SpeechRecLike | null>(null);
   const voiceActiveRef = useRef(false);
   const activePrefixRef = useRef<VoicePrefix | null>(null);
@@ -95,6 +98,9 @@ export function DraftBar({
     onAddEnemy,
     onAddAlly,
     onAddBan,
+    onRemoveEnemy,
+    onRemoveAlly,
+    onRemoveBan,
     onSelectMap,
     onUndoLast,
     onClearAll,
@@ -105,6 +111,9 @@ export function DraftBar({
     onAddEnemy,
     onAddAlly,
     onAddBan,
+    onRemoveEnemy,
+    onRemoveAlly,
+    onRemoveBan,
     onSelectMap,
     onUndoLast,
     onClearAll,
@@ -214,6 +223,21 @@ export function DraftBar({
         setVoiceStatus(
           `「${transcripts[0]}」➔ 地圖 ${getMapZhName(action.map.map_name)}`
         );
+        return;
+      }
+
+      if (action.type === 'remove') {
+        playVoiceBeep('ok');
+        updatePrefix('remove');
+        action.brawlers.forEach((b) => {
+          handlersRef.current.onRemoveEnemy(b.id);
+          handlersRef.current.onRemoveAlly(b.id);
+          handlersRef.current.onRemoveBan(b.id);
+        });
+        const names = action.brawlers
+          .map((b) => getBrawlerStaticInfo(b.name).zh)
+          .join('、');
+        setVoiceStatus(`「${transcripts[0]}」➔ 移除 ${names}`);
         return;
       }
 
@@ -451,6 +475,16 @@ export function DraftBar({
               <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setShowVoiceHelp(true)}
+              title="語音控制說明"
+              aria-label="語音控制說明"
+              className="brawl-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#1e293b] text-slate-300 transition hover:bg-[#273549] hover:text-[#FFC800]"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
+
             {/* Match Mode Left/Right Slider Switch */}
             <button
               type="button"
@@ -496,6 +530,64 @@ export function DraftBar({
           )}
         </div>
       </div>
+
+      {showVoiceHelp && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setShowVoiceHelp(false)}
+        >
+          <div
+            className="brawl-panel w-full max-w-md rounded-2xl bg-[#131b33] p-5 text-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between border-b-2 border-black/60 pb-2">
+              <div className="flex items-center gap-2">
+                <Mic className="h-4 w-4 text-[#00E5FF]" />
+                <h3 className="text-base font-black text-[#FFC800]">
+                  語音控制功能說明
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowVoiceHelp(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs leading-relaxed">
+              <p className="text-slate-300">
+                支援<strong className="text-white">中英文混用</strong>與<strong className="text-white">同音字自動矯正</strong>。說出前綴後會維持該模式，直到說出下一個前綴切換。
+              </p>
+
+              <div className="rounded-xl border border-slate-700/80 bg-[#0b1021] p-3">
+                <div className="mb-1.5 font-extrabold text-cyan-300">
+                  前綴模式指令
+                </div>
+                <ul className="space-y-1 text-slate-200">
+                  <li><span className="font-bold text-[#FFC800]">禁用 / ban</span>：加入禁用角色（例：「禁用 雪莉」）</li>
+                  <li><span className="font-bold text-rose-400">敵方 / 對手</span>：加入敵方已選（例：「敵方 柯爾特」）</li>
+                  <li><span className="font-bold text-cyan-300">我方 / 隊友</span>：加入我方隊友（例：「我方 波可」）</li>
+                  <li><span className="font-bold text-amber-300">地圖 / 換地圖</span>：切換地圖（例：「地圖 射擊之星」）</li>
+                  <li><span className="font-bold text-emerald-300">移除 / 刪除</span>：移除指定角色（例：「移除 雪莉」）</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-slate-700/80 bg-[#0b1021] p-3">
+                <div className="mb-1.5 font-extrabold text-cyan-300">
+                  快捷控制指令
+                </div>
+                <ul className="space-y-1 text-slate-200">
+                  <li><span className="font-bold text-white">取消 / 撤銷</span>：撤回上一個選角或禁用</li>
+                  <li><span className="font-bold text-white">清除 / 清空</span>：清空所有已選與禁用角色</li>
+                  <li><span className="font-bold text-white">關閉語音 / 停止</span>：關閉麥克風聆聽</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
