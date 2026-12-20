@@ -473,8 +473,8 @@ export default function HomePage() {
                 <img
                   src={getMapImageUrl(m.event_id)}
                   alt={m.map_name}
-                  className={`w-full rounded-lg border border-black bg-slate-900 object-contain ${
-                    matchMode ? 'h-20' : 'h-28'
+                  className={`w-auto rounded-lg border-2 border-black object-cover ${
+                    matchMode ? 'h-20' : 'h-32'
                   }`}
                 />
                 <div className="w-full">
