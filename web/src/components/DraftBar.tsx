@@ -162,9 +162,15 @@ export function DraftBar({
     };
 
     rec.onerror = (ev) => {
-      if (ev.error === 'not-allowed') {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         stopVoice(false);
-        setVoiceStatus('請允許瀏覽器麥克風權限');
+        setVoiceStatus('無法存取麥克風或語音服務，請改用 Chrome / Edge 開啟');
+      } else if (ev.error === 'network') {
+        stopVoice(false);
+        setVoiceStatus('內嵌瀏覽器無法連線語音辨識服務，請改用 Chrome / Edge');
+      } else if (ev.error === 'audio-capture') {
+        stopVoice(false);
+        setVoiceStatus('找不到麥克風裝置');
       }
     };
 
