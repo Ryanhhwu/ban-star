@@ -97,6 +97,9 @@ export default function HomePage() {
     { target: 'enemy' | 'ally' | 'ban'; id: number }[]
   >([]);
   const [activeBrawler, setActiveBrawler] = useState<ScoredBrawler | null>(null);
+  const [selectedDraftOrders, setSelectedDraftOrders] = useState<
+    ('first' | 'last')[]
+  >([]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -235,6 +238,12 @@ export default function HomePage() {
     );
   };
 
+  const toggleDraftOrder = (order: 'first' | 'last') => {
+    setSelectedDraftOrders((prev) =>
+      prev.includes(order) ? prev.filter((o) => o !== order) : [...prev, order]
+    );
+  };
+
   const scoredBrawlers = useMemo(() => {
     if (fullMapBrawlers.length === 0) return [];
     let list = scoreBrawlersForDraft(
@@ -258,7 +267,12 @@ export default function HomePage() {
       });
     }
 
-    if (selectedRoles.length > 0 || selectedRanges.length > 0 || onlyWallBreak) {
+    if (
+      selectedRoles.length > 0 ||
+      selectedRanges.length > 0 ||
+      onlyWallBreak ||
+      selectedDraftOrders.length > 0
+    ) {
       list = list.filter((b) => {
         const info = getBrawlerStaticInfo(
           b.name,
@@ -267,6 +281,12 @@ export default function HomePage() {
         if (selectedRoles.length > 0 && !selectedRoles.includes(info.role)) return false;
         if (selectedRanges.length > 0 && !selectedRanges.includes(info.range)) return false;
         if (onlyWallBreak && !info.wall_break) return false;
+        if (
+          selectedDraftOrders.length > 0 &&
+          (!b.draftOrder || !selectedDraftOrders.includes(b.draftOrder))
+        ) {
+          return false;
+        }
         return true;
       });
     }
@@ -296,6 +316,7 @@ export default function HomePage() {
     selectedRoles,
     selectedRanges,
     onlyWallBreak,
+    selectedDraftOrders,
     searchQuery,
     tagMetaMap,
     matchMode,
@@ -675,7 +696,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 text-slate-300">
               <Crosshair className="h-3.5 w-3.5 text-[#00E5FF]" />
-              <span>射程與破牆：</span>
+              <span>特性：</span>
             </div>
             {(Object.keys(RANGE_LABELS) as BrawlerStaticInfo['range'][]).map((range) => {
               const active = selectedRanges.includes(range);
@@ -703,15 +724,41 @@ export default function HomePage() {
                   : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
               }`}
             >
-              只看可破牆
+              可破牆
             </button>
 
-            {(selectedRoles.length > 0 || selectedRanges.length > 0 || onlyWallBreak) && (
+            <button
+              onClick={() => toggleDraftOrder('first')}
+              className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                selectedDraftOrders.includes('first')
+                  ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
+                  : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+              }`}
+            >
+              首選
+            </button>
+
+            <button
+              onClick={() => toggleDraftOrder('last')}
+              className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                selectedDraftOrders.includes('last')
+                  ? 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-300'
+                  : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+              }`}
+            >
+              尾選
+            </button>
+
+            {(selectedRoles.length > 0 ||
+              selectedRanges.length > 0 ||
+              onlyWallBreak ||
+              selectedDraftOrders.length > 0) && (
               <button
                 onClick={() => {
                   setSelectedRoles([]);
                   setSelectedRanges([]);
                   setOnlyWallBreak(false);
+                  setSelectedDraftOrders([]);
                 }}
                 className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
               >

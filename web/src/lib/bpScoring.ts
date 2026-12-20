@@ -123,6 +123,32 @@ function computeRawStrength(
   return wilsonLowerBound(smoothedWins, smoothedTotal, 1.96) - pickPenalty;
 }
 
+function classifyDraftOrder(
+  b: BrawlerMapStat,
+  popularPool: BrawlerMapStat[]
+): 'first' | 'last' | null {
+  if (b.matches < 30 || popularPool.length === 0) return null;
+  const deltas: number[] = [];
+  for (const p of popularPool) {
+    if (p.id === b.id) continue;
+    const d = b.counters[String(p.id)];
+    if (d !== undefined) deltas.push(d);
+  }
+  if (deltas.length < 3) return null;
+
+  const worst = Math.min(...deltas);
+  const best = Math.max(...deltas);
+  const negDeltas = deltas.filter((d) => d < 0);
+  const avgNeg =
+    negDeltas.length > 0
+      ? negDeltas.reduce((acc, v) => acc + v, 0) / negDeltas.length
+      : 0;
+
+  if (worst >= -0.035 && avgNeg >= -0.02) return 'first';
+  if (best >= 0.045 && worst <= -0.045) return 'last';
+  return null;
+}
+
 /**
  * Normal-Distribution Z-Score Composite Score (Mean = 50, StdDev = 15):
  * Standardizes all brawlers on the map so scores follow N(50, 15^2),
@@ -137,6 +163,16 @@ export function scoreBrawlersForDraft(
   banIds: number[] = []
 ): ScoredBrawler[] {
   const pickedSet = new Set([...enemyIds, ...allyIds, ...banIds]);
+  const banSet = new Set(banIds);
+  let popularPool = brawlers.filter(
+    (x) => !banSet.has(x.id) && x.matches >= 30 && x.pick_rate >= 0.02
+  );
+  if (popularPool.length < 8) {
+    popularPool = [...brawlers]
+      .filter((x) => !banSet.has(x.id) && x.matches >= 30)
+      .sort((a, b) => b.pick_rate - a.pick_rate)
+      .slice(0, 15);
+  }
 
   const enriched = brawlers.map((b) => {
     let counterDelta = 0;
@@ -194,6 +230,7 @@ export function scoreBrawlersForDraft(
         bpScore: normalScore,
         counterDelta,
         synergyDelta,
+        draftOrder: classifyDraftOrder(b, popularPool),
       };
     })
     .sort((a, b) =>

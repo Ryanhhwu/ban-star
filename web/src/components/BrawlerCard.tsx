@@ -119,6 +119,16 @@ export function BrawlerCard({
                     {compact ? '破' : '破牆'}
                   </span>
                 )}
+                {b.draftOrder === 'first' && (
+                  <span className="rounded border border-emerald-400/40 bg-emerald-500/20 px-1 py-0 text-[9px] font-bold text-emerald-300">
+                    {compact ? '首' : '首選'}
+                  </span>
+                )}
+                {b.draftOrder === 'last' && (
+                  <span className="rounded border border-fuchsia-400/40 bg-fuchsia-500/20 px-1 py-0 text-[9px] font-bold text-fuchsia-300">
+                    {compact ? '尾' : '尾選'}
+                  </span>
+                )}
                 {!compact && showSampleDebug && (
                   <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
                     n={b.matches}
