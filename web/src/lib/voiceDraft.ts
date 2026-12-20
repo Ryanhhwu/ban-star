@@ -199,21 +199,31 @@ interface MapMatchResult {
 }
 
 function findBestMap(phrase: string, allMaps: MapIndexEntry[]): MapMatchResult {
-  const cleaned = phrase.trim().toLowerCase();
+  const cleaned = phrase.trim().toLowerCase().replace(/[，,、。.!！?？\s]/g, '');
   if (!cleaned) return { map: null, confidence: 0 };
+  const normCleaned = normalizeZhHomophone(cleaned);
 
   let best: MapIndexEntry | null = null;
-  let bestScore = 0.45;
+  let bestScore = 0.5;
 
   for (const m of allMaps) {
     const en = m.map_name.toLowerCase();
     const zh = getMapZhName(m.map_name).toLowerCase();
-    if (en === cleaned || zh === cleaned || en.includes(cleaned) || zh.includes(cleaned)) {
+    const normZh = normalizeZhHomophone(zh);
+
+    if (
+      en === cleaned ||
+      zh === cleaned ||
+      en.includes(cleaned) ||
+      zh.includes(cleaned) ||
+      (normCleaned.length >= 2 && normZh.includes(normCleaned))
+    ) {
       return { map: m, confidence: 1.0 };
     }
     const sim = Math.max(
       phoneticSimilarity(cleaned, en),
-      phoneticSimilarity(cleaned, zh)
+      phoneticSimilarity(cleaned, zh),
+      phoneticSimilarity(normCleaned, normZh)
     );
     if (sim > bestScore) {
       bestScore = sim;
@@ -353,8 +363,9 @@ export function parseVoiceAlternatives(
     const nextPrefix = detectedPrefix ?? activePrefix;
     if (!nextPrefix) return;
 
-    // User spoke ONLY the prefix to switch mode (e.g., "禁用")
-    if (!rest) {
+    // User spoke ONLY the prefix to switch mode (e.g., "禁用" or "禁用。")
+    const cleanRest = rest.replace(/[，,、。.!！?？\s]/g, '');
+    if (!cleanRest) {
       const score = (prefixScore || 0.9) + asrBonus;
       if (score > bestRankScore) {
         bestRankScore = score;
