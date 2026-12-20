@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 from src.analytics import export_map_stats
 from src.collector import BrawlStarsClient, run_snowball_collection
-from src.db import get_connection, init_db
+from src.db import get_connection, init_db, prune_old_matches
 from src.version_check import fetch_brawlapi_enrichment, sync_brawler_metadata
 
 logging.basicConfig(
@@ -38,7 +38,11 @@ def sync_to_web_public(output_dir: Path, metadata_dir: Path) -> None:
 
 
 async def main(
-    max_players: int, seed_limit: int, max_depth: int, rps: float
+    max_players: int,
+    seed_limit: int,
+    max_depth: int,
+    rps: float,
+    retention_days: int,
 ) -> None:
     load_dotenv()
     token = os.getenv("BRAWL_STARS_API_TOKEN", "").strip()
@@ -85,6 +89,10 @@ async def main(
         )
         logger.info("Collection complete: %s", stats)
 
+        pruned = prune_old_matches(conn, retention_days=retention_days)
+        if pruned > 0:
+            logger.info("Pruned %d match(es) older than %d days", pruned, retention_days)
+
         files = export_map_stats(conn, output_dir, brawler_names=brawler_names)
         logger.info("Exported %d JSON file(s) to %s", len(files), output_dir)
         sync_to_web_public(output_dir, metadata_dir)
@@ -99,6 +107,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed-limit", type=int, default=200)
     parser.add_argument("--max-depth", type=int, default=2)
     parser.add_argument("--rps", type=float, default=15.0)
+    parser.add_argument("--retention-days", type=int, default=21)
     args = parser.parse_args()
     asyncio.run(
         main(
@@ -106,5 +115,6 @@ if __name__ == "__main__":
             seed_limit=args.seed_limit,
             max_depth=args.max_depth,
             rps=args.rps,
+            retention_days=args.retention_days,
         )
     )

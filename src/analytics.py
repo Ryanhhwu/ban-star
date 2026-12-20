@@ -4,7 +4,7 @@ import json
 import math
 import sqlite3
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -41,19 +41,31 @@ def export_map_stats(
     conn: sqlite3.Connection,
     output_dir: str | Path,
     brawler_names: dict[int, str] | None = None,
+    active_days: int = 4,
 ) -> list[Path]:
-    """Aggregate per-map statistics and export static JSON files."""
+    """Aggregate per-map statistics and export static JSON files.
+
+    Only maps with matches in the last `active_days` are exported so retired
+    maps from previous seasons drop off automatically.
+    """
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     brawler_names = brawler_names or {}
 
+    recent_cutoff = (
+        datetime.now(timezone.utc) - timedelta(days=active_days)
+    ).strftime("%Y%m%dT%H%M%SZ")
+
     events = conn.execute(
         """
-        SELECT event_id, map_name, mode, COUNT(*) AS total_matches
+        SELECT event_id, map_name, mode, COUNT(*) AS total_matches,
+               MAX(battle_time) AS latest_time
         FROM matches
         GROUP BY event_id, map_name, mode
+        HAVING latest_time >= ?
         ORDER BY total_matches DESC
-        """
+        """,
+        (recent_cutoff,),
     ).fetchall()
 
     generated_files: list[Path] = []

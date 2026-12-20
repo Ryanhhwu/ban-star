@@ -2,6 +2,7 @@
 
 import hashlib
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
 
@@ -127,3 +128,18 @@ def insert_ranked_match(
     )
     conn.commit()
     return True
+
+
+def prune_old_matches(conn: sqlite3.Connection, retention_days: int = 21) -> int:
+    """Delete matches older than `retention_days` (cascades to participants)."""
+    if retention_days <= 0:
+        return 0
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime(
+        "%Y%m%dT%H%M%SZ"
+    )
+    cur = conn.execute("DELETE FROM matches WHERE battle_time < ?", (cutoff,))
+    deleted = cur.rowcount
+    conn.commit()
+    if deleted > 0:
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+    return deleted
