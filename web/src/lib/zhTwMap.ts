@@ -98,7 +98,7 @@ export const BRAWLER_INFO: Record<string, BrawlerStaticInfo> = {
   SANDY: { zh: '沙迪', role: 'controller', range: 'medium', wall_break: false },
   BEA: { zh: '碧兒', role: 'marksman', range: 'long', wall_break: false },
   EMZ: { zh: '艾謎', role: 'controller', range: 'medium', wall_break: false },
-  'MR. P': { zh: 'Mr. P', role: 'controller', range: 'long', wall_break: false },
+  'MR. P': { zh: 'MR. P', role: 'controller', range: 'long', wall_break: false },
   MAX: { zh: '麥克絲', role: 'support', range: 'medium', wall_break: false },
   JACKY: { zh: '賈姬', role: 'tank', range: 'short', wall_break: false },
   GALE: { zh: '格爾', role: 'controller', range: 'medium', wall_break: false },
@@ -177,7 +177,7 @@ export const BRAWLER_INFO: Record<string, BrawlerStaticInfo> = {
   TRUNK: { zh: '特朗克', role: 'tank', range: 'short', wall_break: false },
   VINCE: { zh: '文斯', role: 'damage_dealer', range: 'medium', wall_break: false },
   WENDY: { zh: '溫蒂', role: 'support', range: 'medium', wall_break: false },
-  ZIGGY: { zh: '齊吉', role: 'damage_dealer', range: 'medium', wall_break: false },
+  ZIGGY: { zh: '茲奇', role: 'damage_dealer', range: 'medium', wall_break: false },
 };
 
 export function getMapZhName(englishName: string): string {
