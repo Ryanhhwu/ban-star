@@ -1,10 +1,14 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { BrawlerMapStat } from '@/types/brawl';
 import { estimateMatchWinRate, getBrawlerImageUrl } from '@/lib/bpScoring';
+import { parseVoiceCommand, playVoiceBeep } from '@/lib/voiceDraft';
 import { RollingNumber } from '@/components/RollingNumber';
 import {
   Ban,
+  Mic,
+  MicOff,
   RotateCcw,
   ShieldAlert,
   TrendingUp,
@@ -12,13 +16,28 @@ import {
   X,
 } from 'lucide-react';
 
+interface SpeechRecLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+  onerror: ((ev: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
 interface DraftBarProps {
   enemyIds: number[];
   allyIds: number[];
   banIds: number[];
   brawlerMap: Map<number, BrawlerMapStat>;
+  allBrawlers: BrawlerMapStat[];
   matchMode: boolean;
   onToggleMatchMode: () => void;
+  onAddEnemy: (id: number) => void;
+  onAddAlly: (id: number) => void;
+  onAddBan: (id: number) => void;
   onRemoveEnemy: (id: number) => void;
   onRemoveAlly: (id: number) => void;
   onRemoveBan: (id: number) => void;
@@ -30,8 +49,12 @@ export function DraftBar({
   allyIds,
   banIds,
   brawlerMap,
+  allBrawlers,
   matchMode,
   onToggleMatchMode,
+  onAddEnemy,
+  onAddAlly,
+  onAddBan,
   onRemoveEnemy,
   onRemoveAlly,
   onRemoveBan,
@@ -39,6 +62,145 @@ export function DraftBar({
 }: DraftBarProps) {
   const hasAny = enemyIds.length > 0 || allyIds.length > 0 || banIds.length > 0;
   const estWinRate = estimateMatchWinRate(brawlerMap, allyIds, enemyIds);
+
+  const [voiceActive, setVoiceActive] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecLike | null>(null);
+  const voiceActiveRef = useRef(false);
+
+  // Keep latest callbacks in refs so speech listener never uses stale closures
+  const handlersRef = useRef({
+    allBrawlers,
+    onAddEnemy,
+    onAddAlly,
+    onAddBan,
+    onClearAll,
+  });
+  handlersRef.current = {
+    allBrawlers,
+    onAddEnemy,
+    onAddAlly,
+    onAddBan,
+    onClearAll,
+  };
+
+  const stopVoice = (playTone = true) => {
+    voiceActiveRef.current = false;
+    setVoiceActive(false);
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      recognitionRef.current = null;
+    }
+    if (playTone) {
+      playVoiceBeep('stop');
+    }
+  };
+
+  const toggleVoiceControl = () => {
+    if (voiceActive) {
+      stopVoice(true);
+      setVoiceStatus('語音控制已關閉');
+      return;
+    }
+
+    if (typeof window === 'undefined') return;
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecLike;
+      webkitSpeechRecognition?: new () => SpeechRecLike;
+    };
+    const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceStatus('此瀏覽器不支援語音控制（請使用 Chrome / Edge）');
+      return;
+    }
+
+    const rec = new SpeechRec();
+    rec.lang = 'zh-TW';
+    rec.continuous = true;
+    rec.interimResults = false;
+
+    rec.onresult = (ev) => {
+      const lastIdx = ev.results.length - 1;
+      const result = ev.results[lastIdx];
+      if (!result || !result.isFinal) return;
+      const transcript = result[0]?.transcript?.trim() ?? '';
+      if (!transcript) return;
+
+      const action = parseVoiceCommand(transcript, handlersRef.current.allBrawlers);
+      if (!action) {
+        setVoiceStatus(`聽到「${transcript}」（請以 禁用 / 敵方 / 我方 / 關閉 開頭）`);
+        return;
+      }
+
+      if (action.type === 'stop_voice') {
+        stopVoice(true);
+        setVoiceStatus('已透過語音關閉');
+        return;
+      }
+
+      if (action.type === 'clear_all') {
+        playVoiceBeep('ok');
+        handlersRef.current.onClearAll();
+        setVoiceStatus('已清空選角');
+        return;
+      }
+
+      if (action.type === 'pick') {
+        playVoiceBeep('ok');
+        action.brawlers.forEach((b) => {
+          if (action.target === 'enemy') handlersRef.current.onAddEnemy(b.id);
+          else if (action.target === 'ally') handlersRef.current.onAddAlly(b.id);
+          else handlersRef.current.onAddBan(b.id);
+        });
+        const names = action.brawlers.map((b) => b.name).join(', ');
+        const prefix =
+          action.target === 'enemy' ? '敵方' : action.target === 'ally' ? '我方' : '禁用';
+        setVoiceStatus(`${prefix} +${names}`);
+      }
+    };
+
+    rec.onerror = (ev) => {
+      if (ev.error === 'not-allowed') {
+        stopVoice(false);
+        setVoiceStatus('請允許瀏覽器麥克風權限');
+      }
+    };
+
+    rec.onend = () => {
+      // Auto-restart if user hasn't turned Voice Control off
+      if (voiceActiveRef.current) {
+        try {
+          rec.start();
+        } catch {
+          stopVoice(false);
+        }
+      }
+    };
+
+    try {
+      rec.start();
+      recognitionRef.current = rec;
+      voiceActiveRef.current = true;
+      setVoiceActive(true);
+      setVoiceStatus('聆聽中：請說「禁用 / 敵方 / 我方 + 角色名」或「關閉語音」');
+      playVoiceBeep('start');
+    } catch {
+      setVoiceStatus('無法啟動麥克風');
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      voiceActiveRef.current = false;
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
+    };
+  }, []);
 
   const winRateColor =
     estWinRate === null
@@ -175,7 +337,7 @@ export function DraftBar({
           </div>
         </div>
 
-        {/* Right: Estimated Match Win Rate + Match Mode Switch + Clear */}
+        {/* Right: Estimated Match Win Rate + Match Mode Switch + Voice Control + Clear */}
         <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-3 sm:items-end sm:border-t-0 sm:pt-0">
           <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#090d1a] px-4 py-2 shadow-[0_3px_0_#000]">
             <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
@@ -188,6 +350,24 @@ export function DraftBar({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {/* Voice Control Button */}
+            <button
+              type="button"
+              onClick={toggleVoiceControl}
+              className={`brawl-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black transition ${
+                voiceActive
+                  ? 'animate-pulse bg-rose-500 text-white ring-2 ring-white'
+                  : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
+              }`}
+            >
+              {voiceActive ? (
+                <Mic className="h-3.5 w-3.5" />
+              ) : (
+                <MicOff className="h-3.5 w-3.5" />
+              )}
+              <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
+            </button>
+
             {/* Match Mode Left/Right Slider Switch */}
             <button
               type="button"
@@ -220,6 +400,12 @@ export function DraftBar({
               </button>
             )}
           </div>
+
+          {voiceStatus && (
+            <div className="max-w-xs truncate rounded-lg border border-slate-700 bg-[#090d1a] px-2.5 py-1 text-[11px] font-medium text-cyan-200">
+              {voiceStatus}
+            </div>
+          )}
         </div>
       </div>
     </div>

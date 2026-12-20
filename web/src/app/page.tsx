@@ -499,8 +499,12 @@ export default function HomePage() {
         allyIds={allyIds}
         banIds={banIds}
         brawlerMap={brawlerMap}
+        allBrawlers={mapDetail?.brawlers ?? []}
         matchMode={matchMode}
         onToggleMatchMode={() => setMatchMode((p) => !p)}
+        onAddEnemy={addEnemy}
+        onAddAlly={addAlly}
+        onAddBan={addBan}
         onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
         onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
         onRemoveBan={(id) => setBanIds((p) => p.filter((x) => x !== id))}
