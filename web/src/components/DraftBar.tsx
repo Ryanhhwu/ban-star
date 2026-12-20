@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrawlerMapStat, MapIndexEntry } from '@/types/brawl';
 import { estimateMatchWinRate, getBrawlerImageUrl } from '@/lib/bpScoring';
+import { getBrawlerStaticInfo, getMapZhName } from '@/lib/zhTwMap';
 import {
   parseVoiceAlternatives,
   playVoiceBeep,
@@ -210,7 +211,9 @@ export function DraftBar({
         playVoiceBeep('ok');
         updatePrefix(action.nextPrefix);
         handlersRef.current.onSelectMap(action.map);
-        setVoiceStatus(`「${transcripts[0]}」➔ 切換地圖 ${action.map.map_name}`);
+        setVoiceStatus(
+          `「${transcripts[0]}」➔ 地圖 ${getMapZhName(action.map.map_name)}`
+        );
         return;
       }
 
@@ -222,9 +225,11 @@ export function DraftBar({
           else if (action.target === 'ally') handlersRef.current.onAddAlly(b.id);
           else handlersRef.current.onAddBan(b.id);
         });
-        const names = action.brawlers.map((b) => b.name).join(', ');
+        const names = action.brawlers
+          .map((b) => getBrawlerStaticInfo(b.name).zh)
+          .join('、');
         setVoiceStatus(
-          `「${transcripts[0]}」➔ ${PREFIX_LABELS[action.target]} +${names}`
+          `「${transcripts[0]}」➔ ${PREFIX_LABELS[action.target]} ${names}`
         );
       }
     };

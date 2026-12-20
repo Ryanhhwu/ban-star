@@ -90,13 +90,19 @@ function buildCandidates(allBrawlers: BrawlerMapStat[]): MatchCandidate[] {
   return list.sort((a, b) => b.pattern.length - a.pattern.length);
 }
 
+interface ExtractionResult {
+  brawlers: BrawlerMapStat[];
+  confidence: number;
+}
+
 function extractBrawlersFromSpeech(
   phrase: string,
   allBrawlers: BrawlerMapStat[]
-): BrawlerMapStat[] {
+): ExtractionResult {
   const candidates = buildCandidates(allBrawlers);
   const found: BrawlerMapStat[] = [];
   const seenIds = new Set<number>();
+  let totalScore = 0;
 
   let remaining = phrase
     .toLowerCase()
@@ -110,6 +116,7 @@ function extractBrawlersFromSpeech(
     if (remaining.includes(c.pattern)) {
       seenIds.add(c.brawler.id);
       found.push(c.brawler);
+      totalScore += 1.0;
       remaining = remaining.replace(c.pattern, ' ');
       normRemaining = normalizeZhHomophone(remaining);
     }
@@ -121,51 +128,79 @@ function extractBrawlersFromSpeech(
     if (c.normPattern.length >= 2 && normRemaining.includes(c.normPattern)) {
       seenIds.add(c.brawler.id);
       found.push(c.brawler);
+      totalScore += 0.95;
       normRemaining = normRemaining.replace(c.normPattern, ' ');
     }
   }
 
   // Pass 3: ultra-lightweight phonetic similarity on leftover tokens/chunks
+  // Iteratively pick the single best non-overlapping window match per chunk
   const leftoverChunks = remaining
     .split(/\s+/)
     .map((s) => s.trim())
     .filter((s) => s.length >= 2);
 
   for (const chunk of leftoverChunks) {
-    // Also slide 2-char and 3-char windows if Chrome concatenated words
-    const windows: string[] = [chunk];
-    if (chunk.length >= 4) {
-      for (let i = 0; i <= chunk.length - 2; i++) {
-        windows.push(chunk.slice(i, i + 2));
-        if (i <= chunk.length - 3) windows.push(chunk.slice(i, i + 3));
-      }
-    }
-
-    for (const win of windows) {
-      let bestMatch: BrawlerMapStat | null = null;
-      let bestScore = 0.72; // Minimum phonetic similarity threshold
-      for (const c of candidates) {
-        if (seenIds.has(c.brawler.id)) continue;
-        if (c.pattern.length < 2) continue;
-        const sim = phoneticSimilarity(win, c.pattern);
-        if (sim > bestScore) {
-          bestScore = sim;
-          bestMatch = c.brawler;
+    let textLeft = chunk;
+    let guard = 0;
+    while (textLeft.length >= 2 && guard < 4) {
+      guard += 1;
+      const windows: { text: string; start: number; end: number }[] = [
+        { text: textLeft, start: 0, end: textLeft.length },
+      ];
+      if (textLeft.length >= 3) {
+        for (let i = 0; i <= textLeft.length - 2; i++) {
+          windows.push({ text: textLeft.slice(i, i + 2), start: i, end: i + 2 });
+          if (i <= textLeft.length - 3) {
+            windows.push({ text: textLeft.slice(i, i + 3), start: i, end: i + 3 });
+          }
+          if (i <= textLeft.length - 4) {
+            windows.push({ text: textLeft.slice(i, i + 4), start: i, end: i + 4 });
+          }
         }
       }
-      if (bestMatch) {
-        seenIds.add(bestMatch.id);
-        found.push(bestMatch);
+
+      let bestMatch: BrawlerMapStat | null = null;
+      let bestScore = 0.72; // Minimum phonetic similarity threshold
+      let bestStart = 0;
+      let bestEnd = 0;
+
+      for (const win of windows) {
+        for (const c of candidates) {
+          if (seenIds.has(c.brawler.id)) continue;
+          if (c.pattern.length < 2) continue;
+          const sim = phoneticSimilarity(win.text, c.pattern);
+          if (sim > bestScore) {
+            bestScore = sim;
+            bestMatch = c.brawler;
+            bestStart = win.start;
+            bestEnd = win.end;
+          }
+        }
       }
+
+      if (!bestMatch) break;
+      seenIds.add(bestMatch.id);
+      found.push(bestMatch);
+      totalScore += bestScore;
+      textLeft = (textLeft.slice(0, bestStart) + ' ' + textLeft.slice(bestEnd)).trim();
     }
   }
 
-  return found;
+  return {
+    brawlers: found,
+    confidence: found.length > 0 ? totalScore / found.length : 0,
+  };
 }
 
-function findBestMap(phrase: string, allMaps: MapIndexEntry[]): MapIndexEntry | null {
+interface MapMatchResult {
+  map: MapIndexEntry | null;
+  confidence: number;
+}
+
+function findBestMap(phrase: string, allMaps: MapIndexEntry[]): MapMatchResult {
   const cleaned = phrase.trim().toLowerCase();
-  if (!cleaned) return null;
+  if (!cleaned) return { map: null, confidence: 0 };
 
   let best: MapIndexEntry | null = null;
   let bestScore = 0.45;
@@ -174,7 +209,7 @@ function findBestMap(phrase: string, allMaps: MapIndexEntry[]): MapIndexEntry | 
     const en = m.map_name.toLowerCase();
     const zh = getMapZhName(m.map_name).toLowerCase();
     if (en === cleaned || zh === cleaned || en.includes(cleaned) || zh.includes(cleaned)) {
-      return m;
+      return { map: m, confidence: 1.0 };
     }
     const sim = Math.max(
       phoneticSimilarity(cleaned, en),
@@ -185,7 +220,106 @@ function findBestMap(phrase: string, allMaps: MapIndexEntry[]): MapIndexEntry | 
       best = m;
     }
   }
-  return best;
+  return { map: best, confidence: best ? bestScore : 0 };
+}
+
+const CANONICAL_PREFIXES: {
+  prefix: VoicePrefix;
+  exact: RegExp;
+  phoneticTargets: string[];
+}[] = [
+  {
+    prefix: 'ban',
+    exact: /^(禁用|禁|被禁|ban)\s*/i,
+    phoneticTargets: ['禁用', '被禁'],
+  },
+  {
+    prefix: 'enemy',
+    exact: /^(敵方|敵人|對手|對面|enemy)\s*/i,
+    phoneticTargets: ['敵方', '敵人', '對手', '對面'],
+  },
+  {
+    prefix: 'ally',
+    exact: /^(我方|隊友|友方|我們|ally)\s*/i,
+    phoneticTargets: ['我方', '隊友', '友方'],
+  },
+  {
+    prefix: 'map',
+    exact: /^(地圖|換地圖|map)\s*/i,
+    phoneticTargets: ['地圖'],
+  },
+];
+
+function extractNormalizedPrefix(
+  text: string
+): { prefix: VoicePrefix | null; rest: string; prefixScore: number } {
+  for (const item of CANONICAL_PREFIXES) {
+    if (item.exact.test(text)) {
+      return {
+        prefix: item.prefix,
+        rest: text.replace(item.exact, '').trim(),
+        prefixScore: 1.0,
+      };
+    }
+  }
+
+  // Fuzzy phonetic check on leading 2-char head
+  const trimmed = text.trim();
+  if (trimmed.length >= 2) {
+    const head2 = trimmed.slice(0, 2);
+    let bestPrefix: VoicePrefix | null = null;
+    let bestSim = 0.72;
+    for (const item of CANONICAL_PREFIXES) {
+      for (const target of item.phoneticTargets) {
+        const sim = phoneticSimilarity(head2, target);
+        if (sim > bestSim) {
+          bestSim = sim;
+          bestPrefix = item.prefix;
+        }
+      }
+    }
+    if (bestPrefix) {
+      return {
+        prefix: bestPrefix,
+        rest: trimmed.slice(2).trim(),
+        prefixScore: bestSim,
+      };
+    }
+  }
+
+  return { prefix: null, rest: trimmed, prefixScore: 0 };
+}
+
+function matchControlCommand(text: string): VoiceAction | null {
+  const lower = text.trim().toLowerCase();
+  if (
+    /關閉語音|停止語音|關閉麥克風|結束語音|stop voice|close voice/.test(lower) ||
+    lower === '關閉' ||
+    lower === '停止' ||
+    phoneticSimilarity(lower, '關閉') >= 0.78 ||
+    phoneticSimilarity(lower, '停止') >= 0.78 ||
+    phoneticSimilarity(lower, '關閉語音') >= 0.78
+  ) {
+    return { type: 'stop_voice' };
+  }
+
+  if (
+    /^(清除|清空|全部清除|重置|clear)$/.test(lower) ||
+    phoneticSimilarity(lower, '清除') >= 0.78 ||
+    phoneticSimilarity(lower, '清空') >= 0.78
+  ) {
+    return { type: 'clear_all' };
+  }
+
+  if (
+    /^(取消|撤銷|撤回|上一個|undo)$/.test(lower) ||
+    phoneticSimilarity(lower, '取消') >= 0.78 ||
+    phoneticSimilarity(lower, '撤銷') >= 0.78
+  ) {
+    return { type: 'undo_last' };
+  }
+
+  return null;
 }
 
 export function parseVoiceAlternatives(
@@ -194,64 +328,66 @@ export function parseVoiceAlternatives(
   allBrawlers: BrawlerMapStat[],
   allMaps: MapIndexEntry[]
 ): VoiceAction | null {
-  for (const raw of transcripts) {
+  let bestAction: VoiceAction | null = null;
+  let bestRankScore = -1;
+
+  transcripts.forEach((raw, idx) => {
     const text = raw.trim();
-    if (!text) continue;
-    const lower = text.toLowerCase();
+    if (!text) return;
 
-    if (
-      /關閉語音|停止語音|關閉麥克風|結束語音|stop voice|close voice/.test(lower) ||
-      lower === '關閉' ||
-      lower === '停止'
-    ) {
-      return { type: 'stop_voice' };
+    // Slight tie-breaker favoring earlier ASR alternatives
+    const asrBonus = Math.max(0, 0.03 - idx * 0.005);
+
+    const ctrl = matchControlCommand(text);
+    if (ctrl) {
+      const score = 1.1 + asrBonus;
+      if (score > bestRankScore) {
+        bestRankScore = score;
+        bestAction = ctrl;
+      }
+      return;
     }
 
-    if (/^(清除|清空|全部清除|重置|clear)$/.test(lower)) {
-      return { type: 'clear_all' };
-    }
-
-    if (/^(取消|撤銷|撤回|上一個|undo)$/.test(lower)) {
-      return { type: 'undo_last' };
-    }
-
-    let nextPrefix: VoicePrefix | null = activePrefix;
-    let rest = text;
-
-    if (/^(禁用|禁|被禁|ban)\s*/i.test(text)) {
-      nextPrefix = 'ban';
-      rest = text.replace(/^(禁用|禁|被禁|ban)\s*/i, '');
-    } else if (/^(敵方|敵人|對手|對面|enemy)\s*/i.test(text)) {
-      nextPrefix = 'enemy';
-      rest = text.replace(/^(敵方|敵人|對手|對面|enemy)\s*/i, '');
-    } else if (/^(我方|隊友|友方|我們|ally)\s*/i.test(text)) {
-      nextPrefix = 'ally';
-      rest = text.replace(/^(我方|隊友|友方|我們|ally)\s*/i, '');
-    } else if (/^(地圖|換地圖|map)\s*/i.test(text)) {
-      nextPrefix = 'map';
-      rest = text.replace(/^(地圖|換地圖|map)\s*/i, '');
-    }
-
-    if (!nextPrefix) continue;
+    const { prefix: detectedPrefix, rest, prefixScore } =
+      extractNormalizedPrefix(text);
+    const nextPrefix = detectedPrefix ?? activePrefix;
+    if (!nextPrefix) return;
 
     // User spoke ONLY the prefix to switch mode (e.g., "禁用")
-    if (!rest.trim()) {
-      return { type: 'set_prefix', prefix: nextPrefix };
+    if (!rest) {
+      const score = (prefixScore || 0.9) + asrBonus;
+      if (score > bestRankScore) {
+        bestRankScore = score;
+        bestAction = { type: 'set_prefix', prefix: nextPrefix };
+      }
+      return;
     }
 
     if (nextPrefix === 'map') {
-      const map = findBestMap(rest, allMaps);
+      const { map, confidence } = findBestMap(rest, allMaps);
       if (map) {
-        return { type: 'select_map', map, nextPrefix: 'map' };
+        const score = confidence + (detectedPrefix ? 0.1 : 0) + asrBonus;
+        if (score > bestRankScore) {
+          bestRankScore = score;
+          bestAction = { type: 'select_map', map, nextPrefix: 'map' };
+        }
       }
-      continue;
+      return;
     }
 
-    const matched = extractBrawlersFromSpeech(rest, allBrawlers);
-    if (matched.length > 0) {
-      return { type: 'pick', target: nextPrefix, brawlers: matched };
+    const { brawlers, confidence } = extractBrawlersFromSpeech(rest, allBrawlers);
+    if (brawlers.length > 0) {
+      const score = confidence + (detectedPrefix ? 0.1 : 0) + asrBonus;
+      if (score > bestRankScore) {
+        bestRankScore = score;
+        bestAction = {
+          type: 'pick',
+          target: nextPrefix,
+          brawlers,
+        };
+      }
     }
-  }
+  });
 
-  return null;
+  return bestAction;
 }
