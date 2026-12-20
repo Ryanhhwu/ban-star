@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Hard comic offset shadow -->
+  <rect x="6" y="6" width="54" height="54" rx="14" fill="#00E5FF" stroke="#000000" stroke-width="3"/>
+  <!-- Main Brawl Gold badge -->
+  <rect x="2" y="2" width="54" height="54" rx="14" fill="#FFC800" stroke="#000000" stroke-width="4"/>
+  <!-- Bold R★-style "B" -->
+  <text
+    x="10"
+    y="44"
+    font-family="Arial Black, Impact, sans-serif"
+    font-weight="900"
+    font-style="italic"
+    font-size="40"
+    fill="#FF4D8D"
+    stroke="#000000"
+    stroke-width="3"
+    paint-order="stroke"
+  >B</text>
+  <!-- Crisp 5-point Star at bottom-right -->
+  <polygon
+    points="44,31 46.8,37.2 53.5,37.8 48.3,42.3 49.9,48.9 44,45.3 38.1,48.9 39.7,42.3 34.5,37.8 41.2,37.2"
+    fill="#FFFFFF"
+    stroke="#000000"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+</svg>

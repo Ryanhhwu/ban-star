@@ -222,7 +222,11 @@ export default function HomePage() {
     if (selectedPopularity.length < 3) {
       list = list.filter((b) => {
         const tier =
-          b.matches > 300 ? 'popular' : b.matches >= 50 ? 'normal' : 'niche';
+          b.pick_rate >= 0.025
+            ? 'popular'
+            : b.pick_rate >= 0.008
+              ? 'normal'
+              : 'niche';
         return selectedPopularity.includes(tier);
       });
     }

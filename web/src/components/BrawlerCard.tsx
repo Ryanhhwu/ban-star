@@ -41,8 +41,8 @@ export function BrawlerCard({
   const tintGradient = useBrawlerTint(b.id);
   const info = getBrawlerStaticInfo(b.name, tagMeta?.tactical_tags);
   const isTop3 = idx < 3;
-  const isNiche = b.matches < 50;
-  const isPopular = b.matches > 300;
+  const isNiche = b.pick_rate < 0.008;
+  const isPopular = b.pick_rate >= 0.025;
   const showNotMaxWarning = myPowerLevel !== undefined && (myPowerLevel === null || myPowerLevel < 11);
   const notMaxTitle =
     myPowerLevel === null
