@@ -18,9 +18,7 @@ interface DraftBarProps {
   banIds: number[];
   brawlerMap: Map<number, BrawlerMapStat>;
   matchMode: boolean;
-  banMode: boolean;
   onToggleMatchMode: () => void;
-  onToggleBanMode: () => void;
   onRemoveEnemy: (id: number) => void;
   onRemoveAlly: (id: number) => void;
   onRemoveBan: (id: number) => void;
@@ -33,9 +31,7 @@ export function DraftBar({
   banIds,
   brawlerMap,
   matchMode,
-  banMode,
   onToggleMatchMode,
-  onToggleBanMode,
   onRemoveEnemy,
   onRemoveAlly,
   onRemoveBan,
@@ -56,7 +52,7 @@ export function DraftBar({
   return (
     <div className="brawl-panel sticky top-2 z-30 rounded-2xl bg-[#131b33]/95 p-4 backdrop-blur-xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* Left: Enemy (top row) & Ally (bottom row) */}
+        {/* Left: Enemy (row 1), Ally (row 2), Ban (row 3) */}
         <div className="flex flex-col gap-2.5">
           {/* Enemy Picks */}
           <div className="flex flex-wrap items-center gap-3">
@@ -139,9 +135,47 @@ export function DraftBar({
               })}
             </div>
           </div>
+
+          {/* Always-Visible 6 Ban Slots */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-28 items-center gap-1.5 text-sm font-bold tracking-wide text-amber-400">
+              <Ban className="h-4 w-4 shrink-0" />
+              <span>禁用角色 ({banIds.length}/6)</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {[0, 1, 2, 3, 4, 5].map((idx) => {
+                const id = banIds[idx];
+                const brawler = id ? brawlerMap.get(id) : undefined;
+                return brawler ? (
+                  <button
+                    key={id}
+                    onClick={() => onRemoveBan(id)}
+                    title={`解除禁用 ${brawler.name}`}
+                    className="group relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border-2 border-amber-400 bg-slate-900"
+                  >
+                    <img
+                      src={getBrawlerImageUrl(id)}
+                      alt={brawler.name}
+                      className="h-full w-full object-cover opacity-75 grayscale"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/65 opacity-0 transition group-hover:opacity-100">
+                      <X className="h-4 w-4 text-white" />
+                    </span>
+                  </button>
+                ) : (
+                  <div
+                    key={`empty-b-${idx}`}
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-amber-400/30 bg-amber-950/15 text-[10px] font-medium text-amber-400/50"
+                  >
+                    禁 {idx + 1}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        {/* Right: Estimated Match Win Rate + Switches (對局模式 & 禁用) + Clear */}
+        {/* Right: Estimated Match Win Rate + Match Mode Switch + Clear */}
         <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-3 sm:items-end sm:border-t-0 sm:pt-0">
           <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#090d1a] px-4 py-2 shadow-[0_3px_0_#000]">
             <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
@@ -176,30 +210,6 @@ export function DraftBar({
               </span>
             </button>
 
-            {/* Ban Mode Left/Right Slider Switch */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={banMode}
-              onClick={onToggleBanMode}
-              className="inline-flex items-center gap-2 text-xs font-bold text-slate-200"
-            >
-              <span className={banMode ? 'text-amber-300' : ''}>
-                禁用 ({banIds.length}/6)
-              </span>
-              <span
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
-                  banMode ? 'bg-amber-400' : 'bg-slate-700'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
-                    banMode ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
-              </span>
-            </button>
-
             {hasAny && (
               <button
                 onClick={onClearAll}
@@ -212,46 +222,6 @@ export function DraftBar({
           </div>
         </div>
       </div>
-
-      {/* Ban Slots Row (shown when Ban Mode is ON or at least 1 brawler is banned) */}
-      {(banMode || banIds.length > 0) && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-3">
-          <div className="flex w-28 items-center gap-1.5 text-xs font-bold text-amber-400">
-            <Ban className="h-4 w-4 shrink-0" />
-            <span>禁用角色 ({banIds.length}/6)</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {[0, 1, 2, 3, 4, 5].map((idx) => {
-              const id = banIds[idx];
-              const brawler = id ? brawlerMap.get(id) : undefined;
-              return brawler ? (
-                <button
-                  key={id}
-                  onClick={() => onRemoveBan(id)}
-                  title={`解除禁用 ${brawler.name}`}
-                  className="group relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border-2 border-amber-400 bg-slate-900"
-                >
-                  <img
-                    src={getBrawlerImageUrl(id)}
-                    alt={brawler.name}
-                    className="h-full w-full object-cover opacity-75 grayscale"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/65 opacity-0 transition group-hover:opacity-100">
-                    <X className="h-4 w-4 text-white" />
-                  </span>
-                </button>
-              ) : (
-                <div
-                  key={`empty-b-${idx}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-amber-400/30 bg-amber-950/15 text-[10px] font-medium text-amber-400/50"
-                >
-                  禁 {idx + 1}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

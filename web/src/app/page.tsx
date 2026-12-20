@@ -88,7 +88,6 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
   const [matchMode, setMatchMode] = useState(false);
-  const [banMode, setBanMode] = useState(false);
 
   const [enemyIds, setEnemyIds] = useState<number[]>([]);
   const [allyIds, setAllyIds] = useState<number[]>([]);
@@ -499,9 +498,7 @@ export default function HomePage() {
         banIds={banIds}
         brawlerMap={brawlerMap}
         matchMode={matchMode}
-        banMode={banMode}
         onToggleMatchMode={() => setMatchMode((p) => !p)}
-        onToggleBanMode={() => setBanMode((p) => !p)}
         onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
         onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
         onRemoveBan={(id) => setBanIds((p) => p.filter((x) => x !== id))}
@@ -675,7 +672,6 @@ export default function HomePage() {
             tagMeta={tagMetaMap[String(b.id)]}
             showSampleDebug={showSampleDebug}
             compact={matchMode}
-            banMode={banMode}
             myPowerLevel={
               myBrawlerPowerMap ? (myBrawlerPowerMap.get(b.id) ?? null) : undefined
             }

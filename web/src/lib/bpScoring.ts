@@ -108,13 +108,14 @@ function wilsonLowerBound(wins: number, total: number, z = 1.96): number {
 function computeRawStrength(
   b: BrawlerMapStat,
   counterDelta: number,
-  synergyDelta: number
+  synergyDelta: number,
+  banRelief: number
 ): number {
   if (b.matches <= 0) return 0.45;
   const pickPenalty = Math.max(0, (0.025 - b.pick_rate) * 1.2);
   const adjustedWr = Math.min(
     1,
-    Math.max(0, b.win_rate + counterDelta + 0.5 * synergyDelta)
+    Math.max(0, b.win_rate + counterDelta + 0.5 * synergyDelta + banRelief)
   );
   const priorMatches = 40;
   const smoothedTotal = b.matches + priorMatches;
@@ -156,7 +157,20 @@ export function scoreBrawlersForDraft(
       synergyDelta = sum / allyIds.length;
     }
 
-    const raw = computeRawStrength(b, counterDelta, synergyDelta);
+    // Ban Relief: if a banned brawler was a counter to this brawler (delta < 0),
+    // removing that threat boosts this brawler's composite score.
+    let banRelief = 0;
+    if (banIds.length > 0) {
+      for (const bid of banIds) {
+        const delta = b.counters[String(bid)] ?? 0;
+        if (delta < 0) {
+          banRelief += 0.35 * Math.abs(delta);
+        }
+      }
+      banRelief = Math.min(0.08, banRelief);
+    }
+
+    const raw = computeRawStrength(b, counterDelta, synergyDelta, banRelief);
     return { b, counterDelta, synergyDelta, raw };
   });
 
