@@ -183,10 +183,6 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!selectedEventId) return;
-    setEnemyIds([]);
-    setAllyIds([]);
-    setBanIds([]);
-    setActionHistory([]);
     fetch(`/data/maps/${selectedEventId}.json`)
       .then((r) => r.json())
       .then((data: MapDetailData) => setMapDetail(data));
