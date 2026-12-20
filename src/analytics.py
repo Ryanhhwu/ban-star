@@ -146,6 +146,24 @@ def export_map_stats(
                 }
             )
 
+        # Pad any known brawlers that had 0 matches on this map so all brawlers are listed
+        for bid, name in brawler_names.items():
+            if bid not in brawler_totals:
+                brawlers_payload.append(
+                    {
+                        "id": bid,
+                        "name": name,
+                        "matches": 0,
+                        "wins": 0,
+                        "win_rate": 0.0,
+                        "wilson_lb": 0.0,
+                        "pick_rate": 0.0,
+                        "confidence": "low",
+                        "counters": {},
+                        "synergies": {},
+                    }
+                )
+
         brawlers_payload.sort(key=lambda x: x["wilson_lb"], reverse=True)
 
         map_payload = {

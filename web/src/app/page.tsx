@@ -184,11 +184,34 @@ export default function HomePage() {
       .then((data: MapDetailData) => setMapDetail(data));
   }, [selectedEventId]);
 
+  const fullMapBrawlers = useMemo(() => {
+    if (!mapDetail) return [];
+    const existingIds = new Set(mapDetail.brawlers.map((b) => b.id));
+    const padded = [...mapDetail.brawlers];
+    Object.values(tagMetaMap).forEach((meta) => {
+      if (!existingIds.has(meta.id)) {
+        padded.push({
+          id: meta.id,
+          name: meta.name,
+          matches: 0,
+          wins: 0,
+          win_rate: 0,
+          wilson_lb: 0,
+          pick_rate: 0,
+          confidence: 'low',
+          counters: {},
+          synergies: {},
+        });
+      }
+    });
+    return padded;
+  }, [mapDetail, tagMetaMap]);
+
   const brawlerMap = useMemo(() => {
     const map = new Map<number, BrawlerMapStat>();
-    mapDetail?.brawlers.forEach((b) => map.set(b.id, b));
+    fullMapBrawlers.forEach((b) => map.set(b.id, b));
     return map;
-  }, [mapDetail]);
+  }, [fullMapBrawlers]);
 
   const togglePopularity = (tier: 'popular' | 'normal' | 'niche') => {
     setSelectedPopularity((prev) =>
@@ -209,9 +232,9 @@ export default function HomePage() {
   };
 
   const scoredBrawlers = useMemo(() => {
-    if (!mapDetail) return [];
+    if (fullMapBrawlers.length === 0) return [];
     let list = scoreBrawlersForDraft(
-      mapDetail.brawlers,
+      fullMapBrawlers,
       enemyIds,
       allyIds,
       sortBy,
@@ -260,7 +283,7 @@ export default function HomePage() {
 
     return list;
   }, [
-    mapDetail,
+    fullMapBrawlers,
     enemyIds,
     allyIds,
     sortBy,
@@ -525,7 +548,7 @@ export default function HomePage() {
         allyIds={allyIds}
         banIds={banIds}
         brawlerMap={brawlerMap}
-        allBrawlers={mapDetail?.brawlers ?? []}
+        allBrawlers={fullMapBrawlers}
         allMaps={indexData?.maps ?? []}
         matchMode={matchMode}
         onToggleMatchMode={() => setMatchMode((p) => !p)}

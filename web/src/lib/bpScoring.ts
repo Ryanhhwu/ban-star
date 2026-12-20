@@ -174,17 +174,21 @@ export function scoreBrawlersForDraft(
     return { b, counterDelta, synergyDelta, raw };
   });
 
-  const n = enriched.length || 1;
-  const mean = enriched.reduce((acc, x) => acc + x.raw, 0) / n;
+  const active = enriched.filter(({ b }) => b.matches > 0);
+  const n = active.length || 1;
+  const mean = active.reduce((acc, x) => acc + x.raw, 0) / n;
   const variance =
-    enriched.reduce((acc, x) => acc + (x.raw - mean) ** 2, 0) / n;
+    active.reduce((acc, x) => acc + (x.raw - mean) ** 2, 0) / n;
   const stdDev = Math.max(0.005, Math.sqrt(variance));
 
   return enriched
     .filter(({ b }) => !pickedSet.has(b.id))
     .map(({ b, counterDelta, synergyDelta, raw }) => {
-      const z = (raw - mean) / stdDev;
-      const normalScore = Math.min(99.0, Math.max(5.0, Number((50 + 15 * z).toFixed(1))));
+      let normalScore = 0;
+      if (b.matches > 0) {
+        const z = (raw - mean) / stdDev;
+        normalScore = Math.min(99.0, Math.max(5.0, Number((50 + 15 * z).toFixed(1))));
+      }
       return {
         ...b,
         bpScore: normalScore,
@@ -212,7 +216,7 @@ export function estimateMatchWinRate(
     if (ids.length === 0) return 0;
     const sum = ids.reduce((acc, id) => {
       const b = brawlerMap.get(id);
-      return acc + (b ? b.win_rate - 0.5 : 0);
+      return acc + (b && b.matches > 0 ? b.win_rate - 0.5 : 0);
     }, 0);
     return sum / ids.length;
   };
