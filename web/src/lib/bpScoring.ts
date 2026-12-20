@@ -126,7 +126,8 @@ function computeRawStrength(
 
 function computeDraftOrderMap(
   brawlers: BrawlerMapStat[],
-  popularPool: BrawlerMapStat[]
+  popularPool: BrawlerMapStat[],
+  enemyIds: number[]
 ): Map<number, 'first' | 'last'> {
   const result = new Map<number, 'first' | 'last'>();
   if (popularPool.length === 0) return result;
@@ -142,18 +143,10 @@ function computeDraftOrderMap(
     if (deltas.length < 4) continue;
 
     const worst = Math.min(...deltas);
-    const best = Math.max(...deltas);
     const negDeltas = deltas.filter((d) => d < 0);
     const avgNeg =
       negDeltas.length > 0
         ? negDeltas.reduce((acc, v) => acc + v, 0) / negDeltas.length
-        : 0;
-
-    const posSorted = deltas.filter((d) => d > 0).sort((a, c) => c - a);
-    const top3Pos = posSorted.slice(0, 3);
-    const top3PosAvg =
-      top3Pos.length > 0
-        ? top3Pos.reduce((acc, v) => acc + v, 0) / top3Pos.length
         : 0;
 
     const role = getBrawlerStaticInfo(b.name).role;
@@ -170,15 +163,26 @@ function computeDraftOrderMap(
       b.pick_rate >= 0.025 ? 1.0 : b.pick_rate >= 0.008 ? 0.8 : 0.25;
     const firstScore = stability * firstRoleWeight * pickWeight;
 
-    // Last Pick: (best counter + top3 positive average) * lastRoleWeight
-    const lastRoleWeight = isSituationalRole ? 1.2 : 1.0;
-    const lastScore =
-      (Math.max(0, best) * 0.6 + top3PosAvg * 0.4) * lastRoleWeight;
-
     if (firstScore >= 0.35) {
       result.set(b.id, 'first');
-    } else if (best >= 0.045 && lastScore >= 0.045) {
-      result.set(b.id, 'last');
+      continue;
+    }
+
+    // Last Pick: only appears when enemy brawlers have been picked,
+    // and heavily weights the actual counter score against those enemies.
+    if (enemyIds.length > 0) {
+      const enemyDeltas = enemyIds.map((eid) => b.counters[String(eid)] ?? 0);
+      const avgEnemyCounter =
+        enemyDeltas.reduce((acc, v) => acc + v, 0) / enemyDeltas.length;
+      const maxEnemyCounter = Math.max(...enemyDeltas);
+      const lastRoleWeight = isSituationalRole ? 1.2 : 1.0;
+      const lastScore =
+        (avgEnemyCounter * 0.7 + Math.max(0, maxEnemyCounter) * 0.3) *
+        lastRoleWeight;
+
+      if (avgEnemyCounter >= 0.03 && lastScore >= 0.036) {
+        result.set(b.id, 'last');
+      }
     }
   }
 
@@ -209,7 +213,7 @@ export function scoreBrawlersForDraft(
       .sort((a, b) => b.pick_rate - a.pick_rate)
       .slice(0, 15);
   }
-  const draftOrderMap = computeDraftOrderMap(brawlers, popularPool);
+  const draftOrderMap = computeDraftOrderMap(brawlers, popularPool, enemyIds);
 
   const enriched = brawlers.map((b) => {
     let counterDelta = 0;
