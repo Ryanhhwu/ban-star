@@ -87,6 +87,7 @@ export default function HomePage() {
 
   const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
+  const [matchMode, setMatchMode] = useState(false);
 
   const [enemyIds, setEnemyIds] = useState<number[]>([]);
   const [allyIds, setAllyIds] = useState<number[]>([]);
@@ -235,6 +236,17 @@ export default function HomePage() {
     if (searchQuery.trim()) {
       list = list.filter((b) => matchesBrawlerSearch(b.name, searchQuery));
     }
+
+    // In Match Mode, once enemy (3) and ally (2) are full, keep only Lv.11 brawlers
+    if (
+      matchMode &&
+      myBrawlerPowerMap &&
+      enemyIds.length === 3 &&
+      allyIds.length === 2
+    ) {
+      list = list.filter((b) => (myBrawlerPowerMap.get(b.id) ?? 0) >= 11);
+    }
+
     return list;
   }, [
     mapDetail,
@@ -248,6 +260,8 @@ export default function HomePage() {
     onlyWallBreak,
     searchQuery,
     tagMetaMap,
+    matchMode,
+    myBrawlerPowerMap,
   ]);
 
   const addEnemy = (id: number) => {
@@ -387,6 +401,7 @@ export default function HomePage() {
                 <button
                   key={mode}
                   onClick={() => handleSelectMode(mode)}
+                  title={meta.label}
                   style={
                     isSelected
                       ? { backgroundColor: meta.activeBg, color: meta.activeText }
@@ -403,22 +418,22 @@ export default function HomePage() {
                     alt={meta.label}
                     className="h-5 w-5 shrink-0 object-contain"
                   />
-                  <span>{meta.label}</span>
+                  {!matchMode && <span>{meta.label}</span>}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 4-Column Grid on Desktop, 2-Column on Mobile/Tablet */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* Horizontal Map Row */}
+        <div className="flex gap-2.5 overflow-x-auto pb-1">
           {modeMaps.map((m) => {
             const active = m.event_id === selectedEventId;
             return (
               <button
                 key={m.event_id}
                 onClick={() => setSelectedEventId(m.event_id)}
-                className={`brawl-btn flex items-center gap-3 rounded-xl p-2.5 text-left transition ${
+                className={`brawl-btn flex min-w-[175px] flex-1 items-center gap-3 rounded-xl p-2.5 text-left transition ${
                   active
                     ? 'bg-[#1d4ed8] ring-2 ring-[#FFC800]'
                     : 'bg-[#0f172a] hover:bg-[#1e293b]'
@@ -450,6 +465,8 @@ export default function HomePage() {
         enemyIds={enemyIds}
         allyIds={allyIds}
         brawlerMap={brawlerMap}
+        matchMode={matchMode}
+        onToggleMatchMode={() => setMatchMode((p) => !p)}
         onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
         onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
         onClearAll={() => {
@@ -605,8 +622,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Supercell Style 5: 3-Column Cyber Brawl Card Grid */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Supercell Style 5: Brawler Card Grid (compact in Match Mode) */}
+      <section
+        className={
+          matchMode
+            ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+            : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+        }
+      >
         {scoredBrawlers.map((b, idx) => (
           <BrawlerCard
             key={b.id}
@@ -614,6 +637,7 @@ export default function HomePage() {
             rankIndex={idx}
             tagMeta={tagMetaMap[String(b.id)]}
             showSampleDebug={showSampleDebug}
+            compact={matchMode}
             myPowerLevel={
               myBrawlerPowerMap ? (myBrawlerPowerMap.get(b.id) ?? null) : undefined
             }

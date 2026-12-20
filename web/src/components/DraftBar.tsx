@@ -3,12 +3,14 @@
 import { BrawlerMapStat } from '@/types/brawl';
 import { estimateMatchWinRate, getBrawlerImageUrl } from '@/lib/bpScoring';
 import { RollingNumber } from '@/components/RollingNumber';
-import { RotateCcw, ShieldAlert, TrendingUp, Users, X } from 'lucide-react';
+import { RotateCcw, ShieldAlert, TrendingUp, Users, X, Zap } from 'lucide-react';
 
 interface DraftBarProps {
   enemyIds: number[];
   allyIds: number[];
   brawlerMap: Map<number, BrawlerMapStat>;
+  matchMode: boolean;
+  onToggleMatchMode: () => void;
   onRemoveEnemy: (id: number) => void;
   onRemoveAlly: (id: number) => void;
   onClearAll: () => void;
@@ -18,6 +20,8 @@ export function DraftBar({
   enemyIds,
   allyIds,
   brawlerMap,
+  matchMode,
+  onToggleMatchMode,
   onRemoveEnemy,
   onRemoveAlly,
   onClearAll,
@@ -134,15 +138,30 @@ export function DraftBar({
             </div>
           </div>
 
-          {hasAny && (
+          <div className="flex items-center gap-2">
             <button
-              onClick={onClearAll}
-              className="brawl-btn inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+              type="button"
+              onClick={onToggleMatchMode}
+              className={`brawl-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                matchMode
+                  ? 'bg-[#84cc16] text-black'
+                  : 'bg-[#1e293b] text-slate-200 hover:bg-[#273549]'
+              }`}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              清空重選
+              <Zap className="h-3.5 w-3.5" />
+              對局模式
             </button>
-          )}
+
+            {hasAny && (
+              <button
+                onClick={onClearAll}
+                className="brawl-btn inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                清空重選
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
