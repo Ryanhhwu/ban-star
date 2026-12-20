@@ -150,7 +150,12 @@ export function BrawlerCard({
           <div>
             <div className="text-slate-400">出場率</div>
             <div className="font-bold text-[#00E5FF]">
-              <RollingNumber value={b.pick_rate * 100} decimals={1} suffix="%" />
+              <RollingNumber
+                value={b.pick_rate * 100}
+                decimals={1}
+                suffix="%"
+                smallDecimals
+              />
             </div>
           </div>
           <div>
