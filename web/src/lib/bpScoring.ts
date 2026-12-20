@@ -1,4 +1,5 @@
 import { BrawlerMapStat, ScoredBrawler } from '@/types/brawl';
+import { getBrawlerStaticInfo } from '@/lib/zhTwMap';
 
 export type SortMetric =
   | 'bpScore'
@@ -130,21 +131,15 @@ function computeDraftOrderMap(
   const result = new Map<number, 'first' | 'last'>();
   if (popularPool.length === 0) return result;
 
-  const metrics: {
-    id: number;
-    downsideRisk: number;
-    upsideSpread: number;
-  }[] = [];
-
   for (const b of brawlers) {
-    if (b.matches < 80 || b.pick_rate < 0.008) continue;
+    if (b.matches < 50) continue;
     const deltas: number[] = [];
     for (const p of popularPool) {
       if (p.id === b.id) continue;
       const d = b.counters[String(p.id)];
       if (d !== undefined) deltas.push(d);
     }
-    if (deltas.length < 5) continue;
+    if (deltas.length < 4) continue;
 
     const worst = Math.min(...deltas);
     const best = Math.max(...deltas);
@@ -154,29 +149,36 @@ function computeDraftOrderMap(
         ? negDeltas.reduce((acc, v) => acc + v, 0) / negDeltas.length
         : 0;
 
-    // Lower downsideRisk = safer blind/first pick
-    const downsideRisk = Math.max(0, -worst) + Math.abs(avgNeg);
-    // Higher upsideSpread = stronger situational/last pick
-    const upsideSpread = best - worst + Math.max(0, best);
+    const posSorted = deltas.filter((d) => d > 0).sort((a, c) => c - a);
+    const top3Pos = posSorted.slice(0, 3);
+    const top3PosAvg =
+      top3Pos.length > 0
+        ? top3Pos.reduce((acc, v) => acc + v, 0) / top3Pos.length
+        : 0;
 
-    metrics.push({ id: b.id, downsideRisk, upsideSpread });
-  }
+    const role = getBrawlerStaticInfo(b.name).role;
+    const isSituationalRole =
+      role === 'assassin' || role === 'tank' || role === 'artillery';
 
-  if (metrics.length < 4) return result;
-  const quota = Math.max(3, Math.round(metrics.length * 0.2));
+    // First Pick: (base winrate + matchup stability) * roleWeight * pickWeight
+    const stability = Math.max(
+      0,
+      (b.win_rate - 0.45) * 4 + (0.04 + worst) * 8 + (0.025 + avgNeg) * 6
+    );
+    const firstRoleWeight = isSituationalRole ? 0.35 : 1.0;
+    const pickWeight =
+      b.pick_rate >= 0.025 ? 1.0 : b.pick_rate >= 0.008 ? 0.8 : 0.25;
+    const firstScore = stability * firstRoleWeight * pickWeight;
 
-  const bySafe = [...metrics].sort((a, b) => a.downsideRisk - b.downsideRisk);
-  for (const item of bySafe.slice(0, quota)) {
-    result.set(item.id, 'first');
-  }
+    // Last Pick: (best counter + top3 positive average) * lastRoleWeight
+    const lastRoleWeight = isSituationalRole ? 1.2 : 1.0;
+    const lastScore =
+      (Math.max(0, best) * 0.6 + top3PosAvg * 0.4) * lastRoleWeight;
 
-  const bySpread = [...metrics].sort((a, b) => b.upsideSpread - a.upsideSpread);
-  let lastCount = 0;
-  for (const item of bySpread) {
-    if (lastCount >= quota) break;
-    if (!result.has(item.id)) {
-      result.set(item.id, 'last');
-      lastCount += 1;
+    if (firstScore >= 0.35) {
+      result.set(b.id, 'first');
+    } else if (lastScore >= 0.028) {
+      result.set(b.id, 'last');
     }
   }
 

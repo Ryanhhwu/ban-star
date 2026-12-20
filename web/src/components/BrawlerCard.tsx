@@ -147,11 +147,13 @@ export function BrawlerCard({
               className={`font-black drop-shadow-[0_2px_0_#000] ${
                 compact ? 'text-lg' : 'text-2xl'
               } ${
-                b.bpScore >= 60
-                  ? 'text-[#84cc16]'
-                  : b.bpScore >= 40
-                    ? 'text-[#FFC800]'
-                    : 'text-rose-400'
+                b.bpScore <= 0
+                  ? 'text-slate-500'
+                  : b.bpScore >= 60
+                    ? 'text-[#84cc16]'
+                    : b.bpScore >= 40
+                      ? 'text-[#FFC800]'
+                      : 'text-rose-400'
               }`}
             >
               <RollingNumber value={b.bpScore} decimals={1} smallDecimals />
