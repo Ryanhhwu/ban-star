@@ -24,6 +24,7 @@ import {
   getBrawlerStaticInfo,
   matchesBrawlerSearch,
   RANGE_LABELS,
+  registerZhTwOverrides,
   ROLE_LABELS,
 } from '@/lib/zhTwMap';
 import { DraftBar } from '@/components/DraftBar';
@@ -125,6 +126,13 @@ export default function HomePage() {
     fetch('/data/brawlers_tags.json')
       .then((r) => r.json())
       .then((data: Record<string, BrawlerTagMeta>) => setTagMetaMap(data))
+      .catch(() => {});
+
+    fetch('/data/zh_tw_overrides.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) registerZhTwOverrides(data);
+      })
       .catch(() => {});
   }, []);
 

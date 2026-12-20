@@ -180,8 +180,27 @@ export const BRAWLER_INFO: Record<string, BrawlerStaticInfo> = {
   ZIGGY: { zh: '茲奇', role: 'damage_dealer', range: 'medium', wall_break: false },
 };
 
+const DYNAMIC_MAP_ZH: Record<string, string> = {};
+const DYNAMIC_BRAWLER_ZH: Record<string, string> = {};
+
+export function registerZhTwOverrides(data: {
+  brawlers?: Record<string, string>;
+  maps?: Record<string, string>;
+}): void {
+  if (data.brawlers) {
+    Object.entries(data.brawlers).forEach(([k, v]) => {
+      DYNAMIC_BRAWLER_ZH[k.toUpperCase()] = v;
+    });
+  }
+  if (data.maps) {
+    Object.entries(data.maps).forEach(([k, v]) => {
+      DYNAMIC_MAP_ZH[k] = v;
+    });
+  }
+}
+
 export function getMapZhName(englishName: string): string {
-  return MAP_ZH_NAMES[englishName] ?? englishName;
+  return MAP_ZH_NAMES[englishName] ?? DYNAMIC_MAP_ZH[englishName] ?? englishName;
 }
 
 export function getBrawlerStaticInfo(
@@ -193,7 +212,7 @@ export function getBrawlerStaticInfo(
     return BRAWLER_INFO[key];
   }
   return {
-    zh: englishName,
+    zh: DYNAMIC_BRAWLER_ZH[key] ?? englishName,
     role: (fallback?.role as BrawlerStaticInfo['role']) ?? 'damage_dealer',
     range: (fallback?.range as BrawlerStaticInfo['range']) ?? 'medium',
     wall_break: fallback?.wall_break ?? false,

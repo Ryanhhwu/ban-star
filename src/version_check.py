@@ -1,7 +1,10 @@
 """Version & new brawler/map detection with automatic BrawlAPI enrichment."""
 
+import csv
+import io
 import json
 import logging
+import re
 from pathlib import Path
 
 import httpx
@@ -99,3 +102,80 @@ def sync_brawler_metadata(
         )
 
     return new_brawlers
+
+
+ASSETS_REPO_API = "https://api.github.com/repos/tailsjs/brawl-stars-assets/contents"
+ASSETS_RAW_BASE = "https://raw.githubusercontent.com/tailsjs/brawl-stars-assets/master"
+
+
+def _parse_version_tuple(name: str) -> tuple[int, ...] | None:
+    if not re.fullmatch(r"\d+(?:\.\d+)+", name):
+        return None
+    return tuple(int(p) for p in name.split("."))
+
+
+def _fetch_csv_tid_map(url: str) -> dict[str, str]:
+    resp = httpx.get(url, timeout=20.0)
+    if resp.status_code != 200:
+        return {}
+    out: dict[str, str] = {}
+    reader = csv.reader(io.StringIO(resp.text))
+    for row in reader:
+        if len(row) >= 2 and row[0] and row[0] not in ("TID", "string"):
+            out[row[0]] = row[1]
+    return out
+
+
+def sync_zh_tw_translations(output_path: str | Path) -> bool:
+    """Fetch official Traditional Chinese (cnt.csv) translations from tailsjs/brawl-stars-assets."""
+    try:
+        resp = httpx.get(ASSETS_REPO_API, timeout=15.0)
+        if resp.status_code != 200:
+            logger.warning("Failed to list brawl-stars-assets versions: HTTP %s", resp.status_code)
+            return False
+        versions: list[tuple[tuple[int, ...], str]] = []
+        for item in resp.json():
+            name = item.get("name", "")
+            parsed = _parse_version_tuple(name)
+            if parsed is not None:
+                versions.append((parsed, name))
+        if not versions:
+            return False
+        versions.sort(key=lambda x: x[0])
+        latest_ver = versions[-1][1]
+
+        en_map = _fetch_csv_tid_map(f"{ASSETS_RAW_BASE}/{latest_ver}/localization/texts.csv")
+        cnt_map = _fetch_csv_tid_map(f"{ASSETS_RAW_BASE}/{latest_ver}/localization/cnt.csv")
+        if not en_map or not cnt_map:
+            logger.warning("Empty localization CSVs for version %s", latest_ver)
+            return False
+
+        brawlers_zh: dict[str, str] = {}
+        maps_zh: dict[str, str] = {}
+        for tid, en_val in en_map.items():
+            zh_val = cnt_map.get(tid)
+            if not zh_val:
+                continue
+            if tid.startswith("TID_CHARACTER_") and tid.count("_") == 2:
+                brawlers_zh[en_val.upper()] = zh_val
+            elif tid.startswith("TID_LOCATION_") and not tid.endswith("_DESC"):
+                maps_zh[en_val] = zh_val
+
+        out_file = Path(output_path)
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "version": latest_ver,
+            "brawlers": brawlers_zh,
+            "maps": maps_zh,
+        }
+        out_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.info(
+            "Synced zh-TW translations (v%s): %d brawlers, %d maps",
+            latest_ver,
+            len(brawlers_zh),
+            len(maps_zh),
+        )
+        return True
+    except Exception as exc:
+        logger.warning("Failed to sync zh-TW translations: %s", exc)
+        return False

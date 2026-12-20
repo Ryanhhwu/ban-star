@@ -12,7 +12,11 @@ from dotenv import load_dotenv
 from src.analytics import export_map_stats
 from src.collector import BrawlStarsClient, run_snowball_collection
 from src.db import get_connection, init_db, prune_old_matches
-from src.version_check import fetch_brawlapi_enrichment, sync_brawler_metadata
+from src.version_check import (
+    fetch_brawlapi_enrichment,
+    sync_brawler_metadata,
+    sync_zh_tw_translations,
+)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
@@ -34,6 +38,9 @@ def sync_to_web_public(output_dir: Path, metadata_dir: Path) -> None:
     tags_file = metadata_dir / "brawlers_tags.json"
     if tags_file.exists():
         shutil.copy2(tags_file, web_data_dir / "brawlers_tags.json")
+    zh_file = metadata_dir / "zh_tw_overrides.json"
+    if zh_file.exists():
+        shutil.copy2(zh_file, web_data_dir / "zh_tw_overrides.json")
     logger.info("Synced JSON outputs to %s", web_data_dir)
 
 
@@ -65,6 +72,7 @@ async def main(
         new_brawlers = sync_brawler_metadata(
             api_brawlers, metadata_dir / "brawlers_tags.json", enriched_map=enriched
         )
+        sync_zh_tw_translations(metadata_dir / "zh_tw_overrides.json")
         if new_brawlers:
             logger.info(
                 "Detected %d new brawler(s): %s",
