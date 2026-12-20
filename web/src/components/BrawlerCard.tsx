@@ -3,7 +3,7 @@
 import { BrawlerTagMeta, ScoredBrawler } from '@/types/brawl';
 import { getBrawlerImageUrl } from '@/lib/bpScoring';
 import { useBrawlerTint } from '@/lib/colorExtract';
-import { getBrawlerStaticInfo, ROLE_LABELS } from '@/lib/zhTwMap';
+import { getBrawlerStaticInfo, ROLE_LABELS, ROLE_SHORT_LABELS } from '@/lib/zhTwMap';
 import { RollingNumber } from '@/components/RollingNumber';
 import { AlertTriangle, Ban, Info, Shield, Swords } from 'lucide-react';
 
@@ -100,33 +100,31 @@ export function BrawlerCard({
                   </span>
                 )}
               </div>
-              {!compact && (
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  {isNiche && (
-                    <span className="rounded-md border border-slate-500/40 bg-slate-700/60 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
-                      冷門
-                    </span>
-                  )}
-                  {isPopular && (
-                    <span className="rounded-md border border-amber-400/40 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                      熱門
-                    </span>
-                  )}
-                  <span className="rounded-md border border-violet-500/30 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-violet-200">
-                    {ROLE_LABELS[info.role]}
+              <div className="mt-1 flex flex-wrap items-center gap-1">
+                {isNiche && (
+                  <span className="rounded border border-slate-500/40 bg-slate-700/60 px-1 py-0 text-[9px] font-bold text-slate-200">
+                    {compact ? '冷' : '冷門'}
                   </span>
-                  {info.wall_break && (
-                    <span className="rounded-md border border-rose-500/30 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
-                      破牆
-                    </span>
-                  )}
-                  {showSampleDebug && (
-                    <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                      n={b.matches}
-                    </span>
-                  )}
-                </div>
-              )}
+                )}
+                {isPopular && (
+                  <span className="rounded border border-amber-400/40 bg-amber-500/20 px-1 py-0 text-[9px] font-bold text-amber-300">
+                    {compact ? '熱' : '熱門'}
+                  </span>
+                )}
+                <span className="rounded border border-violet-500/30 bg-violet-500/15 px-1 py-0 text-[9px] font-semibold text-violet-200">
+                  {compact ? ROLE_SHORT_LABELS[info.role] : ROLE_LABELS[info.role]}
+                </span>
+                {info.wall_break && (
+                  <span className="rounded border border-rose-500/30 bg-rose-500/15 px-1 py-0 text-[9px] font-semibold text-rose-300">
+                    {compact ? '破' : '破牆'}
+                  </span>
+                )}
+                {!compact && showSampleDebug && (
+                  <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
+                    n={b.matches}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 

@@ -5,6 +5,16 @@ export interface BrawlerStaticInfo {
   wall_break: boolean;
 }
 
+export const ROLE_SHORT_LABELS: Record<BrawlerStaticInfo['role'], string> = {
+  damage_dealer: '火',
+  marksman: '射',
+  assassin: '刺',
+  tank: '坦',
+  support: '輔',
+  controller: '控',
+  artillery: '投',
+};
+
 export const ROLE_LABELS: Record<BrawlerStaticInfo['role'], string> = {
   damage_dealer: '火力輸出',
   marksman: '神射手',
