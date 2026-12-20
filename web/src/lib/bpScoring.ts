@@ -123,30 +123,64 @@ function computeRawStrength(
   return wilsonLowerBound(smoothedWins, smoothedTotal, 1.96) - pickPenalty;
 }
 
-function classifyDraftOrder(
-  b: BrawlerMapStat,
+function computeDraftOrderMap(
+  brawlers: BrawlerMapStat[],
   popularPool: BrawlerMapStat[]
-): 'first' | 'last' | null {
-  if (b.matches < 30 || popularPool.length === 0) return null;
-  const deltas: number[] = [];
-  for (const p of popularPool) {
-    if (p.id === b.id) continue;
-    const d = b.counters[String(p.id)];
-    if (d !== undefined) deltas.push(d);
+): Map<number, 'first' | 'last'> {
+  const result = new Map<number, 'first' | 'last'>();
+  if (popularPool.length === 0) return result;
+
+  const metrics: {
+    id: number;
+    downsideRisk: number;
+    upsideSpread: number;
+  }[] = [];
+
+  for (const b of brawlers) {
+    if (b.matches < 80 || b.pick_rate < 0.008) continue;
+    const deltas: number[] = [];
+    for (const p of popularPool) {
+      if (p.id === b.id) continue;
+      const d = b.counters[String(p.id)];
+      if (d !== undefined) deltas.push(d);
+    }
+    if (deltas.length < 5) continue;
+
+    const worst = Math.min(...deltas);
+    const best = Math.max(...deltas);
+    const negDeltas = deltas.filter((d) => d < 0);
+    const avgNeg =
+      negDeltas.length > 0
+        ? negDeltas.reduce((acc, v) => acc + v, 0) / negDeltas.length
+        : 0;
+
+    // Lower downsideRisk = safer blind/first pick
+    const downsideRisk = Math.max(0, -worst) + Math.abs(avgNeg);
+    // Higher upsideSpread = stronger situational/last pick
+    const upsideSpread = best - worst + Math.max(0, best);
+
+    metrics.push({ id: b.id, downsideRisk, upsideSpread });
   }
-  if (deltas.length < 3) return null;
 
-  const worst = Math.min(...deltas);
-  const best = Math.max(...deltas);
-  const negDeltas = deltas.filter((d) => d < 0);
-  const avgNeg =
-    negDeltas.length > 0
-      ? negDeltas.reduce((acc, v) => acc + v, 0) / negDeltas.length
-      : 0;
+  if (metrics.length < 4) return result;
+  const quota = Math.max(3, Math.round(metrics.length * 0.2));
 
-  if (worst >= -0.035 && avgNeg >= -0.02) return 'first';
-  if (best >= 0.045 && worst <= -0.045) return 'last';
-  return null;
+  const bySafe = [...metrics].sort((a, b) => a.downsideRisk - b.downsideRisk);
+  for (const item of bySafe.slice(0, quota)) {
+    result.set(item.id, 'first');
+  }
+
+  const bySpread = [...metrics].sort((a, b) => b.upsideSpread - a.upsideSpread);
+  let lastCount = 0;
+  for (const item of bySpread) {
+    if (lastCount >= quota) break;
+    if (!result.has(item.id)) {
+      result.set(item.id, 'last');
+      lastCount += 1;
+    }
+  }
+
+  return result;
 }
 
 /**
@@ -173,6 +207,7 @@ export function scoreBrawlersForDraft(
       .sort((a, b) => b.pick_rate - a.pick_rate)
       .slice(0, 15);
   }
+  const draftOrderMap = computeDraftOrderMap(brawlers, popularPool);
 
   const enriched = brawlers.map((b) => {
     let counterDelta = 0;
@@ -230,7 +265,7 @@ export function scoreBrawlersForDraft(
         bpScore: normalScore,
         counterDelta,
         synergyDelta,
-        draftOrder: classifyDraftOrder(b, popularPool),
+        draftOrder: draftOrderMap.get(b.id) ?? null,
       };
     })
     .sort((a, b) =>
