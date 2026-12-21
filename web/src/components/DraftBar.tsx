@@ -62,6 +62,14 @@ const PREFIX_LABELS: Record<VoicePrefix, string> = {
   remove: '移除',
 };
 
+const PREFIX_COLORS: Record<VoicePrefix, string> = {
+  ban: 'bg-[#FFC800] text-black ring-[#FFC800]/60',
+  enemy: 'bg-rose-500 text-white ring-rose-400/60',
+  ally: 'bg-cyan-500 text-black ring-cyan-300/60',
+  map: 'bg-amber-500 text-black ring-amber-300/60',
+  remove: 'bg-emerald-500 text-black ring-emerald-300/60',
+};
+
 export function DraftBar({
   enemyIds,
   allyIds,
@@ -463,7 +471,11 @@ export function DraftBar({
               onClick={toggleVoiceControl}
               className={`brawl-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black transition ${
                 voiceActive
-                  ? 'animate-pulse bg-rose-500 text-white ring-2 ring-white'
+                  ? `animate-pulse ring-2 ${
+                      activePrefix
+                        ? PREFIX_COLORS[activePrefix]
+                        : 'bg-rose-500 text-white ring-white'
+                    }`
                   : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
               }`}
             >
@@ -518,14 +530,33 @@ export function DraftBar({
             )}
           </div>
 
-          {voiceStatus && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#090d1a] px-2.5 py-1 text-[11px] font-medium text-cyan-200">
-              {activePrefix && (
-                <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
-                  {PREFIX_LABELS[activePrefix]}
-                </span>
-              )}
-              <span className="max-w-[240px] truncate">{voiceStatus}</span>
+          {/* Mini HUD for Voice Control */}
+          {voiceActive && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/30 bg-[#090d1a] px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(['ban', 'enemy', 'ally', 'map', 'remove'] as VoicePrefix[]).map(
+                  (p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => updatePrefix(p)}
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-black transition ${
+                        activePrefix === p
+                          ? PREFIX_COLORS[p]
+                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {PREFIX_LABELS[p]}
+                    </button>
+                  )
+                )}
+              </div>
+              <div className="flex-1 text-center font-medium text-cyan-200 sm:text-left">
+                {voiceStatus ?? '聆聽中，請說出前綴指令與角色名稱...'}
+              </div>
+              <div className="text-[10px] font-semibold text-slate-400">
+                快捷：取消 / 清除 / 關閉
+              </div>
             </div>
           )}
         </div>

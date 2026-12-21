@@ -100,6 +100,7 @@ export default function HomePage() {
   const [selectedDraftOrders, setSelectedDraftOrders] = useState<
     ('first' | 'last')[]
   >([]);
+  const [showUpdateInfo, setShowUpdateInfo] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -458,7 +459,11 @@ export default function HomePage() {
               </div>
             )}
             {indexData && (
-              <div className="brawl-panel rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300">
+              <button
+                type="button"
+                onClick={() => setShowUpdateInfo(true)}
+                className="brawl-panel brawl-btn cursor-pointer rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-[#1e293b] hover:text-white"
+              >
                 最後更新：
                 {new Date(indexData.updated_at).toLocaleString('zh-TW', {
                   month: '2-digit',
@@ -467,7 +472,7 @@ export default function HomePage() {
                   minute: '2-digit',
                   hour12: true,
                 })}
-              </div>
+              </button>
             )}
           </div>
         </header>
@@ -808,6 +813,68 @@ export default function HomePage() {
       />
           </>
         )}
+
+      {showUpdateInfo && indexData && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setShowUpdateInfo(false)}
+        >
+          <div
+            className="brawl-panel w-full max-w-sm rounded-2xl bg-[#131b33] p-5 text-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between border-b-2 border-black/60 pb-2">
+              <h3 className="text-base font-black text-[#FFC800]">
+                資料庫更新資訊
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowUpdateInfo(false)}
+                className="rounded-lg px-2 py-0.5 text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
+                <span className="text-slate-400">最後更新時間</span>
+                <span className="font-bold text-white">
+                  {new Date(indexData.updated_at).toLocaleString('zh-TW', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
+                  })}
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
+                <span className="text-slate-400">收錄場數</span>
+                <span className="font-bold text-[#00E5FF]">
+                  {(
+                    indexData.total_matches ??
+                    indexData.maps.reduce((acc, m) => acc + m.total_matches, 0)
+                  ).toLocaleString()}{' '}
+                  場
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
+                <span className="text-slate-400">資料範圍</span>
+                <span className="font-bold text-slate-200">
+                  {indexData.oldest_match_at && indexData.newest_match_at
+                    ? `${indexData.oldest_match_at.slice(0, 4)}/${indexData.oldest_match_at.slice(4, 6)}/${indexData.oldest_match_at.slice(6, 8)} ～ ${indexData.newest_match_at.slice(0, 4)}/${indexData.newest_match_at.slice(4, 6)}/${indexData.newest_match_at.slice(6, 8)}`
+                    : '近 21 天排位賽'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
+                <span className="text-slate-400">對戰類型</span>
+                <span className="font-bold text-emerald-300">排位賽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="mt-12 flex flex-col items-center justify-between gap-3 border-t-2 border-black pt-6 text-xs text-slate-500 sm:flex-row">
         <span>

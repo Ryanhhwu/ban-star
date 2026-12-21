@@ -9,6 +9,9 @@ export interface MapIndexEntry {
 
 export interface MapIndexData {
   updated_at: string;
+  total_matches?: number;
+  oldest_match_at?: string | null;
+  newest_match_at?: string | null;
   maps: MapIndexEntry[];
 }
 

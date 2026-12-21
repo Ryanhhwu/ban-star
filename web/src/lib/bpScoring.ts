@@ -1,5 +1,87 @@
 import { BrawlerMapStat, ScoredBrawler } from '@/types/brawl';
-import { getBrawlerStaticInfo } from '@/lib/zhTwMap';
+import { BrawlerStaticInfo, getBrawlerStaticInfo } from '@/lib/zhTwMap';
+
+type RoleKey = BrawlerStaticInfo['role'];
+
+const ROLE_PRIOR: Record<RoleKey, Record<RoleKey, number>> = {
+  damage_dealer: {
+    damage_dealer: 0,
+    marksman: -0.015,
+    assassin: 0.015,
+    tank: 0.025,
+    support: 0.01,
+    controller: 0,
+    artillery: -0.01,
+  },
+  marksman: {
+    damage_dealer: 0.015,
+    marksman: 0,
+    assassin: -0.025,
+    tank: 0.015,
+    support: 0.01,
+    controller: 0.015,
+    artillery: -0.015,
+  },
+  assassin: {
+    damage_dealer: -0.015,
+    marksman: 0.025,
+    assassin: 0,
+    tank: -0.025,
+    support: 0.015,
+    controller: 0.01,
+    artillery: 0.03,
+  },
+  tank: {
+    damage_dealer: -0.025,
+    marksman: -0.015,
+    assassin: 0.025,
+    tank: 0,
+    support: 0.01,
+    controller: -0.015,
+    artillery: -0.01,
+  },
+  support: {
+    damage_dealer: -0.01,
+    marksman: -0.01,
+    assassin: -0.015,
+    tank: -0.01,
+    support: 0,
+    controller: 0,
+    artillery: 0,
+  },
+  controller: {
+    damage_dealer: 0,
+    marksman: -0.015,
+    assassin: -0.01,
+    tank: 0.015,
+    support: 0,
+    controller: 0,
+    artillery: -0.02,
+  },
+  artillery: {
+    damage_dealer: 0.01,
+    marksman: 0.015,
+    assassin: -0.03,
+    tank: 0.01,
+    support: 0,
+    controller: 0.02,
+    artillery: 0,
+  },
+};
+
+function effectiveCounter(
+  b: BrawlerMapStat,
+  enemyId: number,
+  enemyName?: string
+): number {
+  const dataDelta = b.counters[String(enemyId)] ?? 0;
+  if (!enemyName) return dataDelta;
+  const myRole = getBrawlerStaticInfo(b.name).role;
+  const enemyRole = getBrawlerStaticInfo(enemyName).role;
+  const prior = ROLE_PRIOR[myRole]?.[enemyRole] ?? 0;
+  const wData = dataDelta !== 0 ? Math.min(0.85, b.matches / 200) : 0;
+  return dataDelta + (1 - wData) * prior;
+}
 
 export type SortMetric =
   | 'bpScore'
@@ -127,7 +209,8 @@ function computeRawStrength(
 function computeDraftOrderMap(
   brawlers: BrawlerMapStat[],
   popularPool: BrawlerMapStat[],
-  enemyIds: number[]
+  enemyIds: number[],
+  idToName: Map<number, string>
 ): Map<number, 'first' | 'last'> {
   const result = new Map<number, 'first' | 'last'>();
   if (popularPool.length === 0) return result;
@@ -171,7 +254,9 @@ function computeDraftOrderMap(
     // Last Pick: only appears when enemy brawlers have been picked,
     // and heavily weights the actual counter score against those enemies.
     if (enemyIds.length > 0) {
-      const enemyDeltas = enemyIds.map((eid) => b.counters[String(eid)] ?? 0);
+      const enemyDeltas = enemyIds.map((eid) =>
+        effectiveCounter(b, eid, idToName.get(eid))
+      );
       const avgEnemyCounter =
         enemyDeltas.reduce((acc, v) => acc + v, 0) / enemyDeltas.length;
       const maxEnemyCounter = Math.max(...enemyDeltas);
@@ -203,6 +288,7 @@ export function scoreBrawlersForDraft(
   banIds: number[] = []
 ): ScoredBrawler[] {
   const pickedSet = new Set([...enemyIds, ...allyIds, ...banIds]);
+  const idToName = new Map(brawlers.map((b) => [b.id, b.name]));
   const banSet = new Set(banIds);
   let popularPool = brawlers.filter(
     (x) => !banSet.has(x.id) && x.matches >= 30 && x.pick_rate >= 0.02
@@ -213,13 +299,18 @@ export function scoreBrawlersForDraft(
       .sort((a, b) => b.pick_rate - a.pick_rate)
       .slice(0, 15);
   }
-  const draftOrderMap = computeDraftOrderMap(brawlers, popularPool, enemyIds);
+  const draftOrderMap = computeDraftOrderMap(
+    brawlers,
+    popularPool,
+    enemyIds,
+    idToName
+  );
 
   const enriched = brawlers.map((b) => {
     let counterDelta = 0;
     if (enemyIds.length > 0) {
       const sum = enemyIds.reduce(
-        (acc, eid) => acc + (b.counters[String(eid)] ?? 0),
+        (acc, eid) => acc + effectiveCounter(b, eid, idToName.get(eid)),
         0
       );
       counterDelta = sum / enemyIds.length;
@@ -323,7 +414,8 @@ export function estimateMatchWinRate(
       const ally = brawlerMap.get(aid);
       if (!ally) continue;
       for (const eid of enemyIds) {
-        sum += ally.counters[String(eid)] ?? 0;
+        const enemy = brawlerMap.get(eid);
+        sum += effectiveCounter(ally, eid, enemy?.name);
         count++;
       }
     }

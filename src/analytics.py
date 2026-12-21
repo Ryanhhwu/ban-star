@@ -190,9 +190,26 @@ def export_map_stats(
             }
         )
 
+    date_row = conn.execute(
+        "SELECT COUNT(*) AS cnt, MIN(battle_time) AS oldest, MAX(battle_time) AS newest FROM matches"
+    ).fetchone()
+    db_total_matches = date_row["cnt"] if date_row else 0
+    oldest_match_at = date_row["oldest"] if date_row else None
+    newest_match_at = date_row["newest"] if date_row else None
+
     index_path = out_path / "index.json"
     index_path.write_text(
-        json.dumps({"updated_at": now_iso, "maps": index_entries}, ensure_ascii=False, indent=2),
+        json.dumps(
+            {
+                "updated_at": now_iso,
+                "total_matches": db_total_matches,
+                "oldest_match_at": oldest_match_at,
+                "newest_match_at": newest_match_at,
+                "maps": index_entries,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
         encoding="utf-8",
     )
     generated_files.append(index_path)
