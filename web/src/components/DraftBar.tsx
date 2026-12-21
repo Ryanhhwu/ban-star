@@ -518,18 +518,16 @@ export function DraftBar({
           </div>
         </div>
 
-        {/* Right: Voice Control (left of Win Rate) + Estimated Match Win Rate + [?] & Match Mode below */}
-        <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-3 sm:items-end sm:border-t-0 sm:pt-0">
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Voice Control Button + Upward Expanding Mini Card (Left of Win Rate, same width) */}
-            <div className="relative w-44">
-              <div
-                className={`brawl-panel absolute bottom-full left-0 z-30 mb-1.5 w-full origin-bottom rounded-2xl border-2 border-black bg-[#090d1a] p-2.5 shadow-[0_5px_0_#000] transition-all duration-200 ease-out ${
-                  voiceActive
-                    ? 'translate-y-0 scale-y-100 opacity-100'
-                    : 'pointer-events-none translate-y-2 scale-y-0 opacity-0'
-                }`}
-              >
+        {/* Right: Voice Control Card Block (bottom-aligned, left of Win Rate) + Win Rate & Controls */}
+        <div className="flex flex-wrap items-end justify-end gap-3 border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0">
+          {/* Voice Control: Inline Card Block that expands upward from the bottom button */}
+          <div className="flex w-44 flex-col justify-end">
+            <div
+              className={`overflow-hidden transition-all duration-200 ease-out ${
+                voiceActive ? 'mb-1.5 max-h-28 opacity-100' : 'max-h-0 opacity-0'
+              }`}
+            >
+              <div className="brawl-panel rounded-2xl border-2 border-black bg-[#090d1a] p-2.5 shadow-[0_4px_0_#000]">
                 {/* Top: [命令] + 角色/地圖 */}
                 <div className="mb-2 flex min-h-[26px] items-center justify-between gap-1.5">
                   {activePrefix ? (
@@ -577,29 +575,31 @@ export function DraftBar({
                   </div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={toggleVoiceControl}
-                className={`brawl-btn inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-black transition ${
-                  voiceActive
-                    ? `ring-2 ${
-                        activePrefix
-                          ? PREFIX_COLORS[activePrefix]
-                          : 'bg-rose-500 text-white ring-white'
-                      }`
-                    : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
-                }`}
-              >
-                {voiceActive ? (
-                  <Mic className="h-3.5 w-3.5" />
-                ) : (
-                  <MicOff className="h-3.5 w-3.5" />
-                )}
-                <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
-              </button>
             </div>
 
+            <button
+              type="button"
+              onClick={toggleVoiceControl}
+              className={`brawl-btn inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-black transition ${
+                voiceActive
+                  ? `ring-2 ${
+                      activePrefix
+                        ? PREFIX_COLORS[activePrefix]
+                        : 'bg-rose-500 text-white ring-white'
+                    }`
+                  : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
+              }`}
+            >
+              {voiceActive ? (
+                <Mic className="h-3.5 w-3.5" />
+              ) : (
+                <MicOff className="h-3.5 w-3.5" />
+              )}
+              <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col items-end gap-2.5">
             <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#090d1a] px-4 py-2 shadow-[0_3px_0_#000]">
               <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
               <div className="text-right">
@@ -609,9 +609,8 @@ export function DraftBar({
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="relative flex flex-wrap items-center gap-2.5">
+            <div className="relative flex flex-wrap items-center gap-2.5">
             {/* Help [?] Button aligned with Match Mode */}
             <button
               type="button"
@@ -654,6 +653,7 @@ export function DraftBar({
                 清空
               </button>
             )}
+          </div>
           </div>
 
         </div>
