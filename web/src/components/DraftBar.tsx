@@ -521,63 +521,67 @@ export function DraftBar({
         {/* Right: Voice Control (left of Win Rate) + Estimated Match Win Rate + [?] & Match Mode below */}
         <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-3 sm:items-end sm:border-t-0 sm:pt-0">
           <div className="flex flex-wrap items-center gap-3">
-            {/* Voice Control Button + Upward Expanding Mini Card (Left of Win Rate) */}
-            <div className="relative">
-              {voiceActive && (
-                <div className="brawl-panel absolute bottom-full left-0 z-30 mb-2 w-56 rounded-2xl border-2 border-black bg-[#090d1a] p-3 shadow-[0_6px_0_#000]">
-                  {/* Top: [命令] + 角色/地圖 */}
-                  <div className="mb-2.5 flex min-h-[28px] items-center justify-between gap-2">
-                    {activePrefix ? (
-                      <span
-                        className={`rounded-lg border border-black px-2 py-0.5 text-xs font-black ${PREFIX_COLORS[activePrefix]}`}
-                      >
-                        {PREFIX_LABELS[activePrefix]}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-bold text-slate-400">
-                        聆聽中...
-                      </span>
-                    )}
-                    {lastVoiceTarget && (
-                      <span className="truncate text-sm font-black text-white">
-                        {lastVoiceTarget}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Bottom: Red X + Live Audio Equalizer Bars */}
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopVoice(true);
-                        setLastVoiceTarget(null);
-                      }}
-                      title="關閉語音控制"
-                      className="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400 transition hover:bg-rose-500 hover:text-white"
+            {/* Voice Control Button + Upward Expanding Mini Card (Left of Win Rate, same width) */}
+            <div className="relative w-44">
+              <div
+                className={`brawl-panel absolute bottom-full left-0 z-30 mb-1.5 w-full origin-bottom rounded-2xl border-2 border-black bg-[#090d1a] p-2.5 shadow-[0_5px_0_#000] transition-all duration-200 ease-out ${
+                  voiceActive
+                    ? 'translate-y-0 scale-y-100 opacity-100'
+                    : 'pointer-events-none translate-y-2 scale-y-0 opacity-0'
+                }`}
+              >
+                {/* Top: [命令] + 角色/地圖 */}
+                <div className="mb-2 flex min-h-[26px] items-center justify-between gap-1.5">
+                  {activePrefix ? (
+                    <span
+                      className={`shrink-0 rounded-lg border border-black px-2 py-0.5 text-[11px] font-black ${PREFIX_COLORS[activePrefix]}`}
                     >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+                      {PREFIX_LABELS[activePrefix]}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-bold text-slate-400">
+                      聆聽中...
+                    </span>
+                  )}
+                  {lastVoiceTarget && (
+                    <span className="truncate text-xs font-black text-white">
+                      {lastVoiceTarget}
+                    </span>
+                  )}
+                </div>
 
-                    <div className="flex h-7 flex-1 items-end justify-center gap-1">
-                      {eqLevels.map((h, i) => (
-                        <span
-                          key={i}
-                          style={{ height: `${h}px` }}
-                          className={`w-1.5 rounded-full transition-[height] duration-75 ${
-                            activePrefix ? 'bg-[#FFC800]' : 'bg-[#00E5FF]'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                {/* Bottom: Red X + Live Audio Equalizer Bars */}
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopVoice(true);
+                      setLastVoiceTarget(null);
+                    }}
+                    title="關閉語音控制"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400 transition hover:bg-rose-500 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+
+                  <div className="flex h-7 flex-1 items-end justify-center gap-1">
+                    {eqLevels.map((h, i) => (
+                      <span
+                        key={i}
+                        style={{ height: `${h}px` }}
+                        className={`w-1.5 rounded-full transition-[height] duration-75 ${
+                          activePrefix ? 'bg-[#FFC800]' : 'bg-[#00E5FF]'
+                        }`}
+                      />
+                    ))}
                   </div>
                 </div>
-              )}
+              </div>
 
               <button
                 type="button"
                 onClick={toggleVoiceControl}
-                className={`brawl-btn inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-black transition ${
+                className={`brawl-btn inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-black transition ${
                   voiceActive
                     ? `ring-2 ${
                         activePrefix
