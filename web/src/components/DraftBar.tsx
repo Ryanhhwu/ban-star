@@ -95,6 +95,7 @@ export function DraftBar({
   const [voiceActive, setVoiceActive] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
   const [activePrefix, setActivePrefix] = useState<VoicePrefix | null>(null);
+  const [lastVoiceTarget, setLastVoiceTarget] = useState<string | null>(null);
   const [showVoiceHelp, setShowVoiceHelp] = useState(false);
   const recognitionRef = useRef<SpeechRecLike | null>(null);
   const voiceActiveRef = useRef(false);
@@ -220,6 +221,7 @@ export function DraftBar({
       if (action.type === 'set_prefix') {
         playVoiceBeep('ok');
         updatePrefix(action.prefix);
+        setLastVoiceTarget(null);
         setVoiceStatus(`已切換至【${PREFIX_LABELS[action.prefix]}】模式`);
         return;
       }
@@ -228,9 +230,9 @@ export function DraftBar({
         playVoiceBeep('ok');
         updatePrefix(action.nextPrefix);
         handlersRef.current.onSelectMap(action.map);
-        setVoiceStatus(
-          `「${transcripts[0]}」➔ 地圖 ${getMapZhName(action.map.map_name)}`
-        );
+        const mapZh = getMapZhName(action.map.map_name);
+        setLastVoiceTarget(mapZh);
+        setVoiceStatus(`「${transcripts[0]}」➔ 地圖 ${mapZh}`);
         return;
       }
 
@@ -245,6 +247,7 @@ export function DraftBar({
         const names = action.brawlers
           .map((b) => getBrawlerStaticInfo(b.name).zh)
           .join('、');
+        setLastVoiceTarget(names);
         setVoiceStatus(`「${transcripts[0]}」➔ 移除 ${names}`);
         return;
       }
@@ -260,6 +263,7 @@ export function DraftBar({
         const names = action.brawlers
           .map((b) => getBrawlerStaticInfo(b.name).zh)
           .join('、');
+        setLastVoiceTarget(names);
         setVoiceStatus(
           `「${transcripts[0]}」➔ ${PREFIX_LABELS[action.target]} ${names}`
         );
@@ -464,29 +468,8 @@ export function DraftBar({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Voice Control Button */}
-            <button
-              type="button"
-              onClick={toggleVoiceControl}
-              className={`brawl-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black transition ${
-                voiceActive
-                  ? `animate-pulse ring-2 ${
-                      activePrefix
-                        ? PREFIX_COLORS[activePrefix]
-                        : 'bg-rose-500 text-white ring-white'
-                    }`
-                  : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
-              }`}
-            >
-              {voiceActive ? (
-                <Mic className="h-3.5 w-3.5" />
-              ) : (
-                <MicOff className="h-3.5 w-3.5" />
-              )}
-              <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
-            </button>
-
+          <div className="relative flex flex-wrap items-center gap-2.5">
+            {/* Help [?] Button aligned with Match Mode */}
             <button
               type="button"
               onClick={() => setShowVoiceHelp(true)}
@@ -503,7 +486,7 @@ export function DraftBar({
               role="switch"
               aria-checked={matchMode}
               onClick={onToggleMatchMode}
-              className="inline-flex items-center gap-2 text-xs font-bold text-slate-200"
+              className="inline-flex h-8 items-center gap-2 text-xs font-bold text-slate-200"
             >
               <span>對局模式</span>
               <span
@@ -519,6 +502,84 @@ export function DraftBar({
               </span>
             </button>
 
+            {/* Voice Control Button + Upward Expanding Mini Card */}
+            <div className="relative">
+              {voiceActive && (
+                <div className="brawl-panel absolute bottom-full right-0 z-30 mb-2 w-56 rounded-2xl border-2 border-black bg-[#090d1a] p-3 shadow-[0_6px_0_#000]">
+                  {/* Top: [命令] + 角色/地圖 */}
+                  <div className="mb-2.5 flex min-h-[28px] items-center justify-between gap-2">
+                    {activePrefix ? (
+                      <span
+                        className={`rounded-lg border border-black px-2 py-0.5 text-xs font-black ${PREFIX_COLORS[activePrefix]}`}
+                      >
+                        {PREFIX_LABELS[activePrefix]}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold text-slate-400">
+                        聆聽中...
+                      </span>
+                    )}
+                    {lastVoiceTarget && (
+                      <span className="truncate text-sm font-black text-white">
+                        {lastVoiceTarget}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Bottom: Red X + Equalizer Bars */}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopVoice(true);
+                        setLastVoiceTarget(null);
+                      }}
+                      title="關閉語音控制"
+                      className="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400 transition hover:bg-rose-500 hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+
+                    <div className="flex flex-1 items-end justify-center gap-1">
+                      {[10, 18, 12, 22, 14, 19, 11].map((h, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            height: `${h}px`,
+                            animationDelay: `${i * 90}ms`,
+                          }}
+                          className={`w-1.5 animate-pulse rounded-full ${
+                            activePrefix ? 'bg-[#FFC800]' : 'bg-[#00E5FF]'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={toggleVoiceControl}
+                className={`brawl-btn inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-black transition ${
+                  voiceActive
+                    ? `ring-2 ${
+                        activePrefix
+                          ? PREFIX_COLORS[activePrefix]
+                          : 'bg-rose-500 text-white ring-white'
+                      }`
+                    : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
+                }`}
+              >
+                {voiceActive ? (
+                  <Mic className="h-3.5 w-3.5" />
+                ) : (
+                  <MicOff className="h-3.5 w-3.5" />
+                )}
+                <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
+              </button>
+            </div>
+
             {hasAny && (
               <button
                 onClick={onClearAll}
@@ -530,35 +591,6 @@ export function DraftBar({
             )}
           </div>
 
-          {/* Mini HUD for Voice Control */}
-          {voiceActive && (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/30 bg-[#090d1a] px-3 py-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(['ban', 'enemy', 'ally', 'map', 'remove'] as VoicePrefix[]).map(
-                  (p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => updatePrefix(p)}
-                      className={`rounded-md px-2 py-0.5 text-[11px] font-black transition ${
-                        activePrefix === p
-                          ? PREFIX_COLORS[p]
-                          : 'bg-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {PREFIX_LABELS[p]}
-                    </button>
-                  )
-                )}
-              </div>
-              <div className="flex-1 text-center font-medium text-cyan-200 sm:text-left">
-                {voiceStatus ?? '聆聽中，請說出前綴指令與角色名稱...'}
-              </div>
-              <div className="text-[10px] font-semibold text-slate-400">
-                快捷：取消 / 清除 / 關閉
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
