@@ -40,6 +40,8 @@ import {
   EyeOff,
   Filter,
   Search,
+  Swords,
+  User,
 } from 'lucide-react';
 
 const PLAYER_GREETINGS = [
@@ -474,23 +476,27 @@ export default function HomePage() {
             <nav className="flex items-center gap-2">
               <button
                 onClick={() => setActiveTab('banpick')}
-                className={`brawl-btn rounded-xl px-4 py-2 text-sm font-black transition ${
+                title="P/B Analysis"
+                aria-label="P/B Analysis"
+                className={`brawl-btn inline-flex h-10 w-11 items-center justify-center rounded-xl transition ${
                   activeTab === 'banpick'
                     ? 'bg-[#FFC800] text-black'
                     : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
                 }`}
               >
-                P/B Analysis
+                <Swords className="h-5 w-5" />
               </button>
               <button
                 onClick={() => setActiveTab('mybrawler')}
-                className={`brawl-btn rounded-xl px-4 py-2 text-sm font-black transition ${
+                title="ME"
+                aria-label="ME"
+                className={`brawl-btn inline-flex h-10 w-11 items-center justify-center rounded-xl transition ${
                   activeTab === 'mybrawler'
                     ? 'bg-[#00E5FF] text-black'
                     : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
                 }`}
               >
-                ME
+                <User className="h-5 w-5" />
               </button>
             </nav>
           </div>

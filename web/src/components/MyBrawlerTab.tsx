@@ -20,6 +20,7 @@ import {
   Search,
   Trash2,
   Trophy,
+  User,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -283,26 +284,6 @@ export function MyBrawlerTab({
           </div>
         )}
 
-        {profile && (
-          <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-black/50 pt-4 text-sm">
-            <div>
-              <span className="text-xs text-slate-400">玩家名稱：</span>
-              <span className="font-black text-white">{profile.name}</span>
-              <span className="ml-1.5 font-mono text-xs text-slate-400">
-                {profile.tag}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[#FFC800]">
-              <Trophy className="h-4 w-4" />
-              <span className="font-mono font-black">{profile.trophies}</span>
-            </div>
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
-              已解鎖 {profile.brawlers.length}
-              {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} 隻 • 滿等 Lv.11：
-              {maxCount} 隻
-            </div>
-          </div>
-        )}
       </section>
 
       {profile && (
@@ -441,13 +422,8 @@ export function MyBrawlerTab({
             const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
             return (
               <div className="mt-5 border-t-2 border-black/50 pt-4">
-                <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="font-extrabold uppercase tracking-wider text-cyan-300">
-                    歷史獎盃變化（每日快照）
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-400">
-                    {hist[0].date} ～ {hist[hist.length - 1].date}（{hist.length} 筆）
-                  </span>
+                <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                  歷史獎盃變化
                 </div>
                 <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                   <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full overflow-visible">
@@ -485,6 +461,13 @@ export function MyBrawlerTab({
 
       {profile && subTab === 'brawlers' && (
         <>
+          <div className="flex items-center justify-between">
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
+              已解鎖 {profile.brawlers.length}
+              {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} 隻 • 滿等 Lv.11：
+              {maxCount} 隻
+            </div>
+          </div>
           {/* Multi-Filter & Sort Bar */}
           <div className="brawl-panel space-y-3 rounded-2xl bg-[#131b33] p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -722,13 +705,8 @@ export function MyBrawlerTab({
             const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
             return (
               <div className="mt-5 border-t-2 border-black/50 pt-4">
-                <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="font-extrabold uppercase tracking-wider text-cyan-300">
-                    歷史獎盃變化（每日快照）
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-400">
-                    {hist[0].date} ～ {hist[hist.length - 1].date}（{hist.length} 筆）
-                  </span>
+                <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                  歷史獎盃變化
                 </div>
                 <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                   <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full overflow-visible">

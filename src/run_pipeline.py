@@ -27,7 +27,7 @@ logger = logging.getLogger("pipeline")
 
 
 TRACKED_PLAYER_TAGS = [
-    "#20J3UVGG2",
+    "#20J2UVGG2",
     "#92U82R2GG",
     "#GLL09YL9G",
     "#2P98JJL89",
