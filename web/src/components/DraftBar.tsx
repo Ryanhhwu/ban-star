@@ -11,12 +11,7 @@ import {
 } from '@/lib/voiceDraft';
 import { RollingNumber } from '@/components/RollingNumber';
 import {
-  recognizeDraftFromImage,
-  ScreenshotDraftResult,
-} from '@/lib/screenshotDraft';
-import {
   Ban,
-  Camera,
   HelpCircle,
   Mic,
   MicOff,
@@ -110,11 +105,6 @@ export function DraftBar({
   const [activePrefix, setActivePrefix] = useState<VoicePrefix | null>(null);
   const [lastVoiceTarget, setLastVoiceTarget] = useState<string | null>(null);
   const [showVoiceHelp, setShowVoiceHelp] = useState(false);
-  const [showScreenshotModal, setShowScreenshotModal] = useState(false);
-  const [scanLoading, setScanLoading] = useState(false);
-  const [scanResult, setScanResult] = useState<ScreenshotDraftResult | null>(
-    null
-  );
   const [eqLevels, setEqLevels] = useState<number[]>([6, 6, 6, 6, 6, 6, 6]);
   const recognitionRef = useRef<SpeechRecLike | null>(null);
   const voiceActiveRef = useRef(false);
@@ -452,26 +442,6 @@ export function DraftBar({
     };
   }, []);
 
-  const handleScanImage = async (blob: Blob) => {
-    setScanLoading(true);
-    try {
-      const res = await recognizeDraftFromImage(blob, allBrawlers);
-      setScanResult(res);
-    } finally {
-      setScanLoading(false);
-    }
-  };
-
-  const applyScanResult = () => {
-    if (!scanResult) return;
-    onClearAll();
-    scanResult.enemy.slice(0, 3).forEach((b) => onAddEnemy(b.id));
-    scanResult.ally.slice(0, 2).forEach((b) => onAddAlly(b.id));
-    scanResult.ban.slice(0, 6).forEach((b) => onAddBan(b.id));
-    setShowScreenshotModal(false);
-    setScanResult(null);
-  };
-
   const winRateColor =
     estWinRate === null
       ? 'text-slate-400'
@@ -686,19 +656,6 @@ export function DraftBar({
             </div>
 
             <div className="relative flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setScanResult(null);
-                setShowScreenshotModal(true);
-              }}
-              title="截圖辨識選角"
-              aria-label="截圖辨識選角"
-              className="brawl-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#1e293b] text-[#00E5FF] transition hover:bg-[#273549]"
-            >
-              <Camera className="h-4 w-4" />
-            </button>
-
             {/* Help [?] Button aligned with Match Mode */}
             <button
               type="button"
@@ -746,105 +703,6 @@ export function DraftBar({
 
         </div>
       </div>
-
-      {showScreenshotModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => setShowScreenshotModal(false)}
-          onPaste={(e) => {
-            const items = e.clipboardData?.items;
-            if (!items) return;
-            for (let i = 0; i < items.length; i++) {
-              if (items[i].type.startsWith('image/')) {
-                const file = items[i].getAsFile();
-                if (file) handleScanImage(file);
-                break;
-              }
-            }
-          }}
-        >
-          <div
-            className="brawl-panel w-full max-w-md rounded-2xl bg-[#131b33] p-5 text-slate-100"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex items-center justify-between border-b-2 border-black/60 pb-2">
-              <div className="flex items-center gap-2">
-                <Camera className="h-4 w-4 text-[#00E5FF]" />
-                <h3 className="text-base font-black text-[#FFC800]">
-                  截圖辨識選角（測試版）
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowScreenshotModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-cyan-500/40 bg-[#0b1021] p-5 text-center transition hover:border-[#00E5FF]">
-              <Camera className="h-7 w-7 text-[#00E5FF]" />
-              <div className="text-xs font-bold text-slate-200">
-                點擊上傳選角截圖，或直接按 <span className="text-[#FFC800]">Ctrl+V</span> 貼上圖片
-              </div>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleScanImage(file);
-                }}
-              />
-            </label>
-
-            {scanLoading && (
-              <div className="mt-3 text-center text-xs font-bold text-[#00E5FF]">
-                正在比對頭像特徵...
-              </div>
-            )}
-
-            {scanResult && !scanLoading && (
-              <div className="mt-4 space-y-2.5 text-xs">
-                <div className="rounded-xl border border-slate-700 bg-[#0b1021] p-3 space-y-1.5">
-                  <div>
-                    <span className="font-bold text-rose-400">敵方：</span>
-                    {scanResult.enemy.length > 0
-                      ? scanResult.enemy
-                          .map((b) => getBrawlerStaticInfo(b.name).zh)
-                          .join('、')
-                      : '未偵測到'}
-                  </div>
-                  <div>
-                    <span className="font-bold text-cyan-300">我方：</span>
-                    {scanResult.ally.length > 0
-                      ? scanResult.ally
-                          .map((b) => getBrawlerStaticInfo(b.name).zh)
-                          .join('、')
-                      : '未偵測到'}
-                  </div>
-                  <div>
-                    <span className="font-bold text-[#FFC800]">禁用：</span>
-                    {scanResult.ban.length > 0
-                      ? scanResult.ban
-                          .map((b) => getBrawlerStaticInfo(b.name).zh)
-                          .join('、')
-                      : '未偵測到'}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={applyScanResult}
-                  className="brawl-btn w-full rounded-xl bg-[#FFC800] py-2 text-xs font-black text-black hover:bg-amber-300"
-                >
-                  套用辨識結果
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {showVoiceHelp && (
         <div
