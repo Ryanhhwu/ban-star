@@ -41,6 +41,7 @@ import {
   Eye,
   EyeOff,
   Filter,
+  Mic,
   Search,
   Swords,
   User,
@@ -415,9 +416,22 @@ export default function HomePage() {
         <div className="inline-flex flex-col items-start gap-1.5">
           {/* Top Horizontal Bar of L */}
           <div className="flex flex-nowrap items-center gap-1.5 rounded-full border-2 border-black bg-[#0b1021]/95 px-2.5 py-1.5 shadow-[0_4px_0_#000]">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-black bg-[#FFC800] text-xs font-black text-black">
-              B★
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFC800]">
+              <img
+                src="/icon.svg"
+                alt="Ban Star"
+                className="h-full w-full object-cover"
+              />
             </div>
+
+            <button
+              type="button"
+              title="語音控制"
+              aria-label="語音控制"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#00E5FF] bg-[#131b33] text-[#00E5FF] hover:bg-[#1e293b]"
+            >
+              <Mic className="h-4 w-4" />
+            </button>
 
             <button
               type="button"
@@ -535,7 +549,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => addAlly(b.id)}
                 title={getBrawlerStaticInfo(b.name).zh}
-                className="h-10 w-10 overflow-hidden rounded-full border-2 border-[#FFC800] bg-[#131b33] transition hover:scale-105"
+                className="h-10 w-10 overflow-hidden rounded-full border-2 border-[#84cc16] bg-[#131b33] transition hover:scale-105"
               >
                 <img
                   src={getBrawlerImageUrl(b.id)}
