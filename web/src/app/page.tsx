@@ -10,6 +10,7 @@ import {
   ScoredBrawler,
 } from '@/types/brawl';
 import {
+  estimateMatchWinRate,
   getBrawlerImageUrl,
   getMapImageUrl,
   getModeIconUrl,
@@ -392,113 +393,157 @@ export default function HomePage() {
   const currentModeTheme = MODE_LABELS[selectedMode];
 
   if (isOverlayMode) {
+    const estWr = estimateMatchWinRate(brawlerMap, allyIds, enemyIds);
+    const currentMapObj = indexData?.maps.find(
+      (m) => m.event_id === selectedEventId
+    );
+    const mapChar = currentMapObj
+      ? getMapZhName(currentMapObj.map_name).slice(0, 1)
+      : '圖';
+
+    const cycleNextMap = () => {
+      const maps = indexData?.maps ?? [];
+      if (maps.length === 0) return;
+      const idx = maps.findIndex((m) => m.event_id === selectedEventId);
+      const next = maps[(idx + 1) % maps.length];
+      setSelectedMode(next.mode);
+      setSelectedEventId(next.event_id);
+    };
+
     return (
-      <div className="min-h-screen w-full bg-[#0b1021] p-2.5 text-slate-100">
-        <div className="mx-auto max-w-[360px] space-y-2.5">
-          {/* Compact Map Selector */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-black bg-[#131b33] px-3 py-2">
-            <span className="text-[11px] font-black text-[#FFC800]">B★ 懸浮</span>
-            <select
-              value={selectedEventId ?? ''}
-              onChange={(e) => {
-                const eid = Number(e.target.value);
-                const found = indexData?.maps.find((m) => m.event_id === eid);
-                if (found) {
-                  setSelectedMode(found.mode);
-                  setSelectedEventId(found.event_id);
-                }
-              }}
-              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-[#090d1a] px-2 py-1 text-xs font-bold text-white focus:border-[#00E5FF] focus:outline-none"
-            >
-              {(indexData?.maps ?? []).map((m) => (
-                <option key={m.event_id} value={m.event_id}>
-                  {MODE_LABELS[m.mode]?.label ?? m.mode} - {getMapZhName(m.map_name)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <DraftBar
-            enemyIds={enemyIds}
-            allyIds={allyIds}
-            banIds={banIds}
-            brawlerMap={brawlerMap}
-            allBrawlers={fullMapBrawlers}
-            allMaps={indexData?.maps ?? []}
-            matchMode={true}
-            onToggleMatchMode={() => setMatchMode((p) => !p)}
-            onAddEnemy={addEnemy}
-            onAddAlly={addAlly}
-            onAddBan={addBan}
-            onUndoLast={handleUndoLast}
-            onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
-            onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
-            onRemoveBan={(id) => setBanIds((p) => p.filter((x) => x !== id))}
-            onClearAll={() => {
-              setEnemyIds([]);
-              setAllyIds([]);
-              setBanIds([]);
-              setActionHistory([]);
-            }}
-            onSelectMap={(m) => {
-              setSelectedMode(m.mode);
-              setSelectedEventId(m.event_id);
-            }}
-          />
-
-          {/* Top 5 Recommendations */}
-          <div className="rounded-xl border-2 border-black bg-[#131b33] p-2.5">
-            <div className="mb-2 text-[11px] font-black text-cyan-300">
-              推薦前 5 名
+      <div className="min-h-screen w-full bg-transparent p-2 text-slate-100">
+        <div className="inline-flex flex-col items-start gap-1.5">
+          {/* Top Horizontal Bar of L */}
+          <div className="flex flex-nowrap items-center gap-1.5 rounded-full border-2 border-black bg-[#0b1021]/95 px-2.5 py-1.5 shadow-[0_4px_0_#000]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-black bg-[#FFC800] text-xs font-black text-black">
+              B★
             </div>
-            <div className="space-y-1.5">
-              {scoredBrawlers.slice(0, 5).map((b, idx) => {
-                const zh = getBrawlerStaticInfo(b.name).zh;
-                return (
-                  <div
-                    key={b.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-black bg-[#090d1a] px-2.5 py-1.5"
+
+            <button
+              type="button"
+              onClick={() => {
+                const maps = indexData?.maps ?? [];
+                if (maps.length > 0) cycleNextMap();
+              }}
+              title={
+                currentMapObj
+                  ? `${MODE_LABELS[currentMapObj.mode]?.label ?? currentMapObj.mode} - ${getMapZhName(currentMapObj.map_name)}（點擊切換）`
+                  : '切換地圖'
+              }
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#131b33] text-xs font-black text-white hover:bg-[#1e293b]"
+            >
+              {mapChar}
+            </button>
+
+            {/* 6 Horizontal Ban Circles */}
+            <div className="flex items-center gap-1 border-l border-slate-700 pl-1.5">
+              {[0, 1, 2, 3, 4, 5].map((i) => {
+                const id = banIds[i];
+                const br = id ? brawlerMap.get(id) : undefined;
+                return br ? (
+                  <button
+                    key={`ob-${i}`}
+                    type="button"
+                    onClick={() =>
+                      setBanIds((p) => p.filter((x) => x !== id))
+                    }
+                    className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-[#FFC800] bg-[#131b33]"
                   >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="w-4 text-[11px] font-black text-[#FFC800]">
-                        #{idx + 1}
-                      </span>
-                      <img
-                        src={getBrawlerImageUrl(b.id)}
-                        alt={b.name}
-                        className="h-7 w-7 rounded-md border border-black object-cover"
-                      />
-                      <span className="truncate text-xs font-black text-white">
-                        {zh}
-                      </span>
-                      {b.draftOrder === 'first' && (
-                        <span className="rounded bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-300">
-                          首
-                        </span>
-                      )}
-                      {b.draftOrder === 'last' && (
-                        <span className="rounded bg-fuchsia-500/20 px-1 text-[9px] font-bold text-fuchsia-300">
-                          尾
-                        </span>
-                      )}
-                    </div>
-                    <span
-                      className={`font-mono text-sm font-black ${
-                        b.bpScore <= 0
-                          ? 'text-slate-500'
-                          : b.bpScore >= 60
-                            ? 'text-[#84cc16]'
-                            : b.bpScore >= 40
-                              ? 'text-[#FFC800]'
-                              : 'text-rose-400'
-                      }`}
-                    >
-                      {b.bpScore.toFixed(1)}
-                    </span>
-                  </div>
+                    <img
+                      src={getBrawlerImageUrl(id)}
+                      alt={br.name}
+                      className="h-full w-full object-cover grayscale"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    key={`ob-${i}`}
+                    className="h-8 w-8 shrink-0 rounded-full border border-dashed border-[#FFC800]/50 bg-[#131b33]/70"
+                  />
                 );
               })}
             </div>
+
+            {/* 3 Enemy Circles */}
+            <div className="flex items-center gap-1 border-l border-slate-700 pl-1.5">
+              {[0, 1, 2].map((i) => {
+                const id = enemyIds[i];
+                const br = id ? brawlerMap.get(id) : undefined;
+                return br ? (
+                  <button
+                    key={`oe-${i}`}
+                    type="button"
+                    onClick={() =>
+                      setEnemyIds((p) => p.filter((x) => x !== id))
+                    }
+                    className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-rose-500 bg-[#131b33]"
+                  >
+                    <img
+                      src={getBrawlerImageUrl(id)}
+                      alt={br.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    key={`oe-${i}`}
+                    className="h-8 w-8 shrink-0 rounded-full border border-dashed border-rose-500/50 bg-[#131b33]/70"
+                  />
+                );
+              })}
+            </div>
+
+            {/* 2 Ally Circles */}
+            <div className="flex items-center gap-1 border-l border-slate-700 pl-1.5">
+              {[0, 1].map((i) => {
+                const id = allyIds[i];
+                const br = id ? brawlerMap.get(id) : undefined;
+                return br ? (
+                  <button
+                    key={`oa-${i}`}
+                    type="button"
+                    onClick={() =>
+                      setAllyIds((p) => p.filter((x) => x !== id))
+                    }
+                    className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-[#00E5FF] bg-[#131b33]"
+                  >
+                    <img
+                      src={getBrawlerImageUrl(id)}
+                      alt={br.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    key={`oa-${i}`}
+                    className="h-8 w-8 shrink-0 rounded-full border border-dashed border-[#00E5FF]/50 bg-[#131b33]/70"
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Left Vertical Column of L: Green Win Rate Circle + Top 5 Recommended Brawler Circles */}
+          <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-black bg-[#0b1021]/95 p-2 shadow-[0_4px_0_#000]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#84cc16] bg-[#131b33] text-xs font-black text-[#84cc16]">
+              {estWr !== null ? `${Math.round(estWr)}%` : '--'}
+            </div>
+
+            {scoredBrawlers.slice(0, 5).map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => addAlly(b.id)}
+                title={getBrawlerStaticInfo(b.name).zh}
+                className="h-10 w-10 overflow-hidden rounded-full border-2 border-[#FFC800] bg-[#131b33] transition hover:scale-105"
+              >
+                <img
+                  src={getBrawlerImageUrl(b.id)}
+                  alt={b.name}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
           </div>
         </div>
       </div>
