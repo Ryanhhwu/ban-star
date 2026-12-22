@@ -22,6 +22,7 @@ import {
 import {
   BrawlerStaticInfo,
   getBrawlerStaticInfo,
+  getMapZhName,
   matchesBrawlerSearch,
   RANGE_LABELS,
   registerZhTwOverrides,
@@ -87,6 +88,7 @@ export default function HomePage() {
 
   // Developer inspection toggle for sample counts
   const [showSampleDebug, setShowSampleDebug] = useState(false);
+  const [isOverlayMode, setIsOverlayMode] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
@@ -109,6 +111,9 @@ export default function HomePage() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('debug') === '1') {
         setShowSampleDebug(true);
+      }
+      if (params.get('overlay') === '1') {
+        setIsOverlayMode(true);
       }
       const savedProfile = localStorage.getItem('banstar_player_profile');
       if (savedProfile) {
@@ -385,6 +390,120 @@ export default function HomePage() {
   }, [playerProfile]);
 
   const currentModeTheme = MODE_LABELS[selectedMode];
+
+  if (isOverlayMode) {
+    return (
+      <div className="min-h-screen w-full bg-[#0b1021] p-2.5 text-slate-100">
+        <div className="mx-auto max-w-[360px] space-y-2.5">
+          {/* Compact Map Selector */}
+          <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-black bg-[#131b33] px-3 py-2">
+            <span className="text-[11px] font-black text-[#FFC800]">B★ 懸浮</span>
+            <select
+              value={selectedEventId ?? ''}
+              onChange={(e) => {
+                const eid = Number(e.target.value);
+                const found = indexData?.maps.find((m) => m.event_id === eid);
+                if (found) {
+                  setSelectedMode(found.mode);
+                  setSelectedEventId(found.event_id);
+                }
+              }}
+              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-[#090d1a] px-2 py-1 text-xs font-bold text-white focus:border-[#00E5FF] focus:outline-none"
+            >
+              {(indexData?.maps ?? []).map((m) => (
+                <option key={m.event_id} value={m.event_id}>
+                  {MODE_LABELS[m.mode]?.label ?? m.mode} - {getMapZhName(m.map_name)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <DraftBar
+            enemyIds={enemyIds}
+            allyIds={allyIds}
+            banIds={banIds}
+            brawlerMap={brawlerMap}
+            allBrawlers={fullMapBrawlers}
+            allMaps={indexData?.maps ?? []}
+            matchMode={true}
+            onToggleMatchMode={() => setMatchMode((p) => !p)}
+            onAddEnemy={addEnemy}
+            onAddAlly={addAlly}
+            onAddBan={addBan}
+            onUndoLast={handleUndoLast}
+            onRemoveEnemy={(id) => setEnemyIds((p) => p.filter((x) => x !== id))}
+            onRemoveAlly={(id) => setAllyIds((p) => p.filter((x) => x !== id))}
+            onRemoveBan={(id) => setBanIds((p) => p.filter((x) => x !== id))}
+            onClearAll={() => {
+              setEnemyIds([]);
+              setAllyIds([]);
+              setBanIds([]);
+              setActionHistory([]);
+            }}
+            onSelectMap={(m) => {
+              setSelectedMode(m.mode);
+              setSelectedEventId(m.event_id);
+            }}
+          />
+
+          {/* Top 5 Recommendations */}
+          <div className="rounded-xl border-2 border-black bg-[#131b33] p-2.5">
+            <div className="mb-2 text-[11px] font-black text-cyan-300">
+              推薦前 5 名
+            </div>
+            <div className="space-y-1.5">
+              {scoredBrawlers.slice(0, 5).map((b, idx) => {
+                const zh = getBrawlerStaticInfo(b.name).zh;
+                return (
+                  <div
+                    key={b.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-black bg-[#090d1a] px-2.5 py-1.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="w-4 text-[11px] font-black text-[#FFC800]">
+                        #{idx + 1}
+                      </span>
+                      <img
+                        src={getBrawlerImageUrl(b.id)}
+                        alt={b.name}
+                        className="h-7 w-7 rounded-md border border-black object-cover"
+                      />
+                      <span className="truncate text-xs font-black text-white">
+                        {zh}
+                      </span>
+                      {b.draftOrder === 'first' && (
+                        <span className="rounded bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-300">
+                          首
+                        </span>
+                      )}
+                      {b.draftOrder === 'last' && (
+                        <span className="rounded bg-fuchsia-500/20 px-1 text-[9px] font-bold text-fuchsia-300">
+                          尾
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`font-mono text-sm font-black ${
+                        b.bpScore <= 0
+                          ? 'text-slate-500'
+                          : b.bpScore >= 60
+                            ? 'text-[#84cc16]'
+                            : b.bpScore >= 40
+                              ? 'text-[#FFC800]'
+                              : 'text-rose-400'
+                      }`}
+                    >
+                      {b.bpScore.toFixed(1)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

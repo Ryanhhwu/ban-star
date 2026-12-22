@@ -544,7 +544,7 @@ export function DraftBar({
               <Ban className="h-4 w-4 shrink-0" />
               <span>禁用角色 ({banIds.length}/6)</span>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid w-fit grid-cols-3 gap-2">
               {[0, 1, 2, 3, 4, 5].map((idx) => {
                 const id = banIds[idx];
                 const brawler = id ? brawlerMap.get(id) : undefined;
