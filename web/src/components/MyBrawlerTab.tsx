@@ -296,44 +296,46 @@ export function MyBrawlerTab({
               className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2.5 pl-10 pr-4 font-mono text-sm font-bold uppercase text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="brawl-btn rounded-xl bg-[#FFC800] px-6 py-2.5 text-sm font-black text-black hover:bg-amber-300 disabled:opacity-50"
-          >
-            {loading ? '查詢中...' : '查詢我的角色'}
-          </button>
-          {profile && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  onProfileLoaded(null);
-                  setViewingProfile(null);
-                  setTagInput('');
-                }}
-                className="brawl-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-700"
-              >
-                <Trash2 className="h-4 w-4" />
-                清除綁定
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() =>
-                  fetchPlayerByTag(
-                    (viewingProfile ?? profile).tag,
-                    (viewingProfile ?? profile).tag === profile.tag
-                  )
-                }
-                title="手動刷新目前玩家資料"
-                className="brawl-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1e293b] px-4 py-2.5 text-xs font-bold text-[#00E5FF] hover:bg-[#273549] disabled:opacity-50"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                刷新
-              </button>
-            </>
-          )}
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="brawl-btn flex-1 rounded-xl bg-[#FFC800] px-3 py-2 text-xs font-black text-black hover:bg-amber-300 disabled:opacity-50 sm:flex-none sm:px-5 sm:py-2.5 sm:text-sm"
+            >
+              {loading ? '查詢中...' : '查詢'}
+            </button>
+            {profile && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onProfileLoaded(null);
+                    setViewingProfile(null);
+                    setTagInput('');
+                  }}
+                  className="brawl-btn inline-flex items-center justify-center gap-1 rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-700 sm:px-4 sm:py-2.5"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>清除</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() =>
+                    fetchPlayerByTag(
+                      (viewingProfile ?? profile).tag,
+                      (viewingProfile ?? profile).tag === profile.tag
+                    )
+                  }
+                  title="手動刷新目前玩家資料"
+                  className="brawl-btn inline-flex items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 py-2 text-xs font-bold text-[#00E5FF] hover:bg-[#273549] disabled:opacity-50 sm:px-4 sm:py-2.5"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  <span>刷新</span>
+                </button>
+              </>
+            )}
+          </div>
         </form>
 
         {savedTags.length > 0 && (
