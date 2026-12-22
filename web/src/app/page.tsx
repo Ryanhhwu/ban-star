@@ -490,7 +490,7 @@ export default function HomePage() {
                     : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
                 }`}
               >
-                My Brawler
+                ME
               </button>
             </nav>
           </div>

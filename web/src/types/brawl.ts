@@ -79,8 +79,22 @@ export interface PlayerBrawlerInfo {
 export interface PlayerProfileData {
   tag: string;
   name: string;
+  iconId?: number;
+  expLevel?: number;
+  expPoints?: number;
   trophies: number;
   highestTrophies: number;
   club?: { tag?: string; name?: string };
   brawlers: PlayerBrawlerInfo[];
+  recentStats?: {
+    totalBattles: number;
+    winRate: number;
+    mvpRate: number;
+    topBrawlers: {
+      id: number;
+      name: string;
+      count: number;
+      wins: number;
+    }[];
+  } | null;
 }

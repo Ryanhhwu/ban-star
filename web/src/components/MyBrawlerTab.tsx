@@ -35,6 +35,7 @@ const API_BASE =
 
 type CountFilter = 'all' | '2' | '1' | '0';
 type RosterSort = 'power' | 'trophies' | 'name';
+type MeSubTab = 'profile' | 'brawlers';
 
 function MyBrawlerCard({
   brawler: b,
@@ -100,6 +101,7 @@ export function MyBrawlerTab({
 }: MyBrawlerTabProps) {
   const totalBrawlerCount = allBrawlersMeta.length;
   const [tagInput, setTagInput] = useState(profile?.tag ?? '');
+  const [subTab, setSubTab] = useState<MeSubTab>('profile');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -304,6 +306,123 @@ export function MyBrawlerTab({
       </section>
 
       {profile && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSubTab('profile')}
+            className={`brawl-btn rounded-xl px-4 py-2 text-xs font-black transition ${
+              subTab === 'profile'
+                ? 'bg-[#FFC800] text-black'
+                : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
+            }`}
+          >
+            PROFILE
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('brawlers')}
+            className={`brawl-btn rounded-xl px-4 py-2 text-xs font-black transition ${
+              subTab === 'brawlers'
+                ? 'bg-[#00E5FF] text-black'
+                : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
+            }`}
+          >
+            My Brawler
+          </button>
+        </div>
+      )}
+
+      {profile && subTab === 'profile' && (
+        <section className="brawl-panel rounded-2xl bg-[#131b33] p-5">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <img
+                src={`https://cdn.brawlify.com/profile-icons/regular/${profile.iconId ?? 28000000}.png`}
+                alt={profile.name}
+                className="h-16 w-16 rounded-2xl border-2 border-black bg-[#090d1a] object-cover shadow-[0_3px_0_#000]"
+              />
+              <div>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h2 className="text-2xl font-black text-white">{profile.name}</h2>
+                  <span className="font-mono text-xs font-bold text-slate-400">
+                    {profile.tag}
+                  </span>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-bold text-slate-300">
+                  {profile.expLevel !== undefined && (
+                    <span className="rounded-lg border border-black bg-[#090d1a] px-2 py-0.5 text-[#00E5FF]">
+                      Lv.{profile.expLevel} ({(profile.expPoints ?? 0).toLocaleString()} EXP)
+                    </span>
+                  )}
+                  <span className="rounded-lg border border-black bg-[#090d1a] px-2 py-0.5 text-amber-300">
+                    戰隊：{profile.club?.name || '無戰隊'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
+                <div className="text-[10px] font-bold text-slate-400">總獎盃 / 最高</div>
+                <div className="mt-0.5 text-sm font-black text-[#FFC800]">
+                  {profile.trophies.toLocaleString()}
+                  <span className="text-xs font-semibold text-slate-400">
+                    {' '}/ {profile.highestTrophies.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
+                <div className="text-[10px] font-bold text-slate-400">
+                  近 {profile.recentStats?.totalBattles ?? 25} 場勝率
+                </div>
+                <div className="mt-0.5 text-base font-black text-[#84cc16]">
+                  {profile.recentStats ? `${profile.recentStats.winRate}%` : '--'}
+                </div>
+              </div>
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
+                <div className="text-[10px] font-bold text-slate-400">MVP 率</div>
+                <div className="mt-0.5 text-base font-black text-[#00E5FF]">
+                  {profile.recentStats ? `${profile.recentStats.mvpRate}%` : '--'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {profile.recentStats && profile.recentStats.topBrawlers.length > 0 && (
+            <div className="mt-5 border-t-2 border-black/50 pt-4">
+              <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                近期常用角色（近 {profile.recentStats.totalBattles} 場）
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                {profile.recentStats.topBrawlers.map((tb) => {
+                  const zh = getBrawlerStaticInfo(tb.name).zh;
+                  const wr = tb.count > 0 ? Math.round((tb.wins / tb.count) * 100) : 0;
+                  return (
+                    <div
+                      key={tb.id}
+                      className="flex items-center gap-2.5 rounded-xl border-2 border-black bg-[#090d1a] p-2"
+                    >
+                      <img
+                        src={getBrawlerImageUrl(tb.id)}
+                        alt={tb.name}
+                        className="h-10 w-10 rounded-lg border border-black object-cover"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-black text-white">{zh}</div>
+                        <div className="text-[10px] font-semibold text-slate-400">
+                          {tb.count} 場 · <span className="text-[#84cc16]">{wr}% 勝</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {profile && subTab === 'brawlers' && (
         <>
           {/* Multi-Filter & Sort Bar */}
           <div className="brawl-panel space-y-3 rounded-2xl bg-[#131b33] p-4">

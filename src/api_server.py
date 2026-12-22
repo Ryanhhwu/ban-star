@@ -42,22 +42,96 @@ class PlayerProxyHandler(BaseHTTPRequestHandler):
         encoded_tag = quote(raw_tag, safe="")
 
         try:
+            headers = {"Authorization": f"Bearer {API_TOKEN}"}
             resp = httpx.get(
                 f"{BASE_URL}/players/{encoded_tag}",
-                headers={"Authorization": f"Bearer {API_TOKEN}"},
+                headers=headers,
                 timeout=10.0,
             )
             if resp.status_code == 200:
                 data = resp.json()
+                recent_stats = None
+                try:
+                    bl_resp = httpx.get(
+                        f"{BASE_URL}/players/{encoded_tag}/battlelog",
+                        headers=headers,
+                        timeout=10.0,
+                    )
+                    if bl_resp.status_code == 200:
+                        items = bl_resp.json().get("items", [])[:25]
+                        total_battles = len(items)
+                        wins = 0
+                        decided = 0
+                        mvps = 0
+                        brawler_counts: dict[int, dict] = {}
+                        player_tag_upper = (data.get("tag") or raw_tag).upper()
+
+                        for item in items:
+                            battle = item.get("battle", {})
+                            res = battle.get("result")
+                            if res in ("victory", "defeat"):
+                                decided += 1
+                                if res == "victory":
+                                    wins += 1
+                            elif battle.get("rank") is not None:
+                                decided += 1
+                                if battle.get("rank", 99) <= 4:
+                                    wins += 1
+
+                            star = battle.get("starPlayer") or {}
+                            if (star.get("tag") or "").upper() == player_tag_upper:
+                                mvps += 1
+
+                            teams = battle.get("teams") or []
+                            players_list = battle.get("players") or []
+                            all_p = [p for t in teams for p in t] + players_list
+                            for p in all_p:
+                                if (p.get("tag") or "").upper() == player_tag_upper:
+                                    b_info = p.get("brawler") or {}
+                                    bid = b_info.get("id")
+                                    bname = b_info.get("name", "")
+                                    if bid:
+                                        entry = brawler_counts.setdefault(
+                                            bid,
+                                            {"id": bid, "name": bname, "count": 0, "wins": 0},
+                                        )
+                                        entry["count"] += 1
+                                        if res == "victory" or (
+                                            battle.get("rank") is not None
+                                            and battle.get("rank", 99) <= 4
+                                        ):
+                                            entry["wins"] += 1
+                                    break
+
+                        top_brawlers = sorted(
+                            brawler_counts.values(),
+                            key=lambda x: (x["count"], x["wins"]),
+                            reverse=True,
+                        )[:5]
+                        recent_stats = {
+                            "totalBattles": total_battles,
+                            "winRate": round((wins / decided) * 100, 1) if decided > 0 else 0.0,
+                            "mvpRate": round((mvps / total_battles) * 100, 1)
+                            if total_battles > 0
+                            else 0.0,
+                            "topBrawlers": top_brawlers,
+                        }
+                except Exception:
+                    recent_stats = None
+
                 self._send_json(
                     200,
                     {
                         "tag": data.get("tag"),
                         "name": data.get("name"),
+                        "iconId": (data.get("icon") or {}).get("id"),
+                        "expLevel": data.get("expLevel"),
+                        "expPoints": data.get("expPoints"),
                         "trophies": data.get("trophies"),
                         "highestTrophies": data.get("highestTrophies"),
                         "club": data.get("club", {}),
                         "brawlers": data.get("brawlers", []),
+                        "recentStats": recent_stats,
                     },
                 )
             elif resp.status_code == 404:
