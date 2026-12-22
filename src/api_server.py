@@ -2,6 +2,7 @@
 
 import json
 import os
+import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
@@ -119,6 +120,20 @@ class PlayerProxyHandler(BaseHTTPRequestHandler):
                 except Exception:
                     recent_stats = None
 
+                trophy_history = []
+                try:
+                    db_path = os.getenv("DB_PATH", "data/brawl_ranked.db")
+                    if os.path.exists(db_path):
+                        hconn = sqlite3.connect(db_path)
+                        rows = hconn.execute(
+                            "SELECT date, trophies FROM player_trophy_history WHERE tag = ? ORDER BY date ASC",
+                            ((data.get("tag") or raw_tag).upper(),),
+                        ).fetchall()
+                        trophy_history = [{"date": r[0], "trophies": r[1]} for r in rows]
+                        hconn.close()
+                except Exception:
+                    trophy_history = []
+
                 self._send_json(
                     200,
                     {
@@ -132,6 +147,7 @@ class PlayerProxyHandler(BaseHTTPRequestHandler):
                         "club": data.get("club", {}),
                         "brawlers": data.get("brawlers", []),
                         "recentStats": recent_stats,
+                        "trophyHistory": trophy_history,
                     },
                 )
             elif resp.status_code == 404:

@@ -5,7 +5,9 @@ import asyncio
 import logging
 import os
 import shutil
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 
@@ -22,6 +24,33 @@ logging.basicConfig(
     level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
 logger = logging.getLogger("pipeline")
+
+
+TRACKED_PLAYER_TAGS = [
+    "#20J3UVGG2",
+    "#92U82R2GG",
+    "#GLL09YL9G",
+    "#2P98JJL89",
+]
+
+
+async def record_tracked_players(client: BrawlStarsClient, conn) -> None:
+    """Record daily trophy snapshots for tracked player tags."""
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for raw_tag in TRACKED_PLAYER_TAGS:
+        tag = raw_tag if raw_tag.startswith("#") else f"#{raw_tag}"
+        data = await client.get_json(f"/players/{quote(tag, safe='')}")
+        if data and "trophies" in data:
+            conn.execute(
+                """
+                INSERT INTO player_trophy_history (tag, date, trophies)
+                VALUES (?, ?, ?)
+                ON CONFLICT(tag, date) DO UPDATE SET trophies = excluded.trophies
+                """,
+                (tag.upper(), today_str, int(data["trophies"])),
+            )
+    conn.commit()
+    logger.info("Recorded trophy snapshots for %d tracked player(s)", len(TRACKED_PLAYER_TAGS))
 
 
 def sync_to_web_public(output_dir: Path, metadata_dir: Path) -> None:
@@ -73,6 +102,7 @@ async def main(
             api_brawlers, metadata_dir / "brawlers_tags.json", enriched_map=enriched
         )
         sync_zh_tw_translations(metadata_dir / "zh_tw_overrides.json")
+        await record_tracked_players(client, conn)
         if new_brawlers:
             logger.info(
                 "Detected %d new brawler(s): %s",

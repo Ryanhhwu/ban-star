@@ -56,6 +56,16 @@ def init_db(conn: sqlite3.Connection) -> None:
             ON match_participants(brawler_id, match_hash);
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS player_trophy_history (
+            tag TEXT NOT NULL,
+            date TEXT NOT NULL,
+            trophies INTEGER NOT NULL,
+            PRIMARY KEY (tag, date)
+        );
+        """
+    )
     conn.commit()
 
 

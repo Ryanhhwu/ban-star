@@ -97,4 +97,8 @@ export interface PlayerProfileData {
       wins: number;
     }[];
   } | null;
+  trophyHistory?: {
+    date: string;
+    trophies: number;
+  }[];
 }

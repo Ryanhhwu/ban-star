@@ -419,6 +419,67 @@ export function MyBrawlerTab({
               </div>
             </div>
           )}
+          {profile.trophyHistory && profile.trophyHistory.length > 0 && (() => {
+            const hist = profile.trophyHistory;
+            const vals = hist.map((h) => h.trophies);
+            const minVal = Math.min(...vals);
+            const maxVal = Math.max(...vals);
+            const span = Math.max(1, maxVal - minVal);
+            const w = 520;
+            const h = 110;
+            const padX = 18;
+            const padY = 16;
+            const pts = hist.map((item, idx) => {
+              const x =
+                hist.length === 1
+                  ? w / 2
+                  : padX + (idx / (hist.length - 1)) * (w - padX * 2);
+              const y =
+                h - padY - ((item.trophies - minVal) / span) * (h - padY * 2);
+              return { x, y, ...item };
+            });
+            const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+            return (
+              <div className="mt-5 border-t-2 border-black/50 pt-4">
+                <div className="mb-2 flex items-center justify-between text-xs">
+                  <span className="font-extrabold uppercase tracking-wider text-cyan-300">
+                    歷史獎盃變化（每日快照）
+                  </span>
+                  <span className="font-mono text-[11px] text-slate-400">
+                    {hist[0].date} ～ {hist[hist.length - 1].date}（{hist.length} 筆）
+                  </span>
+                </div>
+                <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                  <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full overflow-visible">
+                    {pts.length > 1 && (
+                      <polyline
+                        fill="none"
+                        stroke="#FFC800"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={polyline}
+                      />
+                    )}
+                    {pts.map((p, i) => (
+                      <g key={p.date}>
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r={i === pts.length - 1 ? 5 : 3.5}
+                          fill={i === pts.length - 1 ? '#00E5FF' : '#FFC800'}
+                          stroke="#000"
+                          strokeWidth="1.5"
+                        >
+                          <title>{`${p.date}: ${p.trophies.toLocaleString()} 杯`}</title>
+                        </circle>
+                      </g>
+                    ))}
+                  </svg>
+                </div>
+              </div>
+            );
+          })()}
         </section>
       )}
 
@@ -639,7 +700,68 @@ export function MyBrawlerTab({
                     onSelect={setSelectedBrawler}
                   />
                 ))}
-          </section>
+            {profile.trophyHistory && profile.trophyHistory.length > 0 && (() => {
+            const hist = profile.trophyHistory;
+            const vals = hist.map((h) => h.trophies);
+            const minVal = Math.min(...vals);
+            const maxVal = Math.max(...vals);
+            const span = Math.max(1, maxVal - minVal);
+            const w = 520;
+            const h = 110;
+            const padX = 18;
+            const padY = 16;
+            const pts = hist.map((item, idx) => {
+              const x =
+                hist.length === 1
+                  ? w / 2
+                  : padX + (idx / (hist.length - 1)) * (w - padX * 2);
+              const y =
+                h - padY - ((item.trophies - minVal) / span) * (h - padY * 2);
+              return { x, y, ...item };
+            });
+            const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+            return (
+              <div className="mt-5 border-t-2 border-black/50 pt-4">
+                <div className="mb-2 flex items-center justify-between text-xs">
+                  <span className="font-extrabold uppercase tracking-wider text-cyan-300">
+                    歷史獎盃變化（每日快照）
+                  </span>
+                  <span className="font-mono text-[11px] text-slate-400">
+                    {hist[0].date} ～ {hist[hist.length - 1].date}（{hist.length} 筆）
+                  </span>
+                </div>
+                <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                  <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full overflow-visible">
+                    {pts.length > 1 && (
+                      <polyline
+                        fill="none"
+                        stroke="#FFC800"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={polyline}
+                      />
+                    )}
+                    {pts.map((p, i) => (
+                      <g key={p.date}>
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r={i === pts.length - 1 ? 5 : 3.5}
+                          fill={i === pts.length - 1 ? '#00E5FF' : '#FFC800'}
+                          stroke="#000"
+                          strokeWidth="1.5"
+                        >
+                          <title>{`${p.date}: ${p.trophies.toLocaleString()} 杯`}</title>
+                        </circle>
+                      </g>
+                    ))}
+                  </svg>
+                </div>
+              </div>
+            );
+          })()}
+        </section>
         </>
       )}
 
