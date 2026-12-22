@@ -120,6 +120,7 @@ export function MyBrawlerTab({
   );
   const [viewingProfile, setViewingProfile] =
     useState<PlayerProfileData | null>(profile);
+  const activeProfile = viewingProfile ?? profile;
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -201,8 +202,8 @@ export function MyBrawlerTab({
   };
 
   const lockedBrawlers = useMemo(() => {
-    if (!profile) return [];
-    const unlockedIds = new Set(profile.brawlers.map((b) => b.id));
+    if (!activeProfile) return [];
+    const unlockedIds = new Set(activeProfile.brawlers.map((b) => b.id));
     return allBrawlersMeta
       .filter((m) => !unlockedIds.has(m.id))
       .filter((m) => {
@@ -216,17 +217,17 @@ export function MyBrawlerTab({
         return true;
       })
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [profile, allBrawlersMeta, selectedRoles, searchQuery]);
+  }, [activeProfile, allBrawlersMeta, selectedRoles, searchQuery]);
 
   const totalLockedCount = useMemo(() => {
-    if (!profile) return 0;
-    const unlockedIds = new Set(profile.brawlers.map((b) => b.id));
+    if (!activeProfile) return 0;
+    const unlockedIds = new Set(activeProfile.brawlers.map((b) => b.id));
     return allBrawlersMeta.filter((m) => !unlockedIds.has(m.id)).length;
-  }, [profile, allBrawlersMeta]);
+  }, [activeProfile, allBrawlersMeta]);
 
   const filteredBrawlers = useMemo(() => {
-    if (!profile || levelFilter === 'locked') return [];
-    return profile.brawlers
+    if (!activeProfile || levelFilter === 'locked') return [];
+    return activeProfile.brawlers
       .filter((b) => {
         if (levelFilter === 'max' && b.power < 11) return false;
         if (levelFilter === 'not_max' && b.power >= 11) return false;
@@ -250,7 +251,7 @@ export function MyBrawlerTab({
         return b.power - a.power || b.trophies - a.trophies;
       });
   }, [
-    profile,
+    activeProfile,
     levelFilter,
     gadgetFilter,
     spFilter,
@@ -261,8 +262,8 @@ export function MyBrawlerTab({
   ]);
 
   const maxCount = useMemo(
-    () => profile?.brawlers.filter((b) => b.power >= 11).length ?? 0,
-    [profile]
+    () => activeProfile?.brawlers.filter((b) => b.power >= 11).length ?? 0,
+    [activeProfile]
   );
 
   const hasAnyFilter =
@@ -407,7 +408,7 @@ export function MyBrawlerTab({
 
       </section>
 
-      {profile && (
+      {activeProfile && (
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -434,30 +435,30 @@ export function MyBrawlerTab({
         </div>
       )}
 
-      {profile && subTab === 'profile' && (
+      {activeProfile && subTab === 'profile' && (
         <section className="brawl-panel rounded-2xl bg-[#131b33] p-5">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <img
-                src={`https://cdn.brawlify.com/profile-icons/regular/${profile.iconId ?? 28000000}.png`}
-                alt={profile.name}
+                src={`https://cdn.brawlify.com/profile-icons/regular/${activeProfile.iconId ?? 28000000}.png`}
+                alt={activeProfile.name}
                 className="h-16 w-16 rounded-2xl border-2 border-black bg-[#090d1a] object-cover shadow-[0_3px_0_#000]"
               />
               <div>
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <h2 className="text-2xl font-black text-white">{profile.name}</h2>
+                  <h2 className="text-2xl font-black text-white">{activeProfile.name}</h2>
                   <span className="font-mono text-xs font-bold text-slate-400">
-                    {profile.tag}
+                    {activeProfile.tag}
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-bold text-slate-300">
-                  {profile.expLevel !== undefined && (
+                  {activeProfile.expLevel !== undefined && (
                     <span className="rounded-lg border border-black bg-[#090d1a] px-2 py-0.5 text-[#00E5FF]">
-                      Lv.{profile.expLevel} ({(profile.expPoints ?? 0).toLocaleString()} EXP)
+                      Lv.{activeProfile.expLevel} ({(activeProfile.expPoints ?? 0).toLocaleString()} EXP)
                     </span>
                   )}
                   <span className="rounded-lg border border-black bg-[#090d1a] px-2 py-0.5 text-amber-300">
-                    戰隊：{profile.club?.name || '無戰隊'}
+                    戰隊：{activeProfile.club?.name || '無戰隊'}
                   </span>
                 </div>
               </div>
@@ -467,36 +468,36 @@ export function MyBrawlerTab({
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
                 <div className="text-[10px] font-bold text-slate-400">總獎盃 / 最高</div>
                 <div className="mt-0.5 text-sm font-black text-[#FFC800]">
-                  {profile.trophies.toLocaleString()}
+                  {activeProfile.trophies.toLocaleString()}
                   <span className="text-xs font-semibold text-slate-400">
-                    {' '}/ {profile.highestTrophies.toLocaleString()}
+                    {' '}/ {activeProfile.highestTrophies.toLocaleString()}
                   </span>
                 </div>
               </div>
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
                 <div className="text-[10px] font-bold text-slate-400">
-                  近 {profile.recentStats?.totalBattles ?? 25} 場勝率
+                  近 {activeProfile.recentStats?.totalBattles ?? 25} 場勝率
                 </div>
                 <div className="mt-0.5 text-base font-black text-[#84cc16]">
-                  {profile.recentStats ? `${profile.recentStats.winRate}%` : '--'}
+                  {activeProfile.recentStats ? `${activeProfile.recentStats.winRate}%` : '--'}
                 </div>
               </div>
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
                 <div className="text-[10px] font-bold text-slate-400">MVP 率</div>
                 <div className="mt-0.5 text-base font-black text-[#00E5FF]">
-                  {profile.recentStats ? `${profile.recentStats.mvpRate}%` : '--'}
+                  {activeProfile.recentStats ? `${activeProfile.recentStats.mvpRate}%` : '--'}
                 </div>
               </div>
             </div>
           </div>
 
-          {profile.recentStats && profile.recentStats.topBrawlers.length > 0 && (
+          {activeProfile.recentStats && activeProfile.recentStats.topBrawlers.length > 0 && (
             <div className="mt-5 border-t-2 border-black/50 pt-4">
               <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                近期常用角色（近 {profile.recentStats.totalBattles} 場）
+                近期常用角色（近 {activeProfile.recentStats.totalBattles} 場）
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                {profile.recentStats.topBrawlers.map((tb) => {
+                {activeProfile.recentStats.topBrawlers.map((tb) => {
                   const zh = getBrawlerStaticInfo(tb.name).zh;
                   const wr = tb.count > 0 ? Math.round((tb.wins / tb.count) * 100) : 0;
                   return (
@@ -643,11 +644,11 @@ export function MyBrawlerTab({
         </section>
       )}
 
-      {profile && subTab === 'brawlers' && (
+      {activeProfile && subTab === 'brawlers' && (
         <>
           <div className="flex items-center justify-between">
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
-              已解鎖 {profile.brawlers.length}
+              已解鎖 {activeProfile.brawlers.length}
               {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} 隻 • 滿等 Lv.11：
               {maxCount} 隻
             </div>
@@ -669,11 +670,11 @@ export function MyBrawlerTab({
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {(
                   [
-                    { key: 'all', label: `已解鎖 (${profile.brawlers.length})` },
+                    { key: 'all', label: `已解鎖 (${activeProfile.brawlers.length})` },
                     { key: 'max', label: `已滿 11 等 (${maxCount})` },
                     {
                       key: 'not_max',
-                      label: `未滿 11 等 (${profile.brawlers.length - maxCount})`,
+                      label: `未滿 11 等 (${activeProfile.brawlers.length - maxCount})`,
                     },
                     { key: 'locked', label: `未解鎖 (${totalLockedCount})` },
                   ] as const
