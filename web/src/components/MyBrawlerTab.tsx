@@ -17,7 +17,9 @@ import {
 import {
   Check,
   Filter,
+  RefreshCw,
   Search,
+  Star,
   Trash2,
   Trophy,
   User,
@@ -37,6 +39,7 @@ const API_BASE =
 type CountFilter = 'all' | '2' | '1' | '0';
 type RosterSort = 'power' | 'trophies' | 'name';
 type MeSubTab = 'profile' | 'brawlers';
+type HistoryRange = '7d' | '30d' | 'all';
 
 function MyBrawlerCard({
   brawler: b,
@@ -103,6 +106,20 @@ export function MyBrawlerTab({
   const totalBrawlerCount = allBrawlersMeta.length;
   const [tagInput, setTagInput] = useState(profile?.tag ?? '');
   const [subTab, setSubTab] = useState<MeSubTab>('profile');
+  const [historyRange, setHistoryRange] = useState<HistoryRange>('30d');
+  const [savedTags, setSavedTags] = useState<{ tag: string; name: string }[]>(
+    () => {
+      if (typeof window === 'undefined') return [];
+      try {
+        const raw = localStorage.getItem('banstar_tracked_tags');
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+  );
+  const [viewingProfile, setViewingProfile] =
+    useState<PlayerProfileData | null>(profile);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -121,9 +138,11 @@ export function MyBrawlerTab({
     setTagInput(sanitized);
   };
 
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = tagInput.trim().toUpperCase();
+  const fetchPlayerByTag = async (
+    rawTag: string,
+    setAsPrimary = false
+  ) => {
+    const cleaned = rawTag.trim().toUpperCase();
     if (!cleaned) return;
     const normalized = cleaned.startsWith('#') ? cleaned : `#${cleaned}`;
 
@@ -133,11 +152,26 @@ export function MyBrawlerTab({
       const resp = await fetch(
         `${API_BASE}/api/player/${encodeURIComponent(normalized)}`
       );
-      const data = await resp.json();
+      const data: PlayerProfileData & { error?: string } = await resp.json();
       if (!resp.ok) {
         setErrorMsg(data.error || `查詢失敗 (${resp.status})`);
       } else {
-        onProfileLoaded(data);
+        setViewingProfile(data);
+        setTagInput(data.tag);
+        if (!profile || setAsPrimary || profile.tag === data.tag) {
+          onProfileLoaded(data);
+        }
+        setSavedTags((prev) => {
+          const filtered = prev.filter((item) => item.tag !== data.tag);
+          const next = [{ tag: data.tag, name: data.name }, ...filtered].slice(
+            0,
+            3
+          );
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));
+          }
+          return next;
+        });
       }
     } catch {
       setErrorMsg(
@@ -146,6 +180,11 @@ export function MyBrawlerTab({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetchPlayerByTag(tagInput, !profile);
   };
 
   const toggleRole = (role: BrawlerStaticInfo['role']) => {
@@ -264,19 +303,101 @@ export function MyBrawlerTab({
             {loading ? '查詢中...' : '查詢我的角色'}
           </button>
           {profile && (
-            <button
-              type="button"
-              onClick={() => {
-                onProfileLoaded(null);
-                setTagInput('');
-              }}
-              className="brawl-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-700"
-            >
-              <Trash2 className="h-4 w-4" />
-              清除綁定
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  onProfileLoaded(null);
+                  setViewingProfile(null);
+                  setTagInput('');
+                }}
+                className="brawl-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-700"
+              >
+                <Trash2 className="h-4 w-4" />
+                清除綁定
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() =>
+                  fetchPlayerByTag(
+                    (viewingProfile ?? profile).tag,
+                    (viewingProfile ?? profile).tag === profile.tag
+                  )
+                }
+                title="手動刷新目前玩家資料"
+                className="brawl-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1e293b] px-4 py-2.5 text-xs font-bold text-[#00E5FF] hover:bg-[#273549] disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                刷新
+              </button>
+            </>
           )}
         </form>
+
+        {savedTags.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
+            <span className="font-bold text-slate-400">已儲存帳號 ({savedTags.length}/3)：</span>
+            {savedTags.map((item) => {
+              const isPrimary = profile?.tag === item.tag;
+              const isViewing = (viewingProfile ?? profile)?.tag === item.tag;
+              return (
+                <div
+                  key={item.tag}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 transition ${
+                    isViewing
+                      ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-white'
+                      : 'border-slate-700 bg-[#090d1a] text-slate-300'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => fetchPlayerByTag(item.tag, false)}
+                    className="font-bold hover:text-[#00E5FF]"
+                  >
+                    {item.name}
+                    <span className="ml-1 font-mono text-[10px] text-slate-400">
+                      {item.tag}
+                    </span>
+                  </button>
+                  {isPrimary ? (
+                    <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[9px] font-black text-black">
+                      本人
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      title="設為本人帳號（連動 Lv.11 提示）"
+                      onClick={() => fetchPlayerByTag(item.tag, true)}
+                      className="text-slate-400 hover:text-[#FFC800]"
+                    >
+                      <Star className="h-3 w-3" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    title="移除此儲存帳號"
+                    onClick={() => {
+                      setSavedTags((prev) => {
+                        const next = prev.filter((x) => x.tag !== item.tag);
+                        if (typeof window !== 'undefined') {
+                          localStorage.setItem(
+                            'banstar_tracked_tags',
+                            JSON.stringify(next)
+                          );
+                        }
+                        return next;
+                      });
+                    }}
+                    className="text-slate-500 hover:text-rose-400"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {errorMsg && (
           <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-300">
@@ -400,62 +521,125 @@ export function MyBrawlerTab({
               </div>
             </div>
           )}
-          {profile.trophyHistory && profile.trophyHistory.length > 0 && (() => {
-            const hist = profile.trophyHistory;
-            const vals = hist.map((h) => h.trophies);
-            const minVal = Math.min(...vals);
-            const maxVal = Math.max(...vals);
-            const span = Math.max(1, maxVal - minVal);
-            const w = 520;
-            const h = 110;
-            const padX = 18;
-            const padY = 16;
-            const pts = hist.map((item, idx) => {
-              const x =
-                hist.length === 1
-                  ? w / 2
-                  : padX + (idx / (hist.length - 1)) * (w - padX * 2);
-              const y =
-                h - padY - ((item.trophies - minVal) / span) * (h - padY * 2);
-              return { x, y, ...item };
-            });
-            const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
-            return (
-              <div className="mt-5 border-t-2 border-black/50 pt-4">
-                <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                  歷史獎盃變化
-                </div>
-                <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
-                  <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full overflow-visible">
-                    {pts.length > 1 && (
-                      <polyline
-                        fill="none"
-                        stroke="#FFC800"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        points={polyline}
-                      />
-                    )}
-                    {pts.map((p, i) => (
-                      <g key={p.date}>
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={i === pts.length - 1 ? 5 : 3.5}
-                          fill={i === pts.length - 1 ? '#00E5FF' : '#FFC800'}
-                          stroke="#000"
-                          strokeWidth="1.5"
+          {(viewingProfile ?? profile)?.trophyHistory &&
+            ((viewingProfile ?? profile)?.trophyHistory?.length ?? 0) > 0 &&
+            (() => {
+              const allHist = (viewingProfile ?? profile)!.trophyHistory!;
+              const hist =
+                historyRange === '7d'
+                  ? allHist.slice(-7)
+                  : historyRange === '30d'
+                    ? allHist.slice(-30)
+                    : allHist;
+              const vals = hist.map((h) => h.trophies);
+              const minVal = Math.min(...vals);
+              const maxVal = Math.max(...vals);
+              const span = Math.max(1, maxVal - minVal);
+              const w = 540;
+              const h = 136;
+              const padX = 28;
+              const padTop = 22;
+              const padBottom = 22;
+              const pts = hist.map((item, idx) => {
+                const x =
+                  hist.length === 1
+                    ? w / 2
+                    : padX + (idx / (hist.length - 1)) * (w - padX * 2);
+                const y =
+                  h -
+                  padBottom -
+                  ((item.trophies - minVal) / span) * (h - padTop - padBottom);
+                return { x, y, ...item };
+              });
+              const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+              const maxLabels = 6;
+              const step = Math.max(1, Math.ceil((pts.length - 1) / (maxLabels - 1)));
+              const showLabel = (i: number) =>
+                i === 0 || i === pts.length - 1 || i % step === 0;
+
+              return (
+                <div className="mt-5 border-t-2 border-black/50 pt-4">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-extrabold uppercase tracking-wider text-cyan-300">
+                      歷史獎盃變化
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          { id: '7d', label: '7天' },
+                          { id: '30d', label: '30天' },
+                          { id: 'all', label: '全部' },
+                        ] as { id: HistoryRange; label: string }[]
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setHistoryRange(opt.id)}
+                          className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold transition ${
+                            historyRange === opt.id
+                              ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                              : 'border-slate-700 bg-[#090d1a] text-slate-400 hover:text-white'
+                          }`}
                         >
-                          <title>{`${p.date}: ${p.trophies.toLocaleString()} 杯`}</title>
-                        </circle>
-                      </g>
-                    ))}
-                  </svg>
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                    <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full overflow-visible">
+                      {pts.length > 1 && (
+                        <polyline
+                          fill="none"
+                          stroke="#FFC800"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={polyline}
+                        />
+                      )}
+                      {pts.map((p, i) => (
+                        <g key={p.date}>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={i === pts.length - 1 ? 5 : 3.5}
+                            fill={i === pts.length - 1 ? '#00E5FF' : '#FFC800'}
+                            stroke="#000"
+                            strokeWidth="1.5"
+                          >
+                            <title>{`${p.date}: ${p.trophies.toLocaleString()} 杯`}</title>
+                          </circle>
+                          {showLabel(i) && (
+                            <>
+                              <text
+                                x={p.x}
+                                y={p.y - 9}
+                                textAnchor="middle"
+                                fill="#e2e8f0"
+                                fontSize="10"
+                                fontWeight="700"
+                              >
+                                {p.trophies.toLocaleString()}
+                              </text>
+                              <text
+                                x={p.x}
+                                y={h - 4}
+                                textAnchor="middle"
+                                fill="#94a3b8"
+                                fontSize="9"
+                              >
+                                {p.date.slice(5).replace('-', '/')}
+                              </text>
+                            </>
+                          )}
+                        </g>
+                      ))}
+                    </svg>
+                  </div>
                 </div>
-              </div>
-            );
-          })()}
+              );
+            })()}
         </section>
       )}
 
@@ -683,62 +867,125 @@ export function MyBrawlerTab({
                     onSelect={setSelectedBrawler}
                   />
                 ))}
-            {profile.trophyHistory && profile.trophyHistory.length > 0 && (() => {
-            const hist = profile.trophyHistory;
-            const vals = hist.map((h) => h.trophies);
-            const minVal = Math.min(...vals);
-            const maxVal = Math.max(...vals);
-            const span = Math.max(1, maxVal - minVal);
-            const w = 520;
-            const h = 110;
-            const padX = 18;
-            const padY = 16;
-            const pts = hist.map((item, idx) => {
-              const x =
-                hist.length === 1
-                  ? w / 2
-                  : padX + (idx / (hist.length - 1)) * (w - padX * 2);
-              const y =
-                h - padY - ((item.trophies - minVal) / span) * (h - padY * 2);
-              return { x, y, ...item };
-            });
-            const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
-            return (
-              <div className="mt-5 border-t-2 border-black/50 pt-4">
-                <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                  歷史獎盃變化
-                </div>
-                <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
-                  <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full overflow-visible">
-                    {pts.length > 1 && (
-                      <polyline
-                        fill="none"
-                        stroke="#FFC800"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        points={polyline}
-                      />
-                    )}
-                    {pts.map((p, i) => (
-                      <g key={p.date}>
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={i === pts.length - 1 ? 5 : 3.5}
-                          fill={i === pts.length - 1 ? '#00E5FF' : '#FFC800'}
-                          stroke="#000"
-                          strokeWidth="1.5"
+            {(viewingProfile ?? profile)?.trophyHistory &&
+            ((viewingProfile ?? profile)?.trophyHistory?.length ?? 0) > 0 &&
+            (() => {
+              const allHist = (viewingProfile ?? profile)!.trophyHistory!;
+              const hist =
+                historyRange === '7d'
+                  ? allHist.slice(-7)
+                  : historyRange === '30d'
+                    ? allHist.slice(-30)
+                    : allHist;
+              const vals = hist.map((h) => h.trophies);
+              const minVal = Math.min(...vals);
+              const maxVal = Math.max(...vals);
+              const span = Math.max(1, maxVal - minVal);
+              const w = 540;
+              const h = 136;
+              const padX = 28;
+              const padTop = 22;
+              const padBottom = 22;
+              const pts = hist.map((item, idx) => {
+                const x =
+                  hist.length === 1
+                    ? w / 2
+                    : padX + (idx / (hist.length - 1)) * (w - padX * 2);
+                const y =
+                  h -
+                  padBottom -
+                  ((item.trophies - minVal) / span) * (h - padTop - padBottom);
+                return { x, y, ...item };
+              });
+              const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+              const maxLabels = 6;
+              const step = Math.max(1, Math.ceil((pts.length - 1) / (maxLabels - 1)));
+              const showLabel = (i: number) =>
+                i === 0 || i === pts.length - 1 || i % step === 0;
+
+              return (
+                <div className="mt-5 border-t-2 border-black/50 pt-4">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-extrabold uppercase tracking-wider text-cyan-300">
+                      歷史獎盃變化
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          { id: '7d', label: '7天' },
+                          { id: '30d', label: '30天' },
+                          { id: 'all', label: '全部' },
+                        ] as { id: HistoryRange; label: string }[]
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setHistoryRange(opt.id)}
+                          className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold transition ${
+                            historyRange === opt.id
+                              ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                              : 'border-slate-700 bg-[#090d1a] text-slate-400 hover:text-white'
+                          }`}
                         >
-                          <title>{`${p.date}: ${p.trophies.toLocaleString()} 杯`}</title>
-                        </circle>
-                      </g>
-                    ))}
-                  </svg>
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                    <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full overflow-visible">
+                      {pts.length > 1 && (
+                        <polyline
+                          fill="none"
+                          stroke="#FFC800"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={polyline}
+                        />
+                      )}
+                      {pts.map((p, i) => (
+                        <g key={p.date}>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={i === pts.length - 1 ? 5 : 3.5}
+                            fill={i === pts.length - 1 ? '#00E5FF' : '#FFC800'}
+                            stroke="#000"
+                            strokeWidth="1.5"
+                          >
+                            <title>{`${p.date}: ${p.trophies.toLocaleString()} 杯`}</title>
+                          </circle>
+                          {showLabel(i) && (
+                            <>
+                              <text
+                                x={p.x}
+                                y={p.y - 9}
+                                textAnchor="middle"
+                                fill="#e2e8f0"
+                                fontSize="10"
+                                fontWeight="700"
+                              >
+                                {p.trophies.toLocaleString()}
+                              </text>
+                              <text
+                                x={p.x}
+                                y={h - 4}
+                                textAnchor="middle"
+                                fill="#94a3b8"
+                                fontSize="9"
+                              >
+                                {p.date.slice(5).replace('-', '/')}
+                              </text>
+                            </>
+                          )}
+                        </g>
+                      ))}
+                    </svg>
+                  </div>
                 </div>
-              </div>
-            );
-          })()}
+              );
+            })()}
         </section>
         </>
       )}
