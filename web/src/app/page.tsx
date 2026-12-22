@@ -549,7 +549,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => addAlly(b.id)}
                 title={getBrawlerStaticInfo(b.name).zh}
-                className="h-10 w-10 overflow-hidden rounded-full border-2 border-[#84cc16] bg-[#131b33] transition hover:scale-105"
+                className="h-10 w-10 overflow-hidden rounded-full border-2 border-slate-400 bg-[#131b33] transition hover:scale-105"
               >
                 <img
                   src={getBrawlerImageUrl(b.id)}
