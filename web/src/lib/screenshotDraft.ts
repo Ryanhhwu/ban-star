@@ -37,24 +37,17 @@ function extractRgbSignature(
   return out;
 }
 
-async function ensureSignatures(brawlers: BrawlerMapStat[]): Promise<void> {
-  const missing = brawlers.filter((b) => !sigCache.has(b.id));
-  if (missing.length === 0) return;
-
-  const batchSize = 20;
-  for (let i = 0; i < missing.length; i += batchSize) {
-    const batch = missing.slice(i, i + batchSize);
-    await Promise.all(
-      batch.map(async (b) => {
-        const img = await loadImage(getBrawlerImageUrl(b.id));
-        if (img) {
-          sigCache.set(
-            b.id,
-            extractRgbSignature(img, 0, 0, img.naturalWidth, img.naturalHeight)
-          );
-        }
-      })
-    );
+async function ensureSignatures(_brawlers: BrawlerMapStat[]): Promise<void> {
+  if (sigCache.size > 0) return;
+  try {
+    const resp = await fetch('/data/brawler_sigs.json');
+    if (!resp.ok) return;
+    const data: Record<string, number[]> = await resp.json();
+    Object.entries(data).forEach(([idStr, arr]) => {
+      sigCache.set(Number(idStr), Float32Array.from(arr));
+    });
+  } catch {
+    // Ignore fetch error
   }
 }
 
