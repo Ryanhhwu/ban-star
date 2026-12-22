@@ -103,7 +103,7 @@ function matchBestBrawler(
     }
   }
 
-  if (!best || bestDist > 6800) return null;
+  if (!best || bestDist > 14500) return null;
   return { brawler: best, dist: bestDist };
 }
 
@@ -122,7 +122,7 @@ export async function recognizeDraftFromImage(
   const url = URL.createObjectURL(fileOrBlob);
   try {
     const img = await loadImage(url);
-    if (!img) return { ally: [], enemy: [], ban: [] };
+    if (!img || sigCache.size === 0) return { ally: [], enemy: [], ban: [] };
 
     const W = img.naturalWidth;
     const H = img.naturalHeight;
