@@ -98,7 +98,8 @@ interface ExtractionResult {
 
 function extractBrawlersFromSpeech(
   phrase: string,
-  allBrawlers: BrawlerMapStat[]
+  allBrawlers: BrawlerMapStat[],
+  interimOnly = false
 ): ExtractionResult {
   const candidates = buildCandidates(allBrawlers);
   const found: BrawlerMapStat[] = [];
@@ -134,6 +135,13 @@ function extractBrawlersFromSpeech(
     }
   }
 
+  if (interimOnly) {
+    return {
+      brawlers: found,
+      confidence: found.length > 0 ? totalScore / found.length : 0,
+    };
+  }
+
   // Pass 3: ultra-lightweight phonetic similarity on leftover tokens/chunks
   // Iteratively pick the single best non-overlapping window match per chunk
   const leftoverChunks = remaining
@@ -144,7 +152,7 @@ function extractBrawlersFromSpeech(
   for (const chunk of leftoverChunks) {
     let textLeft = chunk;
     let guard = 0;
-    while (textLeft.length >= 1 && guard < 4) {
+    while (textLeft.length >= 1 && guard < 6) {
       guard += 1;
       const windows: { text: string; start: number; end: number }[] = [
         { text: textLeft, start: 0, end: textLeft.length },
@@ -347,7 +355,8 @@ export function parseVoiceAlternatives(
   transcripts: string[],
   activePrefix: VoicePrefix | null,
   allBrawlers: BrawlerMapStat[],
-  allMaps: MapIndexEntry[]
+  allMaps: MapIndexEntry[],
+  interimOnly = false
 ): VoiceAction | null {
   let bestAction: VoiceAction | null = null;
   let bestRankScore = -1;
@@ -397,7 +406,11 @@ export function parseVoiceAlternatives(
       return;
     }
 
-    const { brawlers, confidence } = extractBrawlersFromSpeech(rest, allBrawlers);
+    const { brawlers, confidence } = extractBrawlersFromSpeech(
+      rest,
+      allBrawlers,
+      interimOnly
+    );
     if (brawlers.length > 0) {
       const score = confidence + (detectedPrefix ? 0.1 : 0) + asrBonus;
       if (score > bestRankScore) {

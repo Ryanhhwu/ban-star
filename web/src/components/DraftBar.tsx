@@ -101,6 +101,8 @@ export function DraftBar({
   const recognitionRef = useRef<SpeechRecLike | null>(null);
   const voiceActiveRef = useRef(false);
   const activePrefixRef = useRef<VoicePrefix | null>(null);
+  const interimResultIdxRef = useRef<number>(-1);
+  const interimPickedIdsRef = useRef<Set<number>>(new Set());
   const audioStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -229,13 +231,18 @@ export function DraftBar({
     const rec = new SpeechRec();
     rec.lang = 'zh-TW';
     rec.continuous = true;
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.maxAlternatives = 5;
 
     rec.onresult = (ev) => {
       const lastIdx = ev.results.length - 1;
       const result = ev.results[lastIdx];
-      if (!result || !result.isFinal) return;
+      if (!result) return;
+
+      if (interimResultIdxRef.current !== lastIdx) {
+        interimResultIdxRef.current = lastIdx;
+        interimPickedIdsRef.current.clear();
+      }
 
       const transcripts: string[] = [];
       for (let i = 0; i < result.length; i++) {
@@ -244,27 +251,34 @@ export function DraftBar({
       }
       if (transcripts.length === 0) return;
 
+      const isFinal = result.isFinal;
       const action = parseVoiceAlternatives(
         transcripts,
         activePrefixRef.current,
         handlersRef.current.allBrawlers,
-        handlersRef.current.allMaps
+        handlersRef.current.allMaps,
+        !isFinal
       );
 
       if (!action) {
-        setVoiceStatus(
-          `聽到「${transcripts[0]}」（請說 禁用 / 敵方 / 我方 / 地圖）`
-        );
+        if (isFinal) {
+          interimPickedIdsRef.current.clear();
+          setVoiceStatus(
+            `聽到「${transcripts[0]}」（請說 禁用 / 敵方 / 我方 / 地圖）`
+          );
+        }
         return;
       }
 
       if (action.type === 'stop_voice') {
+        if (!isFinal) return;
         stopVoice(true);
         setVoiceStatus('已透過語音關閉');
         return;
       }
 
       if (action.type === 'clear_all') {
+        if (!isFinal) return;
         playVoiceBeep('ok');
         handlersRef.current.onClearAll();
         setVoiceStatus('已清除所有選角');
@@ -272,6 +286,7 @@ export function DraftBar({
       }
 
       if (action.type === 'undo_last') {
+        if (!isFinal) return;
         playVoiceBeep('ok');
         handlersRef.current.onUndoLast();
         setVoiceStatus('已取消上一個操作');
@@ -279,14 +294,17 @@ export function DraftBar({
       }
 
       if (action.type === 'set_prefix') {
-        playVoiceBeep('ok');
-        updatePrefix(action.prefix);
-        setLastVoiceTarget(null);
-        setVoiceStatus(`已切換至【${PREFIX_LABELS[action.prefix]}】模式`);
+        if (activePrefixRef.current !== action.prefix) {
+          playVoiceBeep('ok');
+          updatePrefix(action.prefix);
+          setLastVoiceTarget(null);
+          setVoiceStatus(`已切換至【${PREFIX_LABELS[action.prefix]}】模式`);
+        }
         return;
       }
 
       if (action.type === 'select_map') {
+        if (!isFinal) return;
         playVoiceBeep('ok');
         updatePrefix(action.nextPrefix);
         handlersRef.current.onSelectMap(action.map);
@@ -297,36 +315,50 @@ export function DraftBar({
       }
 
       if (action.type === 'remove') {
-        playVoiceBeep('ok');
-        updatePrefix('remove');
-        action.brawlers.forEach((b) => {
-          handlersRef.current.onRemoveEnemy(b.id);
-          handlersRef.current.onRemoveAlly(b.id);
-          handlersRef.current.onRemoveBan(b.id);
-        });
-        const names = action.brawlers
-          .map((b) => getBrawlerStaticInfo(b.name).zh)
-          .join('、');
-        setLastVoiceTarget(names);
-        setVoiceStatus(`「${transcripts[0]}」➔ 移除 ${names}`);
+        const fresh = action.brawlers.filter(
+          (b) => !interimPickedIdsRef.current.has(b.id)
+        );
+        if (fresh.length > 0) {
+          playVoiceBeep('ok');
+          updatePrefix('remove');
+          fresh.forEach((b) => {
+            interimPickedIdsRef.current.add(b.id);
+            handlersRef.current.onRemoveEnemy(b.id);
+            handlersRef.current.onRemoveAlly(b.id);
+            handlersRef.current.onRemoveBan(b.id);
+          });
+          const names = fresh
+            .map((b) => getBrawlerStaticInfo(b.name).zh)
+            .join('、');
+          setLastVoiceTarget(names);
+          setVoiceStatus(`「${transcripts[0]}」➔ 移除 ${names}`);
+        }
+        if (isFinal) interimPickedIdsRef.current.clear();
         return;
       }
 
       if (action.type === 'pick') {
-        playVoiceBeep('ok');
-        updatePrefix(action.target);
-        action.brawlers.forEach((b) => {
-          if (action.target === 'enemy') handlersRef.current.onAddEnemy(b.id);
-          else if (action.target === 'ally') handlersRef.current.onAddAlly(b.id);
-          else handlersRef.current.onAddBan(b.id);
-        });
-        const names = action.brawlers
-          .map((b) => getBrawlerStaticInfo(b.name).zh)
-          .join('、');
-        setLastVoiceTarget(names);
-        setVoiceStatus(
-          `「${transcripts[0]}」➔ ${PREFIX_LABELS[action.target]} ${names}`
+        const fresh = action.brawlers.filter(
+          (b) => !interimPickedIdsRef.current.has(b.id)
         );
+        if (fresh.length > 0) {
+          playVoiceBeep('ok');
+          updatePrefix(action.target);
+          fresh.forEach((b) => {
+            interimPickedIdsRef.current.add(b.id);
+            if (action.target === 'enemy') handlersRef.current.onAddEnemy(b.id);
+            else if (action.target === 'ally') handlersRef.current.onAddAlly(b.id);
+            else handlersRef.current.onAddBan(b.id);
+          });
+          const names = fresh
+            .map((b) => getBrawlerStaticInfo(b.name).zh)
+            .join('、');
+          setLastVoiceTarget(names);
+          setVoiceStatus(
+            `「${transcripts[0]}」➔ ${PREFIX_LABELS[action.target]} ${names}`
+          );
+        }
+        if (isFinal) interimPickedIdsRef.current.clear();
       }
     };
 
