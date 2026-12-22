@@ -397,13 +397,24 @@ export default function HomePage() {
         <header className="mb-6 flex flex-col gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-wrap items-center gap-6">
             <div className="relative inline-flex items-center">
-              <div className="rounded-2xl border-2 border-black bg-[#f8fafc] px-4 py-2 shadow-[5px_5px_0_#000]">
-                <svg
-                  viewBox="0 0 260 118"
-                  className="h-14 w-auto sm:h-16"
-                  role="img"
-                  aria-label="BAN STAR"
-                >
+              <svg
+                viewBox="0 0 260 118"
+                className="h-16 w-auto overflow-visible sm:h-20"
+                role="img"
+                aria-label="BAN STAR"
+              >
+                <defs>
+                  <filter id="banstar-white-outline" x="-10%" y="-10%" width="120%" height="120%">
+                    <feMorphology operator="dilate" radius="2.2" in="SourceAlpha" result="dilated" />
+                    <feFlood floodColor="#ffffff" result="white" />
+                    <feComposite in="white" in2="dilated" operator="in" result="outline" />
+                    <feMerge>
+                      <feMergeNode in="outline" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g filter="url(#banstar-white-outline)">
                   {/* Row 1: B */}
                   <rect x="4" y="4" width="16" height="26" fill="#1d5fa7" />
                   <rect x="4" y="30" width="16" height="26" fill="#0b0e14" />
@@ -455,8 +466,8 @@ export default function HomePage() {
                   <rect x="164" y="88" width="16" height="26" fill="#e3422b" />
                   <path d="M180 64 A16 13 0 0 1 180 90 Z" fill="#f5c230" />
                   <polygon points="180,88 194,88 208,114 180,114" fill="#1d5fa7" />
-                </svg>
-              </div>
+                </g>
+              </svg>
             </div>
 
             {/* Page Tabs */}
