@@ -397,33 +397,65 @@ export default function HomePage() {
         <header className="mb-6 flex flex-col gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-wrap items-center gap-6">
             <div className="relative inline-flex items-center">
-              {/* Memphis geometric backdrop */}
-              <div className="relative rounded-2xl border-2 border-black bg-[#FF4D8D] px-6 py-2.5 shadow-[6px_6px_0_#00E5FF,10px_10px_0_#000]">
-                <span className="absolute -left-2 -top-2 h-4 w-4 rounded-full border-2 border-black bg-[#00E5FF]" />
-                <span className="absolute -bottom-2 -right-2 h-4 w-4 rotate-45 border-2 border-black bg-[#A3E635]" />
+              <div className="rounded-2xl border-2 border-black bg-[#f8fafc] px-4 py-2 shadow-[5px_5px_0_#000]">
                 <svg
-                  className="pointer-events-none absolute -right-8 -top-3 h-6 w-12"
-                  viewBox="0 0 48 20"
-                  fill="none"
+                  viewBox="0 0 260 118"
+                  className="h-14 w-auto sm:h-16"
+                  role="img"
+                  aria-label="BAN STAR"
                 >
-                  <path
-                    d="M2 15 L10 5 L18 15 L26 5 L34 15 L42 5"
-                    stroke="#FFC800"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  {/* Row 1: B */}
+                  <rect x="4" y="4" width="16" height="26" fill="#1d5fa7" />
+                  <rect x="4" y="30" width="16" height="26" fill="#0b0e14" />
+                  <path d="M20 4 A14 13 0 0 1 20 30 Z" fill="#f5c230" />
+                  <path d="M20 30 A15 13 0 0 1 20 56 Z" fill="#1d5fa7" />
+
+                  {/* Row 1: A */}
+                  <polygon points="62,4 48,30 76,30" fill="#1d5fa7" />
+                  <polygon points="48,30 62,30 62,56 36,56" fill="#e3422b" />
+                  <polygon points="62,30 76,30 88,56 62,56" fill="#f5c230" />
+                  <circle cx="62" cy="36" r="6.5" fill="#0b0e14" />
+
+                  {/* Row 1: N */}
+                  <rect x="96" y="4" width="14" height="52" fill="#f5c230" />
+                  <polygon points="96,4 110,4 138,56 124,56" fill="#1d5fa7" />
+                  <rect x="124" y="4" width="14" height="52" fill="#e3422b" />
+
+                  {/* Row 1: Geometric Star */}
+                  <polygon points="184,4 174,22 194,22" fill="#e3422b" />
+                  <polygon points="184,56 174,38 194,38" fill="#f5c230" />
+                  <polygon points="154,30 174,22 174,38" fill="#1d5fa7" />
+                  <polygon points="214,30 194,22 194,38" fill="#0b0e14" />
+                  <circle cx="163" cy="12" r="5" fill="#1d5fa7" />
+                  <circle cx="205" cy="12" r="5" fill="#f5c230" />
+                  <circle cx="163" cy="48" r="5" fill="#f5c230" />
+                  <circle cx="205" cy="48" r="5" fill="#0b0e14" />
+
+                  {/* Row 2: S */}
+                  <path d="M30 64 A14 14 0 0 0 16 78 L30 78 Z" fill="#e3422b" />
+                  <path d="M30 64 L44 64 A14 14 0 0 0 30 78 Z" fill="#f5c230" />
+                  <path d="M16 78 L30 78 L30 92 A14 14 0 0 1 16 78 Z" fill="#f5c230" />
+                  <path d="M30 78 L44 78 A14 14 0 0 1 30 114 L30 92 Z" fill="#1d5fa7" />
+                  <path d="M16 100 L30 100 L30 114 A14 14 0 0 1 16 100 Z" fill="#f5c230" />
+
+                  {/* Row 2: T */}
+                  <rect x="50" y="64" width="16" height="14" fill="#1d5fa7" />
+                  <rect x="66" y="64" width="14" height="14" fill="#7f1d1d" />
+                  <rect x="80" y="64" width="16" height="14" fill="#e3422b" />
+                  <rect x="66" y="78" width="14" height="36" fill="#0b0e14" />
+
+                  {/* Row 2: A */}
+                  <polygon points="128,64 114,90 142,90" fill="#1d5fa7" />
+                  <polygon points="114,90 128,90 128,114 102,114" fill="#f5c230" />
+                  <polygon points="128,90 142,90 154,114 128,114" fill="#e3422b" />
+                  <circle cx="128" cy="96" r="6.5" fill="#0b0e14" />
+
+                  {/* Row 2: R */}
+                  <rect x="164" y="64" width="16" height="24" fill="#0b0e14" />
+                  <rect x="164" y="88" width="16" height="26" fill="#e3422b" />
+                  <path d="M180 64 A16 13 0 0 1 180 90 Z" fill="#f5c230" />
+                  <polygon points="180,88 194,88 208,114 180,114" fill="#1d5fa7" />
                 </svg>
-                <h1
-                  className="relative select-none text-5xl tracking-wide text-[#FFC800] sm:text-6xl"
-                  style={{
-                    fontFamily: "'Lilita One', sans-serif",
-                    WebkitTextStroke: '2.5px #000',
-                    textShadow: '3px 3px 0 #000',
-                  }}
-                >
-                  Ban Star
-                </h1>
               </div>
             </div>
 
