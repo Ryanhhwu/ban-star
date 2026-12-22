@@ -110,6 +110,9 @@ export function DraftBar({
   const handlersRef = useRef({
     allBrawlers,
     allMaps,
+    enemyCount: enemyIds.length,
+    allyCount: allyIds.length,
+    banCount: banIds.length,
     onAddEnemy,
     onAddAlly,
     onAddBan,
@@ -123,6 +126,9 @@ export function DraftBar({
   handlersRef.current = {
     allBrawlers,
     allMaps,
+    enemyCount: enemyIds.length,
+    allyCount: allyIds.length,
+    banCount: banIds.length,
     onAddEnemy,
     onAddAlly,
     onAddBan,
@@ -338,6 +344,19 @@ export function DraftBar({
       }
 
       if (action.type === 'pick') {
+        const isFull =
+          (action.target === 'enemy' && handlersRef.current.enemyCount >= 3) ||
+          (action.target === 'ally' && handlersRef.current.allyCount >= 2) ||
+          (action.target === 'ban' && handlersRef.current.banCount >= 6);
+        if (isFull) {
+          if (isFinal) {
+            interimPickedIdsRef.current.clear();
+            setVoiceStatus(
+              `${PREFIX_LABELS[action.target]}已達上限，請說其他指令切換`
+            );
+          }
+          return;
+        }
         const fresh = action.brawlers.filter(
           (b) => !interimPickedIdsRef.current.has(b.id)
         );
