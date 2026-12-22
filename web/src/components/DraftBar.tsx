@@ -570,9 +570,9 @@ export function DraftBar({
         </div>
 
         {/* Right: Voice Control Card Block (bottom-aligned, left of Win Rate) + Win Rate & Controls */}
-        <div className="flex flex-wrap items-end justify-end gap-3 border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0">
+        <div className="flex flex-nowrap items-end justify-between gap-2 border-t border-slate-800 pt-3 sm:justify-end sm:gap-3 sm:border-t-0 sm:pt-0">
           {/* Voice Control: Absolute upward popup with thin border so opening never shifts layout height */}
-          <div className="relative w-44">
+          <div className="relative w-36 shrink-0 sm:w-44">
             <div
               className={`absolute bottom-full left-0 z-30 mb-1.5 w-full origin-bottom rounded-2xl border border-cyan-400/40 bg-[#090d1a]/95 p-2.5 shadow-lg backdrop-blur-sm transition-all duration-200 ease-out ${
                 voiceActive
@@ -636,8 +636,8 @@ export function DraftBar({
             </button>
           </div>
 
-          <div className="flex flex-col items-end gap-2.5">
-            <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#090d1a] px-4 py-2 shadow-[0_3px_0_#000]">
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex items-center gap-2 rounded-xl border-2 border-black bg-[#090d1a] px-3 py-1.5 shadow-[0_3px_0_#000] sm:gap-3 sm:px-4 sm:py-2">
               <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
               <div className="text-right">
                 <div className="text-[11px] font-bold text-slate-400">系統預估勝率</div>
