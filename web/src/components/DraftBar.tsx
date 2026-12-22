@@ -70,6 +70,14 @@ const PREFIX_COLORS: Record<VoicePrefix, string> = {
   remove: 'bg-emerald-500 text-black ring-emerald-300/60',
 };
 
+const PREFIX_BAR_COLORS: Record<VoicePrefix, string> = {
+  ban: 'bg-[#FFC800]',
+  enemy: 'bg-rose-500',
+  ally: 'bg-cyan-400',
+  map: 'bg-amber-400',
+  remove: 'bg-emerald-400',
+};
+
 export function DraftBar({
   enemyIds,
   allyIds,
@@ -607,7 +615,7 @@ export function DraftBar({
                     key={i}
                     style={{ height: `${h}px` }}
                     className={`w-1.5 rounded-full transition-[height] duration-75 ${
-                      activePrefix ? 'bg-[#FFC800]' : 'bg-[#00E5FF]'
+                      activePrefix ? PREFIX_BAR_COLORS[activePrefix] : 'bg-[#00E5FF]'
                     }`}
                   />
                 ))}
