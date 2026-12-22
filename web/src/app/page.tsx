@@ -525,11 +525,7 @@ export default function HomePage() {
             對戰模式
           </div>
           <div
-            className={
-              matchMode
-                ? 'grid grid-cols-6 gap-2'
-                : 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6'
-            }
+            className="grid grid-cols-6 gap-2"
           >
             {availableModes.map((mode) => {
               const meta = MODE_LABELS[mode] ?? {
@@ -560,7 +556,7 @@ export default function HomePage() {
                     alt={meta.label}
                     className="h-5 w-5 shrink-0 object-contain"
                   />
-                  {!matchMode && <span>{meta.label}</span>}
+                  {!matchMode && <span className="hidden md:inline">{meta.label}</span>}
                 </button>
               );
             })}

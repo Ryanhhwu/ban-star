@@ -520,60 +520,46 @@ export function DraftBar({
 
         {/* Right: Voice Control Card Block (bottom-aligned, left of Win Rate) + Win Rate & Controls */}
         <div className="flex flex-wrap items-end justify-end gap-3 border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0">
-          {/* Voice Control: Inline Card Block that expands upward from the bottom button */}
-          <div className="flex w-44 flex-col justify-end">
+          {/* Voice Control: Absolute upward popup with thin border so opening never shifts layout height */}
+          <div className="relative w-44">
             <div
-              className={`overflow-hidden transition-all duration-200 ease-out ${
-                voiceActive ? 'mb-1.5 max-h-28 opacity-100' : 'max-h-0 opacity-0'
+              className={`absolute bottom-full left-0 z-30 mb-1.5 w-full origin-bottom rounded-2xl border border-cyan-400/40 bg-[#090d1a]/95 p-2.5 shadow-lg backdrop-blur-sm transition-all duration-200 ease-out ${
+                voiceActive
+                  ? 'translate-y-0 scale-y-100 opacity-100'
+                  : 'pointer-events-none translate-y-2 scale-y-0 opacity-0'
               }`}
             >
-              <div className="brawl-panel rounded-2xl border-2 border-black bg-[#090d1a] p-2.5 shadow-[0_4px_0_#000]">
-                {/* Top: [命令] + 角色/地圖 */}
-                <div className="mb-2 flex min-h-[26px] items-center justify-between gap-1.5">
-                  {activePrefix ? (
-                    <span
-                      className={`shrink-0 rounded-lg border border-black px-2 py-0.5 text-[11px] font-black ${PREFIX_COLORS[activePrefix]}`}
-                    >
-                      {PREFIX_LABELS[activePrefix]}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-bold text-slate-400">
-                      聆聽中...
-                    </span>
-                  )}
-                  {lastVoiceTarget && (
-                    <span className="truncate text-xs font-black text-white">
-                      {lastVoiceTarget}
-                    </span>
-                  )}
-                </div>
-
-                {/* Bottom: Red X + Live Audio Equalizer Bars */}
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      stopVoice(true);
-                      setLastVoiceTarget(null);
-                    }}
-                    title="關閉語音控制"
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400 transition hover:bg-rose-500 hover:text-white"
+              {/* Top: [命令] + 角色/地圖 */}
+              <div className="mb-2 flex min-h-[26px] items-center justify-between gap-1.5">
+                {activePrefix ? (
+                  <span
+                    className={`shrink-0 rounded-lg border border-black px-2 py-0.5 text-[11px] font-black ${PREFIX_COLORS[activePrefix]}`}
                   >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+                    {PREFIX_LABELS[activePrefix]}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-bold text-slate-400">
+                    聆聽中...
+                  </span>
+                )}
+                {lastVoiceTarget && (
+                  <span className="truncate text-xs font-black text-white">
+                    {lastVoiceTarget}
+                  </span>
+                )}
+              </div>
 
-                  <div className="flex h-7 flex-1 items-end justify-center gap-1">
-                    {eqLevels.map((h, i) => (
-                      <span
-                        key={i}
-                        style={{ height: `${h}px` }}
-                        className={`w-1.5 rounded-full transition-[height] duration-75 ${
-                          activePrefix ? 'bg-[#FFC800]' : 'bg-[#00E5FF]'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
+              {/* Bottom: Live Audio Equalizer Bars */}
+              <div className="flex h-7 items-end justify-center gap-1.5">
+                {eqLevels.map((h, i) => (
+                  <span
+                    key={i}
+                    style={{ height: `${h}px` }}
+                    className={`w-1.5 rounded-full transition-[height] duration-75 ${
+                      activePrefix ? 'bg-[#FFC800]' : 'bg-[#00E5FF]'
+                    }`}
+                  />
+                ))}
               </div>
             </div>
 
