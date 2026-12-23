@@ -174,7 +174,13 @@ export default function HomePage() {
 
   const availableModes = useMemo(() => {
     if (!indexData) return [];
-    return Array.from(new Set(indexData.maps.map((m) => m.mode)));
+    const present = new Set(indexData.maps.map((m) => m.mode));
+    const fixedOrder = Object.keys(MODE_LABELS);
+    const ordered = fixedOrder.filter((m) => present.has(m));
+    present.forEach((m) => {
+      if (!ordered.includes(m)) ordered.push(m);
+    });
+    return ordered;
   }, [indexData]);
 
   const modeMaps = useMemo(() => {
