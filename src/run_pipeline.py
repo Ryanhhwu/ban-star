@@ -31,6 +31,7 @@ TRACKED_PLAYER_TAGS = [
     "#92U82R2GG",
     "#GLL09YL9G",
     "#2P98JJL89",
+    "#2QV29GPVYU",
 ]
 
 
