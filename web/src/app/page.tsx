@@ -116,6 +116,8 @@ export default function HomePage() {
       }
       if (params.get('overlay') === '1') {
         setIsOverlayMode(true);
+        document.documentElement.style.background = 'transparent';
+        document.body.style.background = 'transparent';
       }
       const savedProfile = localStorage.getItem('banstar_player_profile');
       if (savedProfile) {
@@ -415,8 +417,8 @@ export default function HomePage() {
       <div className="min-h-screen w-full bg-transparent p-2 text-slate-100">
         <div className="inline-flex flex-col items-start gap-1.5">
           {/* Top Horizontal Bar of L */}
-          <div className="flex flex-nowrap items-center gap-1.5 rounded-full border-2 border-black bg-[#0b1021]/95 px-2.5 py-1.5 shadow-[0_4px_0_#000]">
-            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFC800]">
+          <div className="flex flex-nowrap items-center gap-1 rounded-full border-2 border-black bg-[#0b1021]/95 px-2 py-1 shadow-[0_4px_0_#000]">
+            <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFC800]">
               <img
                 src="/icon.svg"
                 alt="Ban Star"
@@ -428,9 +430,9 @@ export default function HomePage() {
               type="button"
               title="語音控制"
               aria-label="語音控制"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#00E5FF] bg-[#131b33] text-[#00E5FF] hover:bg-[#1e293b]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#00E5FF] bg-[#131b33] text-[#00E5FF] hover:bg-[#1e293b]"
             >
-              <Mic className="h-4 w-4" />
+              <Mic className="h-3.5 w-3.5" />
             </button>
 
             <button
@@ -444,13 +446,13 @@ export default function HomePage() {
                   ? `${MODE_LABELS[currentMapObj.mode]?.label ?? currentMapObj.mode} - ${getMapZhName(currentMapObj.map_name)}（點擊切換）`
                   : '切換地圖'
               }
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#131b33] text-xs font-black text-white hover:bg-[#1e293b]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#131b33] text-xs font-black text-white hover:bg-[#1e293b]"
             >
               {mapChar}
             </button>
 
             {/* 6 Horizontal Ban Circles */}
-            <div className="flex items-center gap-1 border-l border-slate-700 pl-1.5">
+            <div className="flex items-center gap-1 border-l border-slate-700 pl-1">
               {[0, 1, 2, 3, 4, 5].map((i) => {
                 const id = banIds[i];
                 const br = id ? brawlerMap.get(id) : undefined;
@@ -461,7 +463,7 @@ export default function HomePage() {
                     onClick={() =>
                       setBanIds((p) => p.filter((x) => x !== id))
                     }
-                    className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-[#FFC800] bg-[#131b33]"
+                    className="h-7 w-7 shrink-0 overflow-hidden rounded-full border-2 border-[#FFC800] bg-[#131b33]"
                   >
                     <img
                       src={getBrawlerImageUrl(id)}
@@ -472,14 +474,14 @@ export default function HomePage() {
                 ) : (
                   <div
                     key={`ob-${i}`}
-                    className="h-8 w-8 shrink-0 rounded-full border border-dashed border-[#FFC800]/50 bg-[#131b33]/70"
+                    className="h-7 w-7 shrink-0 rounded-full border border-dashed border-[#FFC800]/50 bg-[#131b33]/70"
                   />
                 );
               })}
             </div>
 
             {/* 3 Enemy Circles */}
-            <div className="flex items-center gap-1 border-l border-slate-700 pl-1.5">
+            <div className="flex items-center gap-1 border-l border-slate-700 pl-1">
               {[0, 1, 2].map((i) => {
                 const id = enemyIds[i];
                 const br = id ? brawlerMap.get(id) : undefined;
@@ -490,7 +492,7 @@ export default function HomePage() {
                     onClick={() =>
                       setEnemyIds((p) => p.filter((x) => x !== id))
                     }
-                    className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-rose-500 bg-[#131b33]"
+                    className="h-7 w-7 shrink-0 overflow-hidden rounded-full border-2 border-rose-500 bg-[#131b33]"
                   >
                     <img
                       src={getBrawlerImageUrl(id)}
@@ -501,14 +503,14 @@ export default function HomePage() {
                 ) : (
                   <div
                     key={`oe-${i}`}
-                    className="h-8 w-8 shrink-0 rounded-full border border-dashed border-rose-500/50 bg-[#131b33]/70"
+                    className="h-7 w-7 shrink-0 rounded-full border border-dashed border-rose-500/50 bg-[#131b33]/70"
                   />
                 );
               })}
             </div>
 
             {/* 2 Ally Circles */}
-            <div className="flex items-center gap-1 border-l border-slate-700 pl-1.5">
+            <div className="flex items-center gap-1 border-l border-slate-700 pl-1">
               {[0, 1].map((i) => {
                 const id = allyIds[i];
                 const br = id ? brawlerMap.get(id) : undefined;
@@ -519,7 +521,7 @@ export default function HomePage() {
                     onClick={() =>
                       setAllyIds((p) => p.filter((x) => x !== id))
                     }
-                    className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-[#00E5FF] bg-[#131b33]"
+                    className="h-7 w-7 shrink-0 overflow-hidden rounded-full border-2 border-[#00E5FF] bg-[#131b33]"
                   >
                     <img
                       src={getBrawlerImageUrl(id)}
@@ -530,7 +532,7 @@ export default function HomePage() {
                 ) : (
                   <div
                     key={`oa-${i}`}
-                    className="h-8 w-8 shrink-0 rounded-full border border-dashed border-[#00E5FF]/50 bg-[#131b33]/70"
+                    className="h-7 w-7 shrink-0 rounded-full border border-dashed border-[#00E5FF]/50 bg-[#131b33]/70"
                   />
                 );
               })}

@@ -112,7 +112,7 @@ class OverlayService : Service() {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
             layoutParams = FrameLayout.LayoutParams(
-                (540 * density).toInt(),
+                (560 * density).toInt(),
                 (340 * density).toInt()
             )
         }
