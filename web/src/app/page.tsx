@@ -91,6 +91,7 @@ export default function HomePage() {
   // Developer inspection toggle for sample counts
   const [showSampleDebug, setShowSampleDebug] = useState(false);
   const [isOverlayMode, setIsOverlayMode] = useState(false);
+  const [overlayPart, setOverlayPart] = useState<'top' | 'left' | null>(null);
 
   const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
@@ -116,6 +117,8 @@ export default function HomePage() {
       }
       if (params.get('overlay') === '1') {
         setIsOverlayMode(true);
+        const p = params.get('part');
+        if (p === 'top' || p === 'left') setOverlayPart(p);
         document.documentElement.style.background = 'transparent';
         document.body.style.background = 'transparent';
       }
@@ -393,6 +396,39 @@ export default function HomePage() {
     return PLAYER_GREETINGS[idx].replace('{name}', playerProfile.name);
   }, [playerProfile]);
 
+  useEffect(() => {
+    if (!isOverlayMode || typeof window === 'undefined') return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'banstar_overlay_state' || !e.newValue) return;
+      try {
+        const s = JSON.parse(e.newValue);
+        if (s.selectedMode) setSelectedMode(s.selectedMode);
+        if (s.selectedEventId) setSelectedEventId(s.selectedEventId);
+        if (Array.isArray(s.enemyIds)) setEnemyIds(s.enemyIds);
+        if (Array.isArray(s.allyIds)) setAllyIds(s.allyIds);
+        if (Array.isArray(s.banIds)) setBanIds(s.banIds);
+      } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [isOverlayMode]);
+
+  useEffect(() => {
+    if (!isOverlayMode || overlayPart === 'left' || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(
+        'banstar_overlay_state',
+        JSON.stringify({
+          selectedMode,
+          selectedEventId,
+          enemyIds,
+          allyIds,
+          banIds,
+        })
+      );
+    } catch {}
+  }, [isOverlayMode, overlayPart, selectedMode, selectedEventId, enemyIds, allyIds, banIds]);
+
   const currentModeTheme = MODE_LABELS[selectedMode];
 
   if (isOverlayMode) {
@@ -413,10 +449,14 @@ export default function HomePage() {
       setSelectedEventId(next.event_id);
     };
 
+    const showTop = overlayPart !== 'left';
+    const showLeft = overlayPart !== 'top';
+
     return (
-      <div className="min-h-screen w-full bg-transparent p-2 text-slate-100">
+      <div className="min-h-screen w-full bg-transparent p-1 text-slate-100">
         <div className="inline-flex flex-col items-start gap-1.5">
           {/* Top Horizontal Bar of L */}
+          {showTop && (
           <div className="flex flex-nowrap items-center gap-1 rounded-full border-2 border-black bg-[#0b1021]/95 px-2 py-1 shadow-[0_4px_0_#000]">
             <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFC800]">
               <img
@@ -538,8 +578,10 @@ export default function HomePage() {
               })}
             </div>
           </div>
+          )}
 
           {/* Left Vertical Column of L: Green Win Rate Circle + Top 5 Recommended Brawler Circles */}
+          {showLeft && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-black bg-[#0b1021]/95 p-2 shadow-[0_4px_0_#000]">
             <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#84cc16] bg-[#131b33] text-xs font-black text-[#84cc16]">
               {estWr !== null ? `${Math.round(estWr)}%` : '--'}
@@ -561,6 +603,7 @@ export default function HomePage() {
               </button>
             ))}
           </div>
+          )}
         </div>
       </div>
     );
