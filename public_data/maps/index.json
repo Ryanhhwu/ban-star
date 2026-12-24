@@ -1,152 +1,152 @@
 {
-  "updated_at": "2026-12-23T20:07:18.595094+00:00",
-  "total_matches": 114961,
-  "oldest_match_at": "20261202T211252.000Z",
-  "newest_match_at": "20261223T200628.000Z",
+  "updated_at": "2026-12-24T20:07:15.459206+00:00",
+  "total_matches": 136990,
+  "oldest_match_at": "20261203T220344.000Z",
+  "newest_match_at": "20261224T200617.000Z",
   "maps": [
+    {
+      "event_id": 15000703,
+      "map_name": "New Horizons",
+      "mode": "knockout",
+      "total_matches": 6045
+    },
     {
       "event_id": 15000368,
       "map_name": "Belle's Rock",
       "mode": "knockout",
-      "total_matches": 5124
+      "total_matches": 6024
     },
     {
       "event_id": 15000548,
       "map_name": "Out in the Open",
       "mode": "knockout",
-      "total_matches": 5057
-    },
-    {
-      "event_id": 15000703,
-      "map_name": "New Horizons",
-      "mode": "knockout",
-      "total_matches": 5054
-    },
-    {
-      "event_id": 15000005,
-      "map_name": "Shooting Star",
-      "mode": "bounty",
-      "total_matches": 4960
-    },
-    {
-      "event_id": 15000082,
-      "map_name": "Layer Cake",
-      "mode": "bounty",
-      "total_matches": 4927
-    },
-    {
-      "event_id": 15000083,
-      "map_name": "Dry Season",
-      "mode": "bounty",
-      "total_matches": 4914
-    },
-    {
-      "event_id": 15000115,
-      "map_name": "Double Swoosh",
-      "mode": "gemGrab",
-      "total_matches": 4876
-    },
-    {
-      "event_id": 15000440,
-      "map_name": "Flaring Phoenix",
-      "mode": "knockout",
-      "total_matches": 4870
+      "total_matches": 6021
     },
     {
       "event_id": 15000022,
       "map_name": "Hideout",
       "mode": "bounty",
-      "total_matches": 4866
+      "total_matches": 5918
     },
     {
-      "event_id": 15000132,
-      "map_name": "Center Stage",
-      "mode": "brawlBall",
-      "total_matches": 4852
+      "event_id": 15000082,
+      "map_name": "Layer Cake",
+      "mode": "bounty",
+      "total_matches": 5890
+    },
+    {
+      "event_id": 15000005,
+      "map_name": "Shooting Star",
+      "mode": "bounty",
+      "total_matches": 5882
+    },
+    {
+      "event_id": 15000115,
+      "map_name": "Double Swoosh",
+      "mode": "gemGrab",
+      "total_matches": 5839
+    },
+    {
+      "event_id": 15000440,
+      "map_name": "Flaring Phoenix",
+      "mode": "knockout",
+      "total_matches": 5839
+    },
+    {
+      "event_id": 15000083,
+      "map_name": "Dry Season",
+      "mode": "bounty",
+      "total_matches": 5827
     },
     {
       "event_id": 15000053,
       "map_name": "Hot Potato",
       "mode": "heist",
-      "total_matches": 4843
-    },
-    {
-      "event_id": 15000011,
-      "map_name": "Undermine",
-      "mode": "gemGrab",
-      "total_matches": 4824
-    },
-    {
-      "event_id": 15000018,
-      "map_name": "Kaboom Canyon",
-      "mode": "heist",
-      "total_matches": 4823
-    },
-    {
-      "event_id": 15000007,
-      "map_name": "Hard Rock Mine",
-      "mode": "gemGrab",
-      "total_matches": 4810
+      "total_matches": 5767
     },
     {
       "event_id": 15000010,
       "map_name": "Gem Fort",
       "mode": "gemGrab",
-      "total_matches": 4754
+      "total_matches": 5736
+    },
+    {
+      "event_id": 15000132,
+      "map_name": "Center Stage",
+      "mode": "brawlBall",
+      "total_matches": 5716
+    },
+    {
+      "event_id": 15000011,
+      "map_name": "Undermine",
+      "mode": "gemGrab",
+      "total_matches": 5688
+    },
+    {
+      "event_id": 15000018,
+      "map_name": "Kaboom Canyon",
+      "mode": "heist",
+      "total_matches": 5672
+    },
+    {
+      "event_id": 15000007,
+      "map_name": "Hard Rock Mine",
+      "mode": "gemGrab",
+      "total_matches": 5661
     },
     {
       "event_id": 15000072,
       "map_name": "Bridge Too Far",
       "mode": "heist",
-      "total_matches": 4737
-    },
-    {
-      "event_id": 15000050,
-      "map_name": "Sneaky Fields",
-      "mode": "brawlBall",
-      "total_matches": 4660
-    },
-    {
-      "event_id": 15000306,
-      "map_name": "Dueling Beetles",
-      "mode": "hotZone",
-      "total_matches": 4651
-    },
-    {
-      "event_id": 15000118,
-      "map_name": "Pinball Dreams",
-      "mode": "brawlBall",
-      "total_matches": 4624
+      "total_matches": 5617
     },
     {
       "event_id": 15000025,
       "map_name": "Triple Dribble",
       "mode": "brawlBall",
-      "total_matches": 4618
+      "total_matches": 5574
+    },
+    {
+      "event_id": 15000118,
+      "map_name": "Pinball Dreams",
+      "mode": "brawlBall",
+      "total_matches": 5565
+    },
+    {
+      "event_id": 15000306,
+      "map_name": "Dueling Beetles",
+      "mode": "hotZone",
+      "total_matches": 5562
     },
     {
       "event_id": 15000292,
       "map_name": "Open Business",
       "mode": "hotZone",
-      "total_matches": 4604
-    },
-    {
-      "event_id": 15000300,
-      "map_name": "Ring of Fire",
-      "mode": "hotZone",
-      "total_matches": 4529
+      "total_matches": 5481
     },
     {
       "event_id": 15000019,
       "map_name": "Safe Zone",
       "mode": "heist",
-      "total_matches": 4518
+      "total_matches": 5462
+    },
+    {
+      "event_id": 15000050,
+      "map_name": "Sneaky Fields",
+      "mode": "brawlBall",
+      "total_matches": 5438
     },
     {
       "event_id": 15000293,
       "map_name": "Parallel Plays",
       "mode": "hotZone",
-      "total_matches": 4466
+      "total_matches": 5392
+    },
+    {
+      "event_id": 15000300,
+      "map_name": "Ring of Fire",
+      "mode": "hotZone",
+      "total_matches": 5374
     }
   ]
 }
