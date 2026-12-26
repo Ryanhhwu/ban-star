@@ -158,7 +158,13 @@ def sync_zh_tw_translations(output_path: str | Path) -> bool:
                 continue
             if tid.startswith("TID_CHARACTER_") and tid.count("_") == 2:
                 brawlers_zh[en_val.upper()] = zh_val
-            elif (tid.startswith("TID_MAP_") or tid.startswith("TID_LOCATION_")) and not tid.endswith("_DESC"):
+            elif (
+                not tid.startswith("TID_CHARACTER_")
+                and not tid.endswith("_DESC")
+                and 2 <= len(en_val) <= 35
+                and len(zh_val) <= 20
+                and "\n" not in en_val
+            ):
                 maps_zh[en_val] = zh_val
 
         out_file = Path(output_path)
