@@ -73,11 +73,11 @@ export function BrawlerCard({
                   compact ? 'h-5 min-w-[20px] text-[10px]' : 'h-6 min-w-[24px] text-[11px]'
                 } ${
                   idx === 0
-                    ? 'bg-[#FFC800] text-black'
+                    ? 'bg-gradient-to-br from-[#FFF3B0] via-[#FFD700] to-[#B8860B] text-black shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_4px_rgba(0,0,0,0.7)]'
                     : idx === 1
-                      ? 'bg-slate-200 text-black'
+                      ? 'bg-gradient-to-br from-[#FFFFFF] via-[#CBD5E1] to-[#64748B] text-black shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_4px_rgba(0,0,0,0.7)]'
                       : idx === 2
-                        ? 'bg-amber-600 text-white'
+                        ? 'bg-gradient-to-br from-[#FDBA74] via-[#CD7F32] to-[#7C2D12] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_2px_4px_rgba(0,0,0,0.7)]'
                         : 'bg-slate-900 text-slate-300'
                 }`}
               >
