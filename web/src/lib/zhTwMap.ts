@@ -200,7 +200,7 @@ export function registerZhTwOverrides(data: {
 }
 
 export function getMapZhName(englishName: string): string {
-  return MAP_ZH_NAMES[englishName] ?? DYNAMIC_MAP_ZH[englishName] ?? englishName;
+  return DYNAMIC_MAP_ZH[englishName] ?? MAP_ZH_NAMES[englishName] ?? englishName;
 }
 
 export function getBrawlerStaticInfo(
