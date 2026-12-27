@@ -139,6 +139,30 @@ export default function HomePage() {
   const [matchMode, setMatchMode] = useState(false);
   const [simpleMode, setSimpleMode] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [greetingColor, setGreetingColor] = useState('bg-[#9333EA] text-white');
+  const [savedAccounts, setSavedAccounts] = useState<{ tag: string; name: string }[]>([]);
+
+  useEffect(() => {
+    const palette = [
+      'bg-[#9333EA] text-white',
+      'bg-[#0284C7] text-white',
+      'bg-[#059669] text-white',
+      'bg-[#D97706] text-black',
+      'bg-[#E11D48] text-white',
+      'bg-[#4F46E5] text-white',
+    ];
+    setGreetingColor(palette[Math.floor(Math.random() * palette.length)]);
+  }, []);
+
+  useEffect(() => {
+    if (!showSettings) return;
+    try {
+      const raw = localStorage.getItem('banstar_tracked_tags');
+      setSavedAccounts(raw ? JSON.parse(raw) : []);
+    } catch {
+      setSavedAccounts([]);
+    }
+  }, [showSettings]);
 
   useEffect(() => {
     try {
@@ -839,7 +863,7 @@ export default function HomePage() {
 
           <div className="flex flex-col items-start gap-2 sm:items-end">
             {greetingText && (
-              <div className="max-w-[240px] truncate rounded-xl border-2 border-black bg-[#9333EA] px-3.5 py-1.5 text-xs font-black text-white shadow-[0_3px_0_#000]">
+              <div className={`max-w-[240px] truncate rounded-xl border-2 border-black px-3.5 py-1.5 text-xs font-black shadow-[0_3px_0_#000] ${greetingColor}`}>
                 {greetingText}
               </div>
             )}
@@ -1012,6 +1036,70 @@ export default function HomePage() {
                   }`}
                 />
               </button>
+            </div>
+            {/* Account Management */}
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                {t('帳號管理', 'Account Management')}
+              </div>
+              {savedAccounts.length === 0 ? (
+                <div className="rounded-xl border border-white/10 bg-[#090d1a]/50 p-3 text-xs text-slate-400">
+                  {t('尚未儲存任何帳號', 'No saved accounts')}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {savedAccounts.map((acc) => {
+                    const isMe = playerProfile?.tag === acc.tag;
+                    return (
+                      <div
+                        key={acc.tag}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#090d1a]/70 px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="truncate font-bold text-white">{acc.name}</span>
+                          <span className="ml-1.5 font-mono text-[10px] text-slate-400">{acc.tag}</span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {isMe ? (
+                            <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
+                              {t('本人', 'Me')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                fetch(`/api/player/${encodeURIComponent(acc.tag.replace(/^#/, ''))}`)
+                                  .then((r) => (r.ok ? r.json() : null))
+                                  .then((data) => {
+                                    if (data && !data.error) {
+                                      setPlayerProfile(data);
+                                      localStorage.setItem('banstar_player_profile', JSON.stringify(data));
+                                    }
+                                  })
+                                  .catch(() => {});
+                              }}
+                              className="rounded-lg border border-[#FFC800]/40 bg-[#FFC800]/15 px-2 py-1 text-[10px] font-bold text-[#FFC800] hover:bg-[#FFC800]/25"
+                            >
+                              {t('設為本人', 'Set Me')}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = savedAccounts.filter((x) => x.tag !== acc.tag);
+                              setSavedAccounts(next);
+                              localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));
+                            }}
+                            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25"
+                          >
+                            {t('移除', 'Remove')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1371,6 +1459,70 @@ export default function HomePage() {
                 <span className="text-slate-400">對戰類型</span>
                 <span className="font-bold text-emerald-300">排位賽</span>
               </div>
+            </div>
+            {/* Account Management */}
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                {t('帳號管理', 'Account Management')}
+              </div>
+              {savedAccounts.length === 0 ? (
+                <div className="rounded-xl border border-white/10 bg-[#090d1a]/50 p-3 text-xs text-slate-400">
+                  {t('尚未儲存任何帳號', 'No saved accounts')}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {savedAccounts.map((acc) => {
+                    const isMe = playerProfile?.tag === acc.tag;
+                    return (
+                      <div
+                        key={acc.tag}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#090d1a]/70 px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="truncate font-bold text-white">{acc.name}</span>
+                          <span className="ml-1.5 font-mono text-[10px] text-slate-400">{acc.tag}</span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {isMe ? (
+                            <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
+                              {t('本人', 'Me')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                fetch(`/api/player/${encodeURIComponent(acc.tag.replace(/^#/, ''))}`)
+                                  .then((r) => (r.ok ? r.json() : null))
+                                  .then((data) => {
+                                    if (data && !data.error) {
+                                      setPlayerProfile(data);
+                                      localStorage.setItem('banstar_player_profile', JSON.stringify(data));
+                                    }
+                                  })
+                                  .catch(() => {});
+                              }}
+                              className="rounded-lg border border-[#FFC800]/40 bg-[#FFC800]/15 px-2 py-1 text-[10px] font-bold text-[#FFC800] hover:bg-[#FFC800]/25"
+                            >
+                              {t('設為本人', 'Set Me')}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = savedAccounts.filter((x) => x.tag !== acc.tag);
+                              setSavedAccounts(next);
+                              localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));
+                            }}
+                            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25"
+                          >
+                            {t('移除', 'Remove')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
