@@ -96,14 +96,14 @@ function MyBrawlerCard({
         <div className="text-right font-mono text-xs font-black text-[#FFC800]">
           🏆 {b.trophies}
         </div>
-        {readyCount > 0 && (
+        {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2) && (
           <div
             title={readinessTitle}
-            className="flex flex-col items-center justify-center gap-0.5"
+            className="flex flex-col items-end justify-center gap-0.5 text-[9px] font-black leading-none"
           >
-            {Array.from({ length: readyCount }).map((_, idx) => (
-              <Check key={idx} className="h-3 w-3 stroke-[3] text-[#84cc16]" />
-            ))}
+            {b.gadgets.length >= 2 && <span className="text-emerald-400">G✓</span>}
+            {b.starPowers.length >= 2 && <span className="text-[#FFC800]">SP✓</span>}
+            {b.gears.length >= 2 && <span className="text-[#00E5FF]">GR✓</span>}
           </div>
         )}
       </div>
@@ -1051,6 +1051,7 @@ export function MyBrawlerTab({
                 </div>
               </div>
               <button
+                aria-label={t('關閉', 'Close')}
                 onClick={() => setSelectedBrawler(null)}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
               >

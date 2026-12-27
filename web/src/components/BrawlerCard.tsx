@@ -260,7 +260,7 @@ export function BrawlerCard({
         </button>
         <button
           onClick={() => onOpenModal(b)}
-          className={`brawl-btn rounded-xl bg-[#1e293b] font-bold text-slate-200 hover:bg-[#273549] ${
+          className={`flex items-center justify-center rounded-xl border border-white/15 bg-white/5 font-bold text-slate-200 transition hover:bg-white/15 ${
             compact ? 'px-2 py-1.5' : 'px-2.5 py-2'
           }`}
           title={t('查看詳情', 'Details')}

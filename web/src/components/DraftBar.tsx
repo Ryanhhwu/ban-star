@@ -107,6 +107,15 @@ export function DraftBar({
   const [activePrefix, setActivePrefix] = useState<VoicePrefix | null>(null);
   const [lastVoiceTarget, setLastVoiceTarget] = useState<string | null>(null);
   const [showVoiceHelp, setShowVoiceHelp] = useState(false);
+
+  useEffect(() => {
+    if (!showVoiceHelp) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowVoiceHelp(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showVoiceHelp]);
   const [eqLevels, setEqLevels] = useState<number[]>([6, 6, 6, 6, 6, 6, 6]);
   const recognitionRef = useRef<SpeechRecLike | null>(null);
   const voiceActiveRef = useRef(false);
@@ -710,7 +719,10 @@ export function DraftBar({
 
       {showVoiceHelp && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('語音控制功能說明', 'Voice Control Guide')}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onClick={() => setShowVoiceHelp(false)}
         >
           <div
