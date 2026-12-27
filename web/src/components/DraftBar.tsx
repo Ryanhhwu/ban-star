@@ -492,7 +492,7 @@ export function DraftBar({
                     key={`empty-e-${idx}`}
                     className="flex h-12 w-12 items-center justify-center rounded-xl border border-dashed border-rose-500/30 bg-rose-950/15 text-xs font-medium text-rose-400/50"
                   >
-                    敵 {idx + 1}
+                    {t('敵', 'E')} {idx + 1}
                   </div>
                 );
               })}
@@ -533,7 +533,7 @@ export function DraftBar({
                     key={`empty-a-${idx}`}
                     className="flex h-12 w-12 items-center justify-center rounded-xl border border-dashed border-cyan-400/30 bg-cyan-950/15 text-xs font-medium text-cyan-400/50"
                   >
-                    友 {idx + 1}
+                    {t('友', 'A')} {idx + 1}
                   </div>
                 );
               })}
@@ -571,7 +571,7 @@ export function DraftBar({
                     key={`empty-b-${idx}`}
                     className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-amber-400/30 bg-amber-950/15 text-[10px] font-medium text-amber-400/50"
                   >
-                    禁 {idx + 1}
+                    {t('禁', 'B')} {idx + 1}
                   </div>
                 );
               })}
