@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BrawlerMapStat, MapIndexEntry } from '@/types/brawl';
 import { estimateMatchWinRate, getBrawlerImageUrl } from '@/lib/bpScoring';
 import { getBrawlerStaticInfo, getMapZhName } from '@/lib/zhTwMap';
+import { useLang } from '@/lib/i18n';
 import {
   parseVoiceAlternatives,
   playVoiceBeep,
@@ -97,6 +98,7 @@ export function DraftBar({
   onRemoveBan,
   onClearAll,
 }: DraftBarProps) {
+  const { t } = useLang();
   const hasAny = enemyIds.length > 0 || allyIds.length > 0 || banIds.length > 0;
   const estWinRate = estimateMatchWinRate(brawlerMap, allyIds, enemyIds);
 
@@ -648,7 +650,9 @@ export function DraftBar({
             <div className="flex items-center gap-2 rounded-xl border-2 border-black bg-[#090d1a] px-3 py-1.5 shadow-[0_3px_0_#000] sm:gap-3 sm:px-4 sm:py-2">
               <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
               <div className="text-right">
-                <div className="text-[11px] font-bold text-slate-400">系統預估勝率</div>
+                <div className="text-[11px] font-bold text-slate-400">
+                {t('系統預估勝率', 'Est. Win Rate')}
+              </div>
                 <div className={`text-2xl font-black leading-tight ${winRateColor}`}>
                   <RollingNumber value={estWinRate} decimals={1} suffix="%" />
                 </div>
@@ -675,7 +679,7 @@ export function DraftBar({
               onClick={onToggleMatchMode}
               className="inline-flex h-8 items-center gap-2 text-xs font-bold text-slate-200"
             >
-              <span>對局模式</span>
+              <span>{t('對局模式', 'Match Mode')}</span>
               <span
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
                   matchMode ? 'bg-[#84cc16]' : 'bg-slate-700'
@@ -695,7 +699,7 @@ export function DraftBar({
                 className="brawl-btn inline-flex items-center gap-1 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                清空
+                {t('清空', 'Clear')}
               </button>
             )}
           </div>

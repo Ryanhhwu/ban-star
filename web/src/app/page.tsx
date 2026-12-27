@@ -48,6 +48,38 @@ import {
   User,
 } from 'lucide-react';
 
+const MODE_EN_LABELS: Record<string, string> = {
+  knockout: 'Knockout',
+  bounty: 'Bounty',
+  hotZone: 'Hot Zone',
+  gemGrab: 'Gem Grab',
+  brawlBall: 'Brawl Ball',
+  heist: 'Heist',
+};
+
+const ROLE_EN_LABELS: Record<BrawlerStaticInfo['role'], string> = {
+  damage_dealer: 'Damage',
+  marksman: 'Marksman',
+  assassin: 'Assassin',
+  tank: 'Tank',
+  support: 'Support',
+  controller: 'Controller',
+  artillery: 'Artillery',
+};
+
+const RANGE_EN_LABELS: Record<BrawlerStaticInfo['range'], string> = {
+  short: 'Short',
+  medium: 'Medium',
+  long: 'Long',
+};
+
+const SORT_METRIC_EN_LABELS: Record<SortMetric, string> = {
+  bpScore: 'Score',
+  win_rate: 'Win Rate',
+  pick_rate: 'Pick Rate',
+  counterDelta: 'Counter',
+};
+
 const PLAYER_GREETINGS = [
   'Welcome, {name}!',
   'Draft sharp, {name}!',
@@ -818,7 +850,11 @@ export default function HomePage() {
                     alt={meta.label}
                     className="h-5 w-5 shrink-0 object-contain"
                   />
-                  {!matchMode && <span className="hidden md:inline">{meta.label}</span>}
+                  {!matchMode && (
+                    <span className="hidden md:inline">
+                      {lang === 'zh' ? meta.label : (MODE_EN_LABELS[mode] ?? mode)}
+                    </span>
+                  )}
                 </button>
               );
             })}
