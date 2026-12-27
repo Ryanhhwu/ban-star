@@ -949,7 +949,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="flex items-center gap-1.5 text-slate-300">
               <ArrowUpDown className="h-3.5 w-3.5 text-[#00E5FF]" />
-              <span>排序：</span>
+              <span>{t('排序：', 'Sort:')}</span>
             </div>
             {(Object.keys(SORT_METRIC_LABELS) as SortMetric[]).map((metric) => {
               const isActive = sortBy === metric;
@@ -963,7 +963,7 @@ export default function HomePage() {
                       : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
                   }`}
                 >
-                  <span>{SORT_METRIC_LABELS[metric]}</span>
+                  <span>{lang === 'zh' ? SORT_METRIC_LABELS[metric] : SORT_METRIC_EN_LABELS[metric]}</span>
                   {isActive &&
                     (sortOrder === 'desc' ? (
                       <ArrowDown className="h-3.5 w-3.5" />
@@ -976,12 +976,12 @@ export default function HomePage() {
 
             <span className="mx-1 hidden h-4 w-px bg-slate-700 sm:inline-block" />
 
-            <span className="text-slate-300">熱度：</span>
+            <span className="text-slate-300">{t('熱度：', 'Popularity:')}</span>
             {(
               [
-                { key: 'popular', label: '熱門' },
-                { key: 'normal', label: '一般' },
-                { key: 'niche', label: '冷門' },
+                { key: 'popular', label: t('熱門', 'Popular') },
+                { key: 'normal', label: t('一般', 'Normal') },
+                { key: 'niche', label: t('冷門', 'Niche') },
               ] as const
             ).map((item) => {
               const active = selectedPopularity.includes(item.key);
@@ -1058,7 +1058,7 @@ export default function HomePage() {
                   : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
               }`}
             >
-              可破牆
+              {t('可破牆', 'Wall Break')}
             </button>
 
             <button
@@ -1069,7 +1069,7 @@ export default function HomePage() {
                   : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
               }`}
             >
-              首選
+              {t('首選', 'First Pick')}
             </button>
 
             <button
@@ -1080,7 +1080,7 @@ export default function HomePage() {
                   : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
               }`}
             >
-              尾選
+              {t('尾選', 'Last Pick')}
             </button>
 
             {(selectedRoles.length > 0 ||

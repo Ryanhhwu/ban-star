@@ -26,6 +26,17 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { useLang } from '@/lib/i18n';
+
+const ROLE_EN_LABELS: Record<string, string> = {
+  damage_dealer: 'Damage',
+  marksman: 'Marksman',
+  assassin: 'Assassin',
+  tank: 'Tank',
+  support: 'Support',
+  controller: 'Controller',
+  artillery: 'Artillery',
+};
 
 interface MyBrawlerTabProps {
   profile: PlayerProfileData | null;
@@ -103,6 +114,7 @@ export function MyBrawlerTab({
   allBrawlersMeta,
   onProfileLoaded,
 }: MyBrawlerTabProps) {
+  const { lang, t } = useLang();
   const totalBrawlerCount = allBrawlersMeta.length;
   const [tagInput, setTagInput] = useState(profile?.tag ?? '');
   const [subTab, setSubTab] = useState<MeSubTab>('profile');
@@ -292,7 +304,7 @@ export function MyBrawlerTab({
               spellCheck={false}
               value={tagInput}
               onChange={(e) => handleTagChange(e.target.value)}
-              placeholder="輸入 Player Tag（例：#2PP，僅限英文與數字）"
+              placeholder={t('輸入 Player Tag（例：#2PP，僅限英文與數字）', 'Enter Player Tag (e.g. #2PP, alphanumeric only)')}
               className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2.5 pl-10 pr-4 font-mono text-sm font-bold uppercase text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
             />
           </div>
@@ -302,7 +314,7 @@ export function MyBrawlerTab({
               disabled={loading}
               className="brawl-btn flex-1 rounded-xl bg-[#FFC800] px-3 py-2 text-xs font-black text-black hover:bg-amber-300 disabled:opacity-50 sm:flex-none sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              {loading ? '查詢中...' : '查詢'}
+              {loading ? t('查詢中...', 'Searching...') : t('查詢', 'Search')}
             </button>
             {profile && (
               <>
@@ -316,7 +328,7 @@ export function MyBrawlerTab({
                   className="brawl-btn inline-flex items-center justify-center gap-1 rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-700 sm:px-4 sm:py-2.5"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>清除</span>
+                  <span>{t('清除', 'Clear')}</span>
                 </button>
                 <button
                   type="button"
@@ -327,11 +339,11 @@ export function MyBrawlerTab({
                       (viewingProfile ?? profile).tag === profile.tag
                     )
                   }
-                  title="手動刷新目前玩家資料"
+                  title={t('手動刷新目前玩家資料', 'Refresh current player data')}
                   className="brawl-btn inline-flex items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 py-2 text-xs font-bold text-[#00E5FF] hover:bg-[#273549] disabled:opacity-50 sm:px-4 sm:py-2.5"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                  <span>刷新</span>
+                  <span>{t('刷新', 'Refresh')}</span>
                 </button>
               </>
             )}
@@ -340,7 +352,7 @@ export function MyBrawlerTab({
 
         {savedTags.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
-            <span className="font-bold text-slate-400">已儲存帳號 ({savedTags.length}/3)：</span>
+            <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3)：</span>
             {savedTags.map((item) => {
               const isPrimary = profile?.tag === item.tag;
               const isViewing = (viewingProfile ?? profile)?.tag === item.tag;
@@ -365,12 +377,12 @@ export function MyBrawlerTab({
                   </button>
                   {isPrimary ? (
                     <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[9px] font-black text-black">
-                      本人
+                      {t('本人', 'Me')}
                     </span>
                   ) : (
                     <button
                       type="button"
-                      title="設為本人帳號（連動 Lv.11 提示）"
+                      title={t('設為本人帳號（連動 Lv.11 提示）', 'Set as My Account (links Lv.11 hints)')}
                       onClick={() => fetchPlayerByTag(item.tag, true)}
                       className="text-slate-400 hover:text-[#FFC800]"
                     >
@@ -379,7 +391,7 @@ export function MyBrawlerTab({
                   )}
                   <button
                     type="button"
-                    title="移除此儲存帳號"
+                    title={t('移除此儲存帳號', 'Remove saved account')}
                     onClick={() => {
                       setSavedTags((prev) => {
                         const next = prev.filter((x) => x.tag !== item.tag);
@@ -460,7 +472,7 @@ export function MyBrawlerTab({
                     </span>
                   )}
                   <span className="rounded-lg border border-black bg-[#090d1a] px-2 py-0.5 text-amber-300">
-                    戰隊：{activeProfile.club?.name || '無戰隊'}
+                    {t('戰隊：', 'Club: ')}{activeProfile.club?.name || t('無戰隊', 'None')}
                   </span>
                 </div>
               </div>
@@ -468,7 +480,7 @@ export function MyBrawlerTab({
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
-                <div className="text-[10px] font-bold text-slate-400">總獎盃 / 最高</div>
+                <div className="text-[10px] font-bold text-slate-400">{t('總獎盃 / 最高', 'Trophies / Best')}</div>
                 <div className="mt-0.5 text-sm font-black text-[#FFC800]">
                   {activeProfile.trophies.toLocaleString()}
                   <span className="text-xs font-semibold text-slate-400">
@@ -478,14 +490,14 @@ export function MyBrawlerTab({
               </div>
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
                 <div className="text-[10px] font-bold text-slate-400">
-                  近 {activeProfile.recentStats?.totalBattles ?? 25} 場勝率
+                  {t(`近 ${activeProfile.recentStats?.totalBattles ?? 25} 場勝率`, `Last ${activeProfile.recentStats?.totalBattles ?? 25} Win Rate`)}
                 </div>
                 <div className="mt-0.5 text-base font-black text-[#84cc16]">
                   {activeProfile.recentStats ? `${activeProfile.recentStats.winRate}%` : '--'}
                 </div>
               </div>
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
-                <div className="text-[10px] font-bold text-slate-400">MVP 率</div>
+                <div className="text-[10px] font-bold text-slate-400">{t('MVP 率', 'MVP Rate')}</div>
                 <div className="mt-0.5 text-base font-black text-[#00E5FF]">
                   {activeProfile.recentStats ? `${activeProfile.recentStats.mvpRate}%` : '--'}
                 </div>
@@ -496,7 +508,7 @@ export function MyBrawlerTab({
           {activeProfile.recentStats && activeProfile.recentStats.topBrawlers.length > 0 && (
             <div className="mt-5 border-t-2 border-black/50 pt-4">
               <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-                近期常用角色（近 {activeProfile.recentStats.totalBattles} 場）
+                {t(`近期常用角色（近 ${activeProfile.recentStats.totalBattles} 場）`, `Recent Top Brawlers (Last ${activeProfile.recentStats.totalBattles})`)}
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                 {activeProfile.recentStats.topBrawlers.map((tb) => {
@@ -513,9 +525,9 @@ export function MyBrawlerTab({
                         className="h-10 w-10 rounded-lg border border-black object-cover"
                       />
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-black text-white">{zh}</div>
+                        <div className="truncate text-xs font-black text-white">{lang === 'zh' ? zh : tb.name}</div>
                         <div className="text-[10px] font-semibold text-slate-400">
-                          {tb.count} 場 · <span className="text-[#84cc16]">{wr}% 勝</span>
+                          {tb.count} {t('場', 'games')} · <span className="text-[#84cc16]">{wr}% {t('勝', 'WR')}</span>
                         </div>
                       </div>
                     </div>
@@ -564,14 +576,14 @@ export function MyBrawlerTab({
                 <div className="mt-5 border-t-2 border-black/50 pt-4">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-extrabold uppercase tracking-wider text-cyan-300">
-                      歷史獎盃變化
+                      {t('歷史獎盃變化', 'Trophy History')}
                     </span>
                     <div className="flex items-center gap-1">
                       {(
                         [
-                          { id: '7d', label: '7天' },
-                          { id: '30d', label: '30天' },
-                          { id: 'all', label: '全部' },
+                          { id: '7d', label: t('7天', '7D') },
+                          { id: '30d', label: t('30天', '30D') },
+                          { id: 'all', label: t('全部', 'All') },
                         ] as { id: HistoryRange; label: string }[]
                       ).map((opt) => (
                         <button
@@ -650,9 +662,9 @@ export function MyBrawlerTab({
         <>
           <div className="flex items-center justify-between">
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
-              已解鎖 {activeProfile.brawlers.length}
-              {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} 隻 • 滿等 Lv.11：
-              {maxCount} 隻
+              {t('已解鎖', 'Unlocked')} {activeProfile.brawlers.length}
+              {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} {t('隻 • 滿等 Lv.11：', ' • Max Lv.11: ')}
+              {maxCount} {t('隻', '')}
             </div>
           </div>
           {/* Multi-Filter & Sort Bar */}
@@ -664,7 +676,7 @@ export function MyBrawlerTab({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="搜尋英雄（支援中英文）"
+                  placeholder={t('搜尋英雄（支援中英文）', 'Search brawlers (EN / ZH)')}
                   className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
                 />
               </div>
@@ -672,13 +684,13 @@ export function MyBrawlerTab({
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {(
                   [
-                    { key: 'all', label: `已解鎖 (${activeProfile.brawlers.length})` },
-                    { key: 'max', label: `已滿 11 等 (${maxCount})` },
+                    { key: 'all', label: `${t('已解鎖', 'Unlocked')} (${activeProfile.brawlers.length})` },
+                    { key: 'max', label: `${t('已滿 11 等', 'Max Lv.11')} (${maxCount})` },
                     {
                       key: 'not_max',
-                      label: `未滿 11 等 (${activeProfile.brawlers.length - maxCount})`,
+                      label: `${t('未滿 11 等', 'Under Lv.11')} (${activeProfile.brawlers.length - maxCount})`,
                     },
-                    { key: 'locked', label: `未解鎖 (${totalLockedCount})` },
+                    { key: 'locked', label: `${t('未解鎖', 'Locked')} (${totalLockedCount})` },
                   ] as const
                 ).map((item) => (
                   <button
@@ -695,12 +707,12 @@ export function MyBrawlerTab({
                 ))}
 
                 <span className="mx-1 hidden h-4 w-px bg-slate-700 sm:inline-block" />
-                <span className="text-slate-400">排序：</span>
+                <span className="text-slate-400">{t('排序：', 'Sort:')}</span>
                 {(
                   [
-                    { key: 'power', label: '等級' },
-                    { key: 'trophies', label: '獎盃' },
-                    { key: 'name', label: '名稱' },
+                    { key: 'power', label: t('等級', 'Power') },
+                    { key: 'trophies', label: t('獎盃', 'Trophies') },
+                    { key: 'name', label: t('名稱', 'Name') },
                   ] as const
                 ).map((s) => (
                   <button
@@ -722,13 +734,13 @@ export function MyBrawlerTab({
             <div className="grid gap-2.5 border-t-2 border-black/50 pt-3 text-xs md:grid-cols-3">
               {/* Gadgets */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-emerald-300">武裝配件：</span>
+                <span className="font-semibold text-emerald-300">{t('武裝配件：', 'Gadgets:')}</span>
                 {(
                   [
-                    { key: 'all', label: '不限' },
-                    { key: '2', label: '2 個' },
-                    { key: '1', label: '缺 1' },
-                    { key: '0', label: '缺 2' },
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: '2', label: t('2 個', '2') },
+                    { key: '1', label: t('缺 1', '-1') },
+                    { key: '0', label: t('缺 2', '-2') },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -747,13 +759,13 @@ export function MyBrawlerTab({
 
               {/* Star Powers (能力之星) */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#FFC800]">能力之星：</span>
+                <span className="font-semibold text-[#FFC800]">{t('能力之星：', 'Star Powers:')}</span>
                 {(
                   [
-                    { key: 'all', label: '不限' },
-                    { key: '2', label: '2 個' },
-                    { key: '1', label: '缺 1' },
-                    { key: '0', label: '缺 2' },
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: '2', label: t('2 個', '2') },
+                    { key: '1', label: t('缺 1', '-1') },
+                    { key: '0', label: t('缺 2', '-2') },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -772,13 +784,13 @@ export function MyBrawlerTab({
 
               {/* Gears */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#00E5FF]">強化裝置：</span>
+                <span className="font-semibold text-[#00E5FF]">{t('強化裝置：', 'Gears:')}</span>
                 {(
                   [
-                    { key: 'all', label: '不限' },
-                    { key: '2', label: '2+ 個' },
-                    { key: '1', label: '缺 1' },
-                    { key: '0', label: '缺 2' },
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: '2', label: t('2+ 個', '2+') },
+                    { key: '1', label: t('缺 1', '-1') },
+                    { key: '0', label: t('缺 2', '-2') },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -800,7 +812,7 @@ export function MyBrawlerTab({
             <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
               <div className="flex items-center gap-1 text-slate-300">
                 <Filter className="h-3.5 w-3.5 text-[#00E5FF]" />
-                <span>定位：</span>
+                <span>{t('定位：', 'Role:')}</span>
               </div>
               {(Object.keys(ROLE_LABELS) as BrawlerStaticInfo['role'][]).map((role) => {
                 const active = selectedRoles.includes(role);
@@ -814,7 +826,7 @@ export function MyBrawlerTab({
                         : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
                     }`}
                   >
-                    {ROLE_LABELS[role]}
+                    {lang === 'zh' ? ROLE_LABELS[role] : (ROLE_EN_LABELS[role] ?? role)}
                   </button>
                 );
               })}
@@ -829,7 +841,7 @@ export function MyBrawlerTab({
                   }}
                   className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
                 >
-                  重設篩選
+                  {t('重設篩選', 'Reset Filters')}
                 </button>
               )}
             </div>
@@ -859,7 +871,7 @@ export function MyBrawlerTab({
                       </div>
                     </div>
                     <span className="shrink-0 rounded-xl border-2 border-black bg-slate-800 px-2.5 py-1 text-xs font-black text-slate-400">
-                      未解鎖
+                      {t('未解鎖', 'Locked')}
                     </span>
                   </div>
                 ))
@@ -910,14 +922,14 @@ export function MyBrawlerTab({
                 <div className="mt-5 border-t-2 border-black/50 pt-4">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-extrabold uppercase tracking-wider text-cyan-300">
-                      歷史獎盃變化
+                      {t('歷史獎盃變化', 'Trophy History')}
                     </span>
                     <div className="flex items-center gap-1">
                       {(
                         [
-                          { id: '7d', label: '7天' },
-                          { id: '30d', label: '30天' },
-                          { id: 'all', label: '全部' },
+                          { id: '7d', label: t('7天', '7D') },
+                          { id: '30d', label: t('30天', '30D') },
+                          { id: 'all', label: t('全部', 'All') },
                         ] as { id: HistoryRange; label: string }[]
                       ).map((opt) => (
                         <button
@@ -1019,7 +1031,7 @@ export function MyBrawlerTab({
                       Lv.{selectedBrawler.power}
                     </span>
                     <span className="text-slate-300">
-                      🏆 {selectedBrawler.trophies}（最高 {selectedBrawler.highestTrophies}）
+                      🏆 {selectedBrawler.trophies}（{t('最高', 'Best')} {selectedBrawler.highestTrophies}）
                     </span>
                   </div>
                 </div>
@@ -1035,37 +1047,37 @@ export function MyBrawlerTab({
             <div className="mt-4 space-y-3 text-xs">
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-emerald-300">
-                  <span>武裝配件 (Gadgets)</span>
+                  <span>{t('武裝配件 (Gadgets)', 'Gadgets')}</span>
                   <span>{selectedBrawler.gadgets.length} / 2</span>
                 </div>
                 <p className="text-slate-200">
                   {selectedBrawler.gadgets.length > 0
                     ? selectedBrawler.gadgets.map((g) => g.name).join('、')
-                    : '尚未擁有'}
+                    : t('尚未擁有', 'None')}
                 </p>
               </div>
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-[#FFC800]">
-                  <span>能力之星 (Star Powers)</span>
+                  <span>{t('能力之星 (Star Powers)', 'Star Powers')}</span>
                   <span>{selectedBrawler.starPowers.length} / 2</span>
                 </div>
                 <p className="text-slate-200">
                   {selectedBrawler.starPowers.length > 0
                     ? selectedBrawler.starPowers.map((sp) => sp.name).join('、')
-                    : '尚未擁有'}
+                    : t('尚未擁有', 'None')}
                 </p>
               </div>
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-[#00E5FF]">
-                  <span>強化裝置 (Gears)</span>
-                  <span>{selectedBrawler.gears.length} 個</span>
+                  <span>{t('強化裝置 (Gears)', 'Gears')}</span>
+                  <span>{selectedBrawler.gears.length} {t('個', '')}</span>
                 </div>
                 <p className="text-slate-200">
                   {selectedBrawler.gears.length > 0
                     ? selectedBrawler.gears.map((g) => g.name).join('、')
-                    : '尚未擁有'}
+                    : t('尚未擁有', 'None')}
                 </p>
               </div>
             </div>
