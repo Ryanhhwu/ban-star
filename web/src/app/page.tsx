@@ -123,6 +123,7 @@ export default function HomePage() {
   const [selectedRoles, setSelectedRoles] = useState<BrawlerStaticInfo['role'][]>([]);
   const [selectedRanges, setSelectedRanges] = useState<BrawlerStaticInfo['range'][]>([]);
   const [onlyWallBreak, setOnlyWallBreak] = useState(false);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   // Developer inspection toggle for sample counts
   const [showSampleDebug, setShowSampleDebug] = useState(false);
@@ -928,7 +929,7 @@ export default function HomePage() {
       />
 
       {/* Multi-Filter & Multi-Sort Control Panel */}
-      <section className="brawl-panel my-6 space-y-3 rounded-2xl bg-[#131b33] p-4">
+      <section className="my-5 space-y-3 rounded-2xl border border-white/10 bg-[#131b33]/90 p-4 shadow-lg backdrop-blur-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Search */}
           <div className="relative flex-1 lg:max-w-xs">
@@ -941,7 +942,7 @@ export default function HomePage() {
                 '搜尋英雄（支援中英文）',
                 'Search brawlers (EN / ZH)'
               )}
-              className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#090d1a]/80 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-400 transition focus:border-[#00E5FF] focus:outline-none"
             />
           </div>
 
@@ -974,36 +975,68 @@ export default function HomePage() {
               );
             })}
 
-            <span className="mx-1 hidden h-4 w-px bg-slate-700 sm:inline-block" />
-
-            <span className="text-slate-300">{t('熱度：', 'Popularity:')}</span>
-            {(
-              [
-                { key: 'popular', label: t('熱門', 'Popular') },
-                { key: 'normal', label: t('一般', 'Normal') },
-                { key: 'niche', label: t('冷門', 'Niche') },
-              ] as const
-            ).map((item) => {
-              const active = selectedPopularity.includes(item.key);
-              return (
-                <button
-                  key={item.key}
-                  onClick={() => togglePopularity(item.key)}
-                  className={`brawl-btn rounded-lg px-2.5 py-1.5 font-bold transition ${
-                    active
-                      ? 'bg-[#84cc16] text-black'
-                      : 'bg-[#1e293b] text-slate-400 hover:bg-[#273549]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters((p) => !p)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-bold transition ${
+                showAdvancedFilters ||
+                selectedRoles.length > 0 ||
+                selectedRanges.length > 0 ||
+                onlyWallBreak ||
+                selectedDraftOrders.length > 0 ||
+                selectedPopularity.length < 3
+                  ? 'border-[#00E5FF]/50 bg-[#00E5FF]/15 text-[#00E5FF]'
+                  : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              <Filter className="h-3.5 w-3.5" />
+              <span>{t('進階篩選', 'Filters')}</span>
+              {selectedRoles.length +
+                selectedRanges.length +
+                (onlyWallBreak ? 1 : 0) +
+                selectedDraftOrders.length +
+                (selectedPopularity.length < 3 ? 1 : 0) >
+                0 && (
+                <span className="rounded-full bg-[#00E5FF] px-1.5 py-0.5 text-[10px] font-black text-black">
+                  {selectedRoles.length +
+                    selectedRanges.length +
+                    (onlyWallBreak ? 1 : 0) +
+                    selectedDraftOrders.length +
+                    (selectedPopularity.length < 3 ? 1 : 0)}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
-        {/* Multi-Select Tactical Tag Filters: Row 1 = Role, Row 2 = Range & Wall-break */}
-        <div className="space-y-2.5 border-t-2 border-black/50 pt-3 text-xs">
+        {/* Multi-Select Tactical Tag Filters (Progressive Disclosure) */}
+        {showAdvancedFilters && (
+          <div className="space-y-2.5 border-t border-white/10 pt-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-slate-300">{t('熱度：', 'Popularity:')}</span>
+              {(
+                [
+                  { key: 'popular', label: t('熱門', 'Popular') },
+                  { key: 'normal', label: t('一般', 'Normal') },
+                  { key: 'niche', label: t('冷門', 'Niche') },
+                ] as const
+              ).map((item) => {
+                const active = selectedPopularity.includes(item.key);
+                return (
+                  <button
+                    key={item.key}
+                    onClick={() => togglePopularity(item.key)}
+                    className={`rounded-lg border px-3 py-1.5 font-semibold transition ${
+                      active
+                        ? 'border-lime-400/50 bg-lime-400/20 text-lime-300'
+                        : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 text-slate-300">
               <Filter className="h-3.5 w-3.5 text-[#00E5FF]" />
@@ -1101,6 +1134,7 @@ export default function HomePage() {
             )}
           </div>
         </div>
+        )}
       </section>
 
       {/* Supercell Style 5: Brawler Card Grid (compact in Match Mode) */}
