@@ -53,7 +53,19 @@ export function BrawlerCard({
 
   return (
     <div
-      style={tintGradient ? { backgroundImage: tintGradient } : undefined}
+      style={{
+        ...(tintGradient ? { backgroundImage: tintGradient } : {}),
+        ...(tagMeta?.rarity?.color
+          ? {
+              backgroundImage: [
+                `radial-gradient(circle at 100% 100%, ${tagMeta.rarity.color}40 0%, transparent 55%)`,
+                tintGradient,
+              ]
+                .filter(Boolean)
+                .join(', '),
+            }
+          : {}),
+      }}
       className={`brawl-card flex flex-col justify-between rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
         compact ? 'p-2.5' : 'p-4'
       }`}

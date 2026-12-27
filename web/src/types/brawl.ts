@@ -49,6 +49,10 @@ export interface BrawlerTagMeta {
     role: string;
   };
   needs_review: boolean;
+  rarity?: {
+    name: string;
+    color: string;
+  };
 }
 
 export interface ScoredBrawler extends BrawlerMapStat {

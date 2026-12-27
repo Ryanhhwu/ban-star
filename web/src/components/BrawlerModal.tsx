@@ -24,6 +24,16 @@ const RANGE_EN_LABELS: Record<string, string> = {
   long: 'Long',
 };
 
+const RARITY_ZH_LABELS: Record<string, string> = {
+  'Starting Brawler': '初始英雄',
+  Rare: '稀有',
+  'Super Rare': '超稀有',
+  Epic: '史詩',
+  Mythic: '神話',
+  Legendary: '傳奇',
+  'Ultra Legendary': '極限傳奇',
+};
+
 interface BrawlerModalProps {
   brawler: ScoredBrawler | null;
   brawlerMap: Map<number, BrawlerMapStat>;
@@ -258,6 +268,20 @@ export function BrawlerModal({
             <span className="rounded-lg border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-amber-200">
               {info.wall_break ? t('可破牆', 'Wall Break') : t('無破牆', 'No Wall Break')}
             </span>
+            {tagMeta?.rarity && (
+              <span
+                style={{
+                  borderColor: `${tagMeta.rarity.color}66`,
+                  backgroundColor: `${tagMeta.rarity.color}22`,
+                  color: tagMeta.rarity.color,
+                }}
+                className="rounded-lg border px-2.5 py-1 font-bold"
+              >
+                {lang === 'zh'
+                  ? (RARITY_ZH_LABELS[tagMeta.rarity.name] ?? tagMeta.rarity.name)
+                  : tagMeta.rarity.name}
+              </span>
+            )}
           </div>
         </div>
       </div>
