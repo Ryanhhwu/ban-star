@@ -105,9 +105,8 @@ function MyBrawlerCard({
             {b.gadgets.length >= 2 && <span className="text-emerald-400">G✓</span>}
             {b.starPowers.length >= 2 && <span className="text-[#FFC800]">SP✓</span>}
             {b.gears.length >= 2 && <span className="text-[#00E5FF]">GR✓</span>}
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </button>
   );
@@ -467,9 +466,8 @@ export function MyBrawlerTab({
         {errorMsg && (
           <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-300">
             {errorMsg}
-            </>
-          )}
-        </div>
+          </div>
+        )}
 
       </section>
 
