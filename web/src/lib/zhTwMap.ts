@@ -16,7 +16,7 @@ export const ROLE_SHORT_LABELS: Record<BrawlerStaticInfo['role'], string> = {
 };
 
 export const ROLE_LABELS: Record<BrawlerStaticInfo['role'], string> = {
-  damage_dealer: '火力輸出',
+  damage_dealer: '輸出',
   marksman: '神射手',
   assassin: '刺客',
   tank: '坦克',
