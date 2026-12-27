@@ -414,6 +414,8 @@ export function DraftBar({
     };
 
     rec.onend = () => {
+      interimResultIdxRef.current = -1;
+      interimPickedIdsRef.current.clear();
       // Auto-restart with a short delay so Chrome finishes tearing down the session
       if (voiceActiveRef.current && recognitionRef.current === rec) {
         setTimeout(() => {
