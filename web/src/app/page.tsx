@@ -1160,13 +1160,17 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Map Loading Pill */}
+      {/* Centered Loading Overlay */}
       {isMapLoading && (
-        <div className="mb-3 flex items-center justify-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#131b33]/90 px-3.5 py-1.5 text-xs font-bold text-slate-200 shadow-md backdrop-blur-sm">
-            <StarFlowLoader className="h-4 w-4" />
-            <span>{t('載入地圖數據中...', 'Loading map data...')}</span>
-          </div>
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[110] flex flex-col items-center justify-center gap-3 bg-slate-950/75 backdrop-blur-sm"
+        >
+          <StarFlowLoader className="h-10 w-10" />
+          <span className="text-sm font-bold tracking-wide text-slate-200">
+            {t('正在載入中...', 'Loading...')}
+          </span>
         </div>
       )}
 
