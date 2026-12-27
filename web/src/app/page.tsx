@@ -791,7 +791,7 @@ export default function HomePage() {
                 type="button"
                 onClick={toggleLang}
                 title={t('切換為英文 (EN)', 'Switch to Traditional Chinese')}
-                className="brawl-btn inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-[#131b33] px-3 text-xs font-black text-white transition hover:bg-[#1e293b]"
+                className="brawl-btn inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 text-xs font-black text-slate-200 transition hover:bg-[#273549] hover:text-white"
               >
                 <Globe className="h-4 w-4" />
                 <span>{lang === 'zh' ? '中' : 'EN'}</span>
