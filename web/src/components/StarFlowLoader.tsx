@@ -25,6 +25,7 @@ export function StarFlowLoader({ className = 'h-4 w-4' }: { className?: string }
       {/* Flowing light streak */}
       <path
         d="M12 2 Q12.8 11.2 22 12 Q12.8 12.8 12 22 Q11.2 12.8 2 12 Q11.2 11.2 12 2 Z"
+        pathLength={64}
         stroke="url(#star-flow-grad)"
         strokeWidth="1.8"
         strokeLinecap="round"

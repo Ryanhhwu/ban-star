@@ -105,8 +105,9 @@ function MyBrawlerCard({
             {b.gadgets.length >= 2 && <span className="text-emerald-400">G✓</span>}
             {b.starPowers.length >= 2 && <span className="text-[#FFC800]">SP✓</span>}
             {b.gears.length >= 2 && <span className="text-[#00E5FF]">GR✓</span>}
-          </div>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </button>
   );
@@ -301,44 +302,11 @@ export function MyBrawlerTab({
   return (
     <div className="space-y-6">
       {/* Player Tag Lookup Panel */}
-      <section className="brawl-panel rounded-2xl bg-[#131b33] p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setShowTagSearch((p) => !p)}
-            title={t('搜尋 Player Tag', 'Search Player Tag')}
-            aria-label={t('搜尋 Player Tag', 'Search Player Tag')}
-            className={`brawl-btn inline-flex h-9 w-9 items-center justify-center rounded-xl transition ${
-              showTagSearch
-                ? 'bg-[#00E5FF] text-black'
-                : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
-            }`}
-          >
-            <Search className="h-4 w-4" />
-          </button>
-          {activeProfile && !showTagSearch && (
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                fetchPlayerByTag(
-                  activeProfile.tag,
-                  activeProfile.tag === profile?.tag
-                )
-              }
-              title={t('手動刷新目前玩家資料', 'Refresh current player data')}
-              className="brawl-btn inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 text-xs font-bold text-[#00E5FF] hover:bg-[#273549] disabled:opacity-50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>{t('刷新', 'Refresh')}</span>
-            </button>
-          )}
-        </div>
-
+      <section className="brawl-panel rounded-2xl bg-[#131b33] p-3.5 sm:p-4">
         {showTagSearch && (
         <form
           onSubmit={handleLookup}
-          className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center"
+          className="mb-3 flex flex-col gap-3 border-b border-slate-800 pb-3 sm:flex-row sm:items-center"
         >
           <div className="relative flex-1">
             <UserCheck className="absolute left-3.5 top-3 h-4 w-4 text-[#00E5FF]" />
@@ -398,9 +366,40 @@ export function MyBrawlerTab({
         </form>
         )}
 
-        {savedTags.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
-            <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3):</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setShowTagSearch((p) => !p)}
+            title={t('搜尋 Player Tag', 'Search Player Tag')}
+            aria-label={t('搜尋 Player Tag', 'Search Player Tag')}
+            className={`brawl-btn inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${
+              showTagSearch
+                ? 'bg-[#00E5FF] text-black'
+                : 'bg-[#1e293b] text-[#00E5FF] hover:bg-[#273549]'
+            }`}
+          >
+            <Search className="h-3.5 w-3.5" />
+          </button>
+          {activeProfile && !showTagSearch && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() =>
+                fetchPlayerByTag(
+                  activeProfile.tag,
+                  activeProfile.tag === profile?.tag
+                )
+              }
+              title={t('手動刷新目前玩家資料', 'Refresh current player data')}
+              className="brawl-btn inline-flex h-8 items-center justify-center gap-1 rounded-lg bg-[#1e293b] px-2.5 text-xs font-bold text-[#00E5FF] hover:bg-[#273549] disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>{t('刷新', 'Refresh')}</span>
+            </button>
+          )}
+          {savedTags.length > 0 && (
+            <>
+              <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3):</span>
             {[...savedTags]
               .sort((a, b) => (a.tag === profile?.tag ? -1 : b.tag === profile?.tag ? 1 : 0))
               .map((item) => {
@@ -461,14 +460,16 @@ export function MyBrawlerTab({
                 </div>
               );
             })}
-          </div>
-        )}
+            </>
+          )}
+        </div>
 
         {errorMsg && (
           <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-300">
             {errorMsg}
-          </div>
-        )}
+            </>
+          )}
+        </div>
 
       </section>
 
