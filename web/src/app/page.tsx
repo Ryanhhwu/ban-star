@@ -818,9 +818,9 @@ export default function HomePage() {
                 title={t('設定', 'Settings')}
                 aria-label={t('設定', 'Settings')}
                 className={`brawl-btn inline-flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                  showSettings || simpleMode
+                  showSettings
                     ? 'bg-[#00E5FF] text-black'
-                    : 'bg-[#1e293b] text-slate-200 hover:bg-[#273549] hover:text-white'
+                    : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549] hover:text-white'
                 }`}
               >
                 <Settings className="h-4 w-4" />
@@ -829,7 +829,7 @@ export default function HomePage() {
                 type="button"
                 onClick={toggleLang}
                 title={t('切換為英文 (EN)', 'Switch to Traditional Chinese')}
-                className="brawl-btn inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 text-xs font-black text-slate-200 transition hover:bg-[#273549] hover:text-white"
+                className="brawl-btn inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 text-xs font-black text-slate-300 transition hover:bg-[#273549] hover:text-white"
               >
                 <Globe className="h-4 w-4" />
                 <span>{lang === 'zh' ? '中' : 'EN'}</span>

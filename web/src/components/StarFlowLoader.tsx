@@ -14,22 +14,22 @@ export function StarFlowLoader({ className = 'h-4 w-4' }: { className?: string }
           <stop offset="100%" stopColor="#FFC800" />
         </linearGradient>
       </defs>
-      {/* Subtle base 4-pointed star */}
+      {/* Sharp-edged 4-pointed star + intersecting lines */}
       <path
-        d="M12 2 Q12.8 11.2 22 12 Q12.8 12.8 12 22 Q11.2 12.8 2 12 Q11.2 11.2 12 2 Z"
-        fill="rgba(255,255,255,0.06)"
-        stroke="rgba(255,255,255,0.18)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
+        d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z M12 2 L12 22 M2 12 L22 12"
+        fill="rgba(255,255,255,0.05)"
+        stroke="rgba(255,255,255,0.2)"
+        strokeWidth="1.4"
+        strokeLinejoin="miter"
       />
       {/* Flowing light streak */}
       <path
-        d="M12 2 Q12.8 11.2 22 12 Q12.8 12.8 12 22 Q11.2 12.8 2 12 Q11.2 11.2 12 2 Z"
+        d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z"
         pathLength={64}
         stroke="url(#star-flow-grad)"
         strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
         strokeDasharray="18 46"
         className="animate-star-flow"
       />

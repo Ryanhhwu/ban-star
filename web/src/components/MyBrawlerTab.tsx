@@ -419,39 +419,11 @@ export function MyBrawlerTab({
                   >
                     {item.name}
                   </button>
-                  {isPrimary ? (
+                  {isPrimary && (
                     <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[9px] font-black text-black">
                       {t('本人', 'Me')}
                     </span>
-                  ) : (
-                    <button
-                      type="button"
-                      title={t('設為本人帳號（連動 Lv.11 提示）', 'Set as My Account (links Lv.11 hints)')}
-                      onClick={() => fetchPlayerByTag(item.tag, true)}
-                      className="text-slate-400 hover:text-[#FFC800]"
-                    >
-                      <Star className="h-3 w-3" />
-                    </button>
                   )}
-                  <button
-                    type="button"
-                    title={t('移除此儲存帳號', 'Remove saved account')}
-                    onClick={() => {
-                      setSavedTags((prev) => {
-                        const next = prev.filter((x) => x.tag !== item.tag);
-                        if (typeof window !== 'undefined') {
-                          localStorage.setItem(
-                            'banstar_tracked_tags',
-                            JSON.stringify(next)
-                          );
-                        }
-                        return next;
-                      });
-                    }}
-                    className="text-slate-500 hover:text-rose-400"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
                 </div>
               );
             })}
