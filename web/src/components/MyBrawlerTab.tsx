@@ -398,7 +398,6 @@ export function MyBrawlerTab({
           )}
           {savedTags.length > 0 && (
             <>
-              <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3):</span>
             {[...savedTags]
               .sort((a, b) => (a.tag === profile?.tag ? -1 : b.tag === profile?.tag ? 1 : 0))
               .map((item) => {
@@ -419,9 +418,6 @@ export function MyBrawlerTab({
                     className="font-bold hover:text-[#00E5FF]"
                   >
                     {item.name}
-                    <span className="ml-1 font-mono text-[10px] text-slate-400">
-                      {item.tag}
-                    </span>
                   </button>
                   {isPrimary ? (
                     <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[9px] font-black text-black">
