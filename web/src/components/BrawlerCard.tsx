@@ -54,7 +54,7 @@ export function BrawlerCard({
       style={tintGradient ? { backgroundImage: tintGradient } : undefined}
       className={`brawl-card flex flex-col justify-between rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
         compact ? 'p-2.5' : 'p-4'
-      } ${isTop3 ? 'ring-2 ring-[#00E5FF]' : ''}`}
+      }`}
     >
       <div>
         {/* Card Header */}
@@ -69,15 +69,15 @@ export function BrawlerCard({
                 }`}
               />
               <span
-                className={`absolute -left-2 -top-2 flex items-center justify-center rounded-lg border border-black px-1.5 font-black shadow ${
+                className={`absolute -left-2 -top-2 flex items-center justify-center rounded-lg px-1.5 font-black ${
                   compact ? 'h-5 min-w-[20px] text-[10px]' : 'h-6 min-w-[24px] text-[11px]'
                 } ${
                   idx === 0
-                    ? 'bg-gradient-to-br from-[#FFF3B0] via-[#FFD700] to-[#B8860B] text-black shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_4px_rgba(0,0,0,0.7)]'
+                    ? 'bg-gradient-to-br from-[#FFF3B0] via-[#FFD700] to-[#B8860B] text-black'
                     : idx === 1
-                      ? 'bg-gradient-to-br from-[#FFFFFF] via-[#CBD5E1] to-[#64748B] text-black shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_4px_rgba(0,0,0,0.7)]'
+                      ? 'bg-gradient-to-br from-[#FFFFFF] via-[#CBD5E1] to-[#64748B] text-black'
                       : idx === 2
-                        ? 'bg-gradient-to-br from-[#FDBA74] via-[#CD7F32] to-[#7C2D12] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_2px_4px_rgba(0,0,0,0.7)]'
+                        ? 'bg-gradient-to-br from-[#FDBA74] via-[#CD7F32] to-[#7C2D12] text-white'
                         : 'bg-slate-900 text-slate-300'
                 }`}
               >
