@@ -184,7 +184,6 @@ export function BrawlerCard({
                 value={b.win_rate * 100}
                 decimals={1}
                 suffix="%"
-                smallDecimals
               />
             </div>
           </div>
@@ -197,7 +196,6 @@ export function BrawlerCard({
                 value={b.pick_rate * 100}
                 decimals={1}
                 suffix="%"
-                smallDecimals
               />
             </div>
           </div>
@@ -231,7 +229,7 @@ export function BrawlerCard({
           onClick={() => onAddEnemy(b.id)}
           disabled={enemyDisabled}
           title={t('敵方選', 'Pick Enemy')}
-          className={`brawl-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-rose-600 text-xs font-black text-white hover:bg-rose-500 disabled:opacity-40 ${
+          className={`flex flex-1 items-center justify-center gap-1 rounded-xl border border-rose-500/35 bg-rose-500/15 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25 disabled:opacity-35 ${
             compact ? 'py-1.5' : 'py-2'
           }`}
         >
@@ -242,7 +240,7 @@ export function BrawlerCard({
           onClick={() => onAddAlly(b.id)}
           disabled={allyDisabled}
           title={t('我方選', 'Pick Ally')}
-          className={`brawl-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#00E5FF] text-xs font-black text-black hover:bg-cyan-300 disabled:opacity-40 ${
+          className={`flex flex-1 items-center justify-center gap-1 rounded-xl border border-cyan-400/35 bg-cyan-400/15 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/25 disabled:opacity-35 ${
             compact ? 'py-1.5' : 'py-2'
           }`}
         >
@@ -253,7 +251,7 @@ export function BrawlerCard({
           onClick={() => onAddBan(b.id)}
           disabled={banDisabled}
           title={t('禁用', 'Ban')}
-          className={`brawl-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-amber-400 text-xs font-black text-black hover:bg-amber-300 disabled:opacity-40 ${
+          className={`flex flex-1 items-center justify-center gap-1 rounded-xl border border-amber-400/35 bg-amber-400/15 text-xs font-bold text-amber-300 transition hover:bg-amber-400/25 disabled:opacity-35 ${
             compact ? 'py-1.5' : 'py-2'
           }`}
         >

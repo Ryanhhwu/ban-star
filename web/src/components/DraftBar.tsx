@@ -642,7 +642,7 @@ export function DraftBar({
               ) : (
                 <MicOff className="h-3.5 w-3.5" />
               )}
-              <span>{voiceActive ? 'Listening...' : 'Voice Control'}</span>
+              <span>{voiceActive ? t('聆聽中...', 'Listening...') : t('語音控制', 'Voice Control')}</span>
             </button>
           </div>
 
@@ -664,8 +664,8 @@ export function DraftBar({
             <button
               type="button"
               onClick={() => setShowVoiceHelp(true)}
-              title="語音控制說明"
-              aria-label="語音控制說明"
+              title={t('語音控制說明', 'Voice Control Help')}
+              aria-label={t('語音控制說明', 'Voice Control Help')}
               className="brawl-btn inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#1e293b] text-slate-300 transition hover:bg-[#273549] hover:text-[#FFC800]"
             >
               <HelpCircle className="h-4 w-4" />

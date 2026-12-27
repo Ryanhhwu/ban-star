@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BrawlerTagMeta,
   PlayerBrawlerInfo,
@@ -147,6 +147,15 @@ export function MyBrawlerTab({
   const [selectedRoles, setSelectedRoles] = useState<BrawlerStaticInfo['role'][]>([]);
   const [rosterSort, setRosterSort] = useState<RosterSort>('power');
   const [selectedBrawler, setSelectedBrawler] = useState<PlayerBrawlerInfo | null>(null);
+
+  useEffect(() => {
+    if (!selectedBrawler) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedBrawler(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedBrawler]);
 
   const handleTagChange = (raw: string) => {
     const sanitized = raw.toUpperCase().replace(/[^#A-Z0-9]/g, '');
@@ -354,7 +363,7 @@ export function MyBrawlerTab({
 
         {savedTags.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
-            <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3)：</span>
+            <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3):</span>
             {savedTags.map((item) => {
               const isPrimary = profile?.tag === item.tag;
               const isViewing = (viewingProfile ?? profile)?.tag === item.tag;
@@ -483,7 +492,7 @@ export function MyBrawlerTab({
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
                 <div className="text-[10px] font-bold text-slate-400">{t('總獎盃 / 最高', 'Trophies / Best')}</div>
-                <div className="mt-0.5 text-sm font-black text-[#FFC800]">
+                <div className="mt-0.5 text-sm font-black text-[#FFC800] whitespace-nowrap">
                   {activeProfile.trophies.toLocaleString()}
                   <span className="text-xs font-semibold text-slate-400">
                     {' '}/ {activeProfile.highestTrophies.toLocaleString()}
@@ -1010,7 +1019,10 @@ export function MyBrawlerTab({
       {/* Expanded Detail Modal */}
       {selectedBrawler && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedBrawler.name}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           onClick={() => setSelectedBrawler(null)}
         >
           <div
