@@ -364,7 +364,9 @@ export function MyBrawlerTab({
         {savedTags.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
             <span className="font-bold text-slate-400">{t('已儲存帳號', 'Saved Accounts')} ({savedTags.length}/3):</span>
-            {savedTags.map((item) => {
+            {[...savedTags]
+              .sort((a, b) => (a.tag === profile?.tag ? -1 : b.tag === profile?.tag ? 1 : 0))
+              .map((item) => {
               const isPrimary = profile?.tag === item.tag;
               const isViewing = (viewingProfile ?? profile)?.tag === item.tag;
               return (
