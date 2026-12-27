@@ -31,8 +31,15 @@ export function StarFlowLoader({ className = 'h-4 w-4' }: { className?: string }
         strokeLinecap="square"
         strokeLinejoin="miter"
         strokeDasharray="18 46"
-        className="animate-star-flow"
-      />
+      >
+        <animate
+          attributeName="stroke-dashoffset"
+          from="64"
+          to="0"
+          dur="1.2s"
+          repeatCount="indefinite"
+        />
+      </path>
     </svg>
   );
 }
