@@ -731,6 +731,15 @@ export default function HomePage() {
               >
                 <User className="h-5 w-5" />
               </button>
+              <button
+                type="button"
+                onClick={toggleLang}
+                title={t('切換為英文 (EN)', 'Switch to Traditional Chinese')}
+                className="brawl-btn inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-[#131b33] px-3 text-xs font-black text-[#00E5FF] transition hover:bg-[#1e293b]"
+              >
+                <Globe className="h-4 w-4" />
+                <span>{lang === 'zh' ? '中' : 'EN'}</span>
+              </button>
             </nav>
           </div>
 
@@ -741,34 +750,23 @@ export default function HomePage() {
               </div>
             )}
             {indexData && (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  title={t('切換為英文 (EN)', 'Switch to Traditional Chinese')}
-                  className="brawl-panel brawl-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#131b33] px-3 py-2 text-xs font-black text-[#00E5FF] transition hover:bg-[#1e293b]"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span>{lang === 'zh' ? '繁中' : 'EN'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowUpdateInfo(true)}
-                  className="brawl-panel brawl-btn cursor-pointer rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-[#1e293b] hover:text-white"
-                >
-                  {t('最後更新：', 'Updated: ')}
-                  {new Date(indexData.updated_at).toLocaleString(
-                    lang === 'zh' ? 'zh-TW' : 'en-US',
-                    {
-                      month: '2-digit',
-                      day: '2-digit',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hour12: true,
-                    }
-                  )}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowUpdateInfo(true)}
+                className="brawl-panel brawl-btn cursor-pointer rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-[#1e293b] hover:text-white"
+              >
+                {t('最後更新：', 'Updated: ')}
+                {new Date(indexData.updated_at).toLocaleString(
+                  lang === 'zh' ? 'zh-TW' : 'en-US',
+                  {
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
+                  }
+                )}
+              </button>
             )}
           </div>
         </header>
@@ -850,7 +848,7 @@ export default function HomePage() {
                 />
                 <div className="w-full">
                   <div className="truncate text-xs font-black text-white sm:text-sm">
-                    {m.map_name}
+                    {lang === 'zh' ? getMapZhName(m.map_name) : m.map_name}
                   </div>
                   {showSampleDebug && (
                     <div className="mt-0.5 text-[11px] font-semibold text-cyan-300">

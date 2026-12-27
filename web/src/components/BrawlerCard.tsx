@@ -94,7 +94,7 @@ export function BrawlerCard({
                     compact ? 'text-xs' : 'text-base'
                   }`}
                 >
-                  {b.name}
+                  {lang === 'zh' ? info.zh : b.name}
                 </span>
                 {showNotMaxWarning && (
                   <span title={notMaxTitle} className="inline-flex shrink-0 cursor-help">
