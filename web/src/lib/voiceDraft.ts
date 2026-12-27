@@ -406,6 +406,18 @@ export function parseVoiceAlternatives(
       return;
     }
 
+    if (interimOnly) {
+      const zhNames = allBrawlers.map((b) => getBrawlerStaticInfo(b.name).zh);
+      const isPrefixTail = zhNames.some(
+        (name) =>
+          cleanRest.endsWith(name) &&
+          zhNames.some((other) => other !== name && other.startsWith(name))
+      );
+      if (isPrefixTail || cleanRest.endsWith('麥克')) {
+        return;
+      }
+    }
+
     const { brawlers, confidence } = extractBrawlersFromSpeech(
       rest,
       allBrawlers,
