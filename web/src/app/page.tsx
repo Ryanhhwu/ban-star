@@ -937,7 +937,10 @@ export default function HomePage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="搜尋英雄（支援中英文）"
+              placeholder={t(
+                '搜尋英雄（支援中英文）',
+                'Search brawlers (EN / ZH)'
+              )}
               className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
             />
           </div>
@@ -1004,7 +1007,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 text-slate-300">
               <Filter className="h-3.5 w-3.5 text-[#00E5FF]" />
-              <span>定位：</span>
+              <span>{t('定位：', 'Role:')}</span>
             </div>
             {(Object.keys(ROLE_LABELS) as BrawlerStaticInfo['role'][]).map((role) => {
               const active = selectedRoles.includes(role);
@@ -1018,7 +1021,7 @@ export default function HomePage() {
                       : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
                   }`}
                 >
-                  {ROLE_LABELS[role]}
+                  {lang === 'zh' ? ROLE_LABELS[role] : ROLE_EN_LABELS[role]}
                 </button>
               );
             })}
@@ -1027,7 +1030,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 text-slate-300">
               <Crosshair className="h-3.5 w-3.5 text-[#00E5FF]" />
-              <span>特性：</span>
+              <span>{t('特性：', 'Traits:')}</span>
             </div>
             {(Object.keys(RANGE_LABELS) as BrawlerStaticInfo['range'][]).map((range) => {
               const active = selectedRanges.includes(range);
@@ -1041,7 +1044,7 @@ export default function HomePage() {
                       : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
                   }`}
                 >
-                  {RANGE_LABELS[range]}
+                  {lang === 'zh' ? RANGE_LABELS[range] : RANGE_EN_LABELS[range]}
                 </button>
               );
             })}

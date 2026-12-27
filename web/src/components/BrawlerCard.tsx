@@ -39,7 +39,7 @@ export function BrawlerCard({
   onAddBan,
   onOpenModal,
 }: BrawlerCardProps) {
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const tintGradient = useBrawlerTint(b.id);
   const info = getBrawlerStaticInfo(b.name, tagMeta?.tactical_tags);
   const isTop3 = idx < 3;
@@ -105,30 +105,34 @@ export function BrawlerCard({
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 {isNiche && (
                   <span className="rounded border border-slate-500/40 bg-slate-700/60 px-1 py-0 text-[9px] font-bold text-slate-200">
-                    {compact ? '冷' : '冷門'}
+                    {compact ? t('冷', 'N') : t('冷門', 'Niche')}
                   </span>
                 )}
                 {isPopular && (
                   <span className="rounded border border-amber-400/40 bg-amber-500/20 px-1 py-0 text-[9px] font-bold text-amber-300">
-                    {compact ? '熱' : '熱門'}
+                    {compact ? t('熱', 'P') : t('熱門', 'Popular')}
                   </span>
                 )}
                 <span className="rounded border border-violet-500/30 bg-violet-500/15 px-1 py-0 text-[9px] font-semibold text-violet-200">
-                  {compact ? ROLE_SHORT_LABELS[info.role] : ROLE_LABELS[info.role]}
+                  {lang === 'zh'
+                    ? compact
+                      ? ROLE_SHORT_LABELS[info.role]
+                      : ROLE_LABELS[info.role]
+                    : info.role.replace('_', ' ')}
                 </span>
                 {info.wall_break && (
                   <span className="rounded border border-rose-500/30 bg-rose-500/15 px-1 py-0 text-[9px] font-semibold text-rose-300">
-                    {compact ? '破' : '破牆'}
+                    {compact ? t('破', 'WB') : t('破牆', 'Wall Break')}
                   </span>
                 )}
                 {b.draftOrder === 'first' && (
                   <span className="rounded border border-emerald-400/40 bg-emerald-500/20 px-1 py-0 text-[9px] font-bold text-emerald-300">
-                    {compact ? '首' : '首選'}
+                    {compact ? t('首', '1st') : t('首選', '1st Pick')}
                   </span>
                 )}
                 {b.draftOrder === 'last' && (
                   <span className="rounded border border-fuchsia-400/40 bg-fuchsia-500/20 px-1 py-0 text-[9px] font-bold text-fuchsia-300">
-                    {compact ? '尾' : '尾選'}
+                    {compact ? t('尾', 'Last') : t('尾選', 'Last Pick')}
                   </span>
                 )}
                 {!compact && showSampleDebug && (
@@ -143,7 +147,9 @@ export function BrawlerCard({
           {/* Single Unified Score (half-height decimals, 3-tier color) */}
           <div className="shrink-0 text-right">
             {!compact && (
-              <div className="text-[11px] font-bold text-slate-300">綜合分數</div>
+              <div className="text-[11px] font-bold text-slate-300">
+                {t('綜合分數', 'Score')}
+              </div>
             )}
             <div
               className={`font-black drop-shadow-[0_2px_0_#000] ${
@@ -170,7 +176,9 @@ export function BrawlerCard({
           }`}
         >
           <div>
-            <div className="text-slate-400">{compact ? '勝率' : '統計勝率'}</div>
+            <div className="text-slate-400">
+              {compact ? t('勝率', 'WR') : t('統計勝率', 'Win Rate')}
+            </div>
             <div className="font-bold text-slate-100">
               <RollingNumber
                 value={b.win_rate * 100}
@@ -181,7 +189,9 @@ export function BrawlerCard({
             </div>
           </div>
           <div>
-            <div className="text-slate-400">出場率</div>
+            <div className="text-slate-400">
+              {compact ? t('出場', 'PR') : t('出場率', 'Pick Rate')}
+            </div>
             <div className="font-bold text-[#00E5FF]">
               <RollingNumber
                 value={b.pick_rate * 100}
@@ -192,7 +202,9 @@ export function BrawlerCard({
             </div>
           </div>
           <div>
-            <div className="text-slate-400">{compact ? '克制' : '對位克制'}</div>
+            <div className="text-slate-400">
+              {compact ? t('克制', 'CTR') : t('對位克制', 'Counter')}
+            </div>
             <div
               className={`font-bold ${
                 b.counterDelta > 0
@@ -224,7 +236,7 @@ export function BrawlerCard({
           }`}
         >
           <Swords className="h-3.5 w-3.5 shrink-0" />
-          {!compact && <span>敵方</span>}
+          {!compact && <span>{t('敵方', 'Enemy')}</span>}
         </button>
         <button
           onClick={() => onAddAlly(b.id)}

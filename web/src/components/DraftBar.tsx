@@ -462,7 +462,7 @@ export function DraftBar({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex w-28 items-center gap-1.5 text-sm font-bold tracking-wide text-rose-400">
               <ShieldAlert className="h-4 w-4 shrink-0" />
-              <span>敵方已選 ({enemyIds.length}/3)</span>
+              <span>{t('敵方已選', 'Enemy')} ({enemyIds.length}/3)</span>
             </div>
             <div className="flex items-center gap-2">
               {[0, 1, 2].map((idx) => {
@@ -503,7 +503,7 @@ export function DraftBar({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex w-28 items-center gap-1.5 text-sm font-bold tracking-wide text-cyan-400">
               <Users className="h-4 w-4 shrink-0" />
-              <span>我方隊友 ({allyIds.length}/2)</span>
+              <span>{t('我方隊友', 'Ally')} ({allyIds.length}/2)</span>
             </div>
             <div className="flex items-center gap-2">
               {[0, 1].map((idx) => {
@@ -544,7 +544,7 @@ export function DraftBar({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex w-28 items-center gap-1.5 text-sm font-bold tracking-wide text-amber-400">
               <Ban className="h-4 w-4 shrink-0" />
-              <span>禁用角色 ({banIds.length}/6)</span>
+              <span>{t('禁用角色', 'Banned')} ({banIds.length}/6)</span>
             </div>
             <div className="grid w-fit grid-cols-3 gap-2">
               {[0, 1, 2, 3, 4, 5].map((idx) => {
