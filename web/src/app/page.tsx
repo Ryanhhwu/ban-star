@@ -45,6 +45,7 @@ import {
   Globe,
   Mic,
   Search,
+  Settings,
   Swords,
   User,
 } from 'lucide-react';
@@ -136,6 +137,30 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
   const [matchMode, setMatchMode] = useState(false);
+  const [simpleMode, setSimpleMode] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('banstar_simple_mode') === '1') {
+        setSimpleMode(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleSimpleMode = () => {
+    setSimpleMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('banstar_simple_mode', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const [enemyIds, setEnemyIds] = useState<number[]>([]);
   const [allyIds, setAllyIds] = useState<number[]>([]);
@@ -789,6 +814,19 @@ export default function HomePage() {
               </button>
               <button
                 type="button"
+                onClick={() => setShowSettings((p) => !p)}
+                title={t('設定', 'Settings')}
+                aria-label={t('設定', 'Settings')}
+                className={`brawl-btn inline-flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                  showSettings || simpleMode
+                    ? 'bg-[#00E5FF] text-black'
+                    : 'bg-[#1e293b] text-slate-200 hover:bg-[#273549] hover:text-white'
+                }`}
+              >
+                <Settings className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={toggleLang}
                 title={t('切換為英文 (EN)', 'Switch to Traditional Chinese')}
                 className="brawl-btn inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-[#1e293b] px-3 text-xs font-black text-slate-200 transition hover:bg-[#273549] hover:text-white"
@@ -923,6 +961,63 @@ export default function HomePage() {
       </section>
 
       {/* Sticky Cyber Brawl Draft Bar */}
+      {/* Settings Modal */}
+      {showSettings && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('設定', 'Settings')}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setShowSettings(false)}
+        >
+          <div
+            className="brawl-panel w-full max-w-sm rounded-2xl bg-[#131b33] p-5 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 text-base font-black">
+                <Settings className="h-4 w-4 text-[#00E5FF]" />
+                <span>{t('顯示設定', 'Display Settings')}</span>
+              </div>
+              <button
+                type="button"
+                aria-label={t('關閉', 'Close')}
+                onClick={() => setShowSettings(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+              <div>
+                <div className="text-sm font-bold text-white">
+                  {t('簡易模式', 'Simple Mode')}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-400">
+                  {t('隱藏選角與篩選列，免捲動直接查看地圖與前五名英雄', 'Compact view: pick map and see top 5 brawlers without scrolling')}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={simpleMode}
+                onClick={toggleSimpleMode}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  simpleMode ? 'bg-[#84cc16]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    simpleMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!simpleMode && (
       <DraftBar
         enemyIds={enemyIds}
         allyIds={allyIds}
@@ -950,8 +1045,10 @@ export default function HomePage() {
           setActionHistory([]);
         }}
       />
+      )}
 
       {/* Multi-Filter & Multi-Sort Control Panel */}
+      {!simpleMode && (
       <section className="my-5 space-y-3 rounded-2xl border border-white/10 bg-[#131b33]/90 p-4 shadow-lg backdrop-blur-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Search */}
@@ -1159,6 +1256,7 @@ export default function HomePage() {
         </div>
         )}
       </section>
+      )}
 
       {/* Centered Loading Overlay */}
       {isMapLoading && (
@@ -1179,8 +1277,8 @@ export default function HomePage() {
         className={`transition-opacity duration-150 ${
           isMapLoading ? 'pointer-events-none opacity-50' : 'opacity-100'
         } ${
-          matchMode
-            ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+          simpleMode || matchMode
+            ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'
             : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
         }`}
       >
@@ -1191,7 +1289,7 @@ export default function HomePage() {
             rankIndex={b.sortRank ?? idx}
             tagMeta={tagMetaMap[String(b.id)]}
             showSampleDebug={showSampleDebug}
-            compact={matchMode}
+            compact={simpleMode || matchMode}
             myPowerLevel={
               myBrawlerPowerMap ? (myBrawlerPowerMap.get(b.id) ?? null) : undefined
             }
