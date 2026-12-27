@@ -653,7 +653,7 @@ export function DraftBar({
               )}
               <span>{voiceActive ? t('聆聽中...', 'Listening...') : t('語音控制', 'Voice Control')}</span>
             </button>
-            {voiceStatus && (
+            {!voiceActive && voiceStatus && voiceStatus !== '語音控制已關閉' && voiceStatus !== '已透過語音關閉' && (
               <div className="mt-1.5 max-w-[260px] rounded-lg border border-white/10 bg-[#090d1a]/90 px-2.5 py-1 text-[11px] font-semibold text-amber-300 shadow-sm">
                 {voiceStatus}
               </div>
