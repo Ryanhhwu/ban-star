@@ -41,6 +41,7 @@ import {
   Eye,
   EyeOff,
   Filter,
+  Globe,
   Mic,
   Search,
   Swords,
@@ -70,7 +71,10 @@ const PLAYER_GREETINGS = [
   'Brawl o’clock, {name}!',
 ];
 
+import { useLang } from '@/lib/i18n';
+
 export default function HomePage() {
+  const { lang, toggleLang, t } = useLang();
   const [indexData, setIndexData] = useState<MapIndexData | null>(null);
   const [selectedMode, setSelectedMode] = useState<string>('');
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
@@ -737,20 +741,34 @@ export default function HomePage() {
               </div>
             )}
             {indexData && (
-              <button
-                type="button"
-                onClick={() => setShowUpdateInfo(true)}
-                className="brawl-panel brawl-btn cursor-pointer rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-[#1e293b] hover:text-white"
-              >
-                最後更新：
-                {new Date(indexData.updated_at).toLocaleString('zh-TW', {
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                })}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  title={t('切換為英文 (EN)', 'Switch to Traditional Chinese')}
+                  className="brawl-panel brawl-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#131b33] px-3 py-2 text-xs font-black text-[#00E5FF] transition hover:bg-[#1e293b]"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>{lang === 'zh' ? '繁中' : 'EN'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowUpdateInfo(true)}
+                  className="brawl-panel brawl-btn cursor-pointer rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-[#1e293b] hover:text-white"
+                >
+                  {t('最後更新：', 'Updated: ')}
+                  {new Date(indexData.updated_at).toLocaleString(
+                    lang === 'zh' ? 'zh-TW' : 'en-US',
+                    {
+                      month: '2-digit',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: true,
+                    }
+                  )}
+                </button>
+              </div>
             )}
           </div>
         </header>
@@ -768,7 +786,7 @@ export default function HomePage() {
       <section className="brawl-panel mb-6 rounded-2xl bg-[#131b33] p-4">
         <div className="mb-4 border-b-2 border-black/60 pb-3">
           <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-300">
-            對戰模式
+            {t('對戰模式', 'Game Modes')}
           </div>
           <div
             className="grid grid-cols-6 gap-2"

@@ -3,6 +3,7 @@
 import { BrawlerTagMeta, ScoredBrawler } from '@/types/brawl';
 import { getBrawlerImageUrl } from '@/lib/bpScoring';
 import { useBrawlerTint } from '@/lib/colorExtract';
+import { useLang } from '@/lib/i18n';
 import { getBrawlerStaticInfo, ROLE_LABELS, ROLE_SHORT_LABELS } from '@/lib/zhTwMap';
 import { RollingNumber } from '@/components/RollingNumber';
 import { AlertTriangle, Ban, Info, Shield, Swords } from 'lucide-react';
@@ -38,6 +39,7 @@ export function BrawlerCard({
   onAddBan,
   onOpenModal,
 }: BrawlerCardProps) {
+  const { lang } = useLang();
   const tintGradient = useBrawlerTint(b.id);
   const info = getBrawlerStaticInfo(b.name, tagMeta?.tactical_tags);
   const isTop3 = idx < 3;

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { LangProvider } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: 'Ban Star | 荒野亂鬥排位賽數據分析',
@@ -14,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="zh-Hant">
       <body className="min-h-screen antialiased selection:bg-amber-500/30">
-        {children}
+        <LangProvider>{children}</LangProvider>
       </body>
     </html>
   );
