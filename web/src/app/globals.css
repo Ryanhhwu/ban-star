@@ -48,3 +48,8 @@ body {
 .animate-star-flow {
   animation: star-flow 1.4s linear infinite;
 }
+
+.brawl-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 216px;
+}

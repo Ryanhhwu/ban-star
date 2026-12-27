@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLang } from '@/lib/i18n';
+import { StarFlowLoader } from '@/components/StarFlowLoader';
 
 const ROLE_EN_LABELS: Record<string, string> = {
   damage_dealer: 'Damage',
@@ -462,8 +463,17 @@ export function MyBrawlerTab({
         </div>
       )}
 
+      {activeProfile && loading && (
+        <div className="flex items-center justify-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#131b33]/90 px-3.5 py-1.5 text-xs font-bold text-slate-200 shadow-md backdrop-blur-sm">
+            <StarFlowLoader className="h-4 w-4" />
+            <span>{t('同步玩家資料中...', 'Syncing player data...')}</span>
+          </div>
+        </div>
+      )}
+
       {activeProfile && subTab === 'profile' && (
-        <section className="brawl-panel rounded-2xl bg-[#131b33] p-5">
+        <section className={`brawl-panel rounded-2xl bg-[#131b33] p-5 transition-opacity duration-200 ${loading ? 'pointer-events-none opacity-50' : 'opacity-100'}`}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <img
