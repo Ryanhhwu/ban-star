@@ -17,7 +17,7 @@ export function RollingNumber({
   decimals = 1,
   suffix = '',
   showSign = false,
-  smallDecimals = false,
+  smallDecimals = true,
   durationMs = 360,
   className = '',
 }: RollingNumberProps) {
@@ -74,7 +74,7 @@ export function RollingNumber({
           {sign}
           {intPart}
         </span>
-        <span className="text-[0.5em] leading-none opacity-90">
+        <span className="text-[0.6em] leading-none opacity-90">
           .{decPart}
           {suffix}
         </span>
