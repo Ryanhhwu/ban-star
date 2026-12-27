@@ -230,7 +230,7 @@ export function BrawlerCard({
         <button
           onClick={() => onAddEnemy(b.id)}
           disabled={enemyDisabled}
-          title="敵方選"
+          title={t('敵方選', 'Pick Enemy')}
           className={`brawl-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-rose-600 text-xs font-black text-white hover:bg-rose-500 disabled:opacity-40 ${
             compact ? 'py-1.5' : 'py-2'
           }`}
@@ -241,31 +241,31 @@ export function BrawlerCard({
         <button
           onClick={() => onAddAlly(b.id)}
           disabled={allyDisabled}
-          title="我方選"
+          title={t('我方選', 'Pick Ally')}
           className={`brawl-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#00E5FF] text-xs font-black text-black hover:bg-cyan-300 disabled:opacity-40 ${
             compact ? 'py-1.5' : 'py-2'
           }`}
         >
           <Shield className="h-3.5 w-3.5 shrink-0" />
-          {!compact && <span>我方</span>}
+          {!compact && <span>{t('我方', 'Ally')}</span>}
         </button>
         <button
           onClick={() => onAddBan(b.id)}
           disabled={banDisabled}
-          title="禁用"
+          title={t('禁用', 'Ban')}
           className={`brawl-btn flex flex-1 items-center justify-center gap-1 rounded-xl bg-amber-400 text-xs font-black text-black hover:bg-amber-300 disabled:opacity-40 ${
             compact ? 'py-1.5' : 'py-2'
           }`}
         >
           <Ban className="h-3.5 w-3.5 shrink-0" />
-          {!compact && <span>禁用</span>}
+          {!compact && <span>{t('禁用', 'Ban')}</span>}
         </button>
         <button
           onClick={() => onOpenModal(b)}
           className={`brawl-btn rounded-xl bg-[#1e293b] font-bold text-slate-200 hover:bg-[#273549] ${
             compact ? 'px-2 py-1.5' : 'px-2.5 py-2'
           }`}
-          title="查看詳情"
+          title={t('查看詳情', 'Details')}
         >
           <Info className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
         </button>

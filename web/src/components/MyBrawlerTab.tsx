@@ -59,7 +59,9 @@ function MyBrawlerCard({
   brawler: PlayerBrawlerInfo;
   onSelect: (b: PlayerBrawlerInfo) => void;
 }) {
+  const { lang } = useLang();
   const tintGradient = useBrawlerTint(b.id);
+  const displayName = lang === 'zh' ? getBrawlerStaticInfo(b.name).zh : b.name;
   const readyCount =
     (b.gadgets.length >= 2 ? 1 : 0) +
     (b.starPowers.length >= 2 ? 1 : 0) +
@@ -82,7 +84,7 @@ function MyBrawlerCard({
           className="h-12 w-12 shrink-0 rounded-xl border-2 border-black bg-slate-900 object-cover"
         />
         <div className="min-w-0">
-          <div className="truncate text-sm font-black text-white">{b.name}</div>
+          <div className="truncate text-sm font-black text-white">{displayName}</div>
           <div className="mt-0.5 text-xs font-bold text-slate-300">
             Lv.{b.power}
           </div>
@@ -1024,7 +1026,7 @@ export function MyBrawlerTab({
                 />
                 <div>
                   <h3 className="text-xl font-black text-white">
-                    {selectedBrawler.name}
+                    {lang === 'zh' ? getBrawlerStaticInfo(selectedBrawler.name).zh : selectedBrawler.name}
                   </h3>
                   <div className="mt-1 flex items-center gap-2 text-xs">
                     <span className="rounded-md bg-slate-800 px-2 py-0.5 font-bold text-[#FFC800]">
