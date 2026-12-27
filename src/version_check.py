@@ -144,6 +144,16 @@ def sync_zh_tw_translations(output_path: str | Path) -> bool:
         versions.sort(key=lambda x: x[0])
         latest_ver = versions[-1][1]
 
+        out_file = Path(output_path)
+        if out_file.exists():
+            try:
+                existing = json.loads(out_file.read_text(encoding="utf-8"))
+                if existing.get("version") == latest_ver and existing.get("maps"):
+                    logger.info("zh-TW translations already up to date (v%s); skipping download", latest_ver)
+                    return True
+            except Exception:
+                pass
+
         en_map = _fetch_csv_tid_map(f"{ASSETS_RAW_BASE}/{latest_ver}/localization/texts.csv")
         cnt_map = _fetch_csv_tid_map(f"{ASSETS_RAW_BASE}/{latest_ver}/localization/cnt.csv")
         if not en_map or not cnt_map:
