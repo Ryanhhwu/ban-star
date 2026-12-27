@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StarFlowLoader } from '@/components/StarFlowLoader';
 import {
   BrawlerMapStat,
   BrawlerTagMeta,
@@ -111,6 +112,8 @@ export default function HomePage() {
   const [selectedMode, setSelectedMode] = useState<string>('');
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [mapDetail, setMapDetail] = useState<MapDetailData | null>(null);
+  const [isMapLoading, setIsMapLoading] = useState(false);
+  const mapCacheRef = useRef<Map<number, MapDetailData>>(new Map());
   const [tagMetaMap, setTagMetaMap] = useState<Record<string, BrawlerTagMeta>>({});
 
   // Search, Sort (metric + asc/desc) & Multi-select Filters
@@ -244,9 +247,29 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!selectedEventId) return;
+    const cached = mapCacheRef.current.get(selectedEventId);
+    if (cached) {
+      setMapDetail(cached);
+      setIsMapLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setIsMapLoading(true);
     fetch(`/data/maps/${selectedEventId}.json`)
       .then((r) => r.json())
-      .then((data: MapDetailData) => setMapDetail(data));
+      .then((data: MapDetailData) => {
+        mapCacheRef.current.set(selectedEventId, data);
+        if (!cancelled) {
+          setMapDetail(data);
+          setIsMapLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setIsMapLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedEventId]);
 
   const fullMapBrawlers = useMemo(() => {
@@ -1137,13 +1160,25 @@ export default function HomePage() {
         )}
       </section>
 
+      {/* Map Loading Pill */}
+      {isMapLoading && (
+        <div className="mb-3 flex items-center justify-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#131b33]/90 px-3.5 py-1.5 text-xs font-bold text-slate-200 shadow-md backdrop-blur-sm">
+            <StarFlowLoader className="h-4 w-4" />
+            <span>{t('載入地圖數據中...', 'Loading map data...')}</span>
+          </div>
+        </div>
+      )}
+
       {/* Supercell Style 5: Brawler Card Grid (compact in Match Mode) */}
       <section
-        className={
+        className={`transition-opacity duration-150 ${
+          isMapLoading ? 'pointer-events-none opacity-50' : 'opacity-100'
+        } ${
           matchMode
             ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
             : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
-        }
+        }`}
       >
         {scoredBrawlers.map((b, idx) => (
           <BrawlerCard
