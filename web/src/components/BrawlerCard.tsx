@@ -66,10 +66,19 @@ export function BrawlerCard({
             }
           : {}),
       }}
-      className={`brawl-card flex flex-col justify-between rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
+      className={`brawl-card relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
         compact ? 'p-2.5' : 'p-4'
       }`}
     >
+      {tagMeta?.rarity?.color && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-0 h-20 w-20 rounded-br-2xl"
+          style={{
+            background: `radial-gradient(circle at 100% 100%, ${tagMeta.rarity.color}99 0%, ${tagMeta.rarity.color}33 45%, transparent 72%)`,
+          }}
+        />
+      )}
       <div>
         {/* Card Header */}
         <div className="flex items-start justify-between gap-2">
