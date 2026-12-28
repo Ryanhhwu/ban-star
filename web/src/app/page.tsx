@@ -247,7 +247,14 @@ export default function HomePage() {
         return;
       }
 
-      if (isInput) return;
+      if (isInput) {
+        if (e.key === 'Enter' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          (target as HTMLInputElement).blur();
+          setFocusedBrawlerIdx(0);
+        }
+        return;
+      }
 
       const k = e.key.toLowerCase();
       if (e.key === '/') {
@@ -370,7 +377,14 @@ export default function HomePage() {
         return;
       }
 
-      if (isInput) return;
+      if (isInput) {
+        if (e.key === 'Enter' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          (target as HTMLInputElement).blur();
+          setFocusedBrawlerIdx(0);
+        }
+        return;
+      }
 
       const k = e.key.toLowerCase();
       if (e.key === '/') {
