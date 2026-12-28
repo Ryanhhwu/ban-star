@@ -230,7 +230,7 @@ export default function HomePage() {
         }
       });
 
-    fetch('/data/brawlers_tags.json')
+    fetch('/data/brawlers_tags.json?v=2')
       .then((r) => r.json())
       .then((data: Record<string, BrawlerTagMeta>) => setTagMetaMap(data))
       .catch(() => {});
