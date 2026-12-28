@@ -76,6 +76,41 @@ export function BrawlerCard({
         compact ? 'p-2.5' : 'p-4'
       }`}
     >
+      {isFocused && (
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id={`card-flow-${b.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#00E5FF" />
+              <stop offset="100%" stopColor="#FFC800" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="1.5"
+            y="1.5"
+            width="calc(100% - 3px)"
+            height="calc(100% - 3px)"
+            rx="15"
+            ry="15"
+            fill="none"
+            stroke={`url(#card-flow-${b.id})`}
+            strokeWidth="2.5"
+            pathLength={100}
+            strokeDasharray="28 72"
+          >
+            <animate
+              attributeName="stroke-dashoffset"
+              from="100"
+              to="0"
+              dur="1.8s"
+              repeatCount="indefinite"
+            />
+          </rect>
+        </svg>
+      )}
       {tagMeta?.rarity?.color && (
         <div
           aria-hidden="true"

@@ -1225,6 +1225,11 @@ export default function HomePage() {
                       </span>
                     </>
                   )}
+                  {shortcutMode && (
+                    <kbd className="hidden rounded bg-black/25 px-1 font-mono text-[10px] font-bold opacity-85 md:inline">
+                      {availableModes.indexOf(mode) + 1}
+                    </kbd>
+                  )}
                     </span>
                   )}
                 </button>
