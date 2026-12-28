@@ -43,6 +43,7 @@ interface DraftBarProps {
   allBrawlers: BrawlerMapStat[];
   allMaps: MapIndexEntry[];
   matchMode: boolean;
+  shortcutMode?: boolean;
   onToggleMatchMode: () => void;
   onAddEnemy: (id: number) => void;
   onAddAlly: (id: number) => void;
@@ -87,6 +88,7 @@ export function DraftBar({
   allBrawlers,
   allMaps,
   matchMode,
+  shortcutMode = false,
   onToggleMatchMode,
   onAddEnemy,
   onAddAlly,
@@ -654,6 +656,9 @@ export function DraftBar({
                 <MicOff className="h-3.5 w-3.5" />
               )}
               <span>{voiceActive ? t('聆聽中...', 'Listening...') : t('語音控制', 'Voice Control')}</span>
+              {shortcutMode && (
+                <kbd className="hidden rounded bg-white/10 px-1 font-mono text-[9px] text-slate-300 md:inline">V</kbd>
+              )}
             </button>
             {!voiceActive && voiceStatus && voiceStatus !== '語音控制已關閉' && voiceStatus !== '已透過語音關閉' && (
               <div className="mt-1.5 max-w-[260px] rounded-lg border border-white/10 bg-[#090d1a]/90 px-2.5 py-1 text-[11px] font-semibold text-amber-300 shadow-sm">
@@ -696,6 +701,9 @@ export function DraftBar({
               className="inline-flex h-8 items-center gap-2 text-xs font-bold text-slate-200"
             >
               <span>{t('對局模式', 'Match Mode')}</span>
+              {shortcutMode && (
+                <kbd className="hidden rounded bg-white/10 px-1 font-mono text-[9px] text-slate-300 md:inline">M</kbd>
+              )}
               <span
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
                   matchMode ? 'bg-[#84cc16]' : 'bg-slate-700'
