@@ -79,7 +79,7 @@ export function BrawlerCard({
             }
           : {}),
       }}
-      className={`brawl-card relative flex scroll-mt-40 flex-col justify-between overflow-hidden rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
+      className={`brawl-card relative flex scroll-mt-56 flex-col justify-between overflow-hidden rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
         isFocused ? 'scale-[1.01] ring-2 ring-[#00E5FF] shadow-[0_0_24px_rgba(0,229,255,0.5)]' : ''
       } ${
         compact ? 'p-2.5' : 'p-4'
