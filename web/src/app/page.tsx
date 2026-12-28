@@ -301,7 +301,11 @@ export default function HomePage() {
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         const cols = simpleMode || matchMode ? 5 : 3;
-        setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
+        if (focusedBrawlerIdx < cols) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
+        }
       } else if (k === 'e' && scoredBrawlers[focusedBrawlerIdx]) {
         addEnemy(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'a' && scoredBrawlers[focusedBrawlerIdx]) {
@@ -431,7 +435,11 @@ export default function HomePage() {
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         const cols = simpleMode || matchMode ? 5 : 3;
-        setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
+        if (focusedBrawlerIdx < cols) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
+        }
       } else if (k === 'e' && scoredBrawlers[focusedBrawlerIdx]) {
         addEnemy(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'a' && scoredBrawlers[focusedBrawlerIdx]) {
