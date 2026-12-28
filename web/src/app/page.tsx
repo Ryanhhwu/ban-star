@@ -1455,8 +1455,13 @@ export default function HomePage() {
                 '搜尋英雄（支援中英文）',
                 'Search brawlers (EN / ZH)'
               )}
-              className="w-full rounded-xl border border-white/15 bg-[#090d1a]/80 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-400 transition focus:border-[#00E5FF] focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#090d1a]/80 py-2 pl-9 pr-8 text-sm text-white placeholder-slate-400 transition focus:border-[#00E5FF] focus:outline-none"
             />
+            {shortcutMode && (
+              <kbd className="pointer-events-none absolute right-2.5 top-2.5 hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-300 md:inline">
+                /
+              </kbd>
+            )}
           </div>
 
           {/* Sort Metric (Click again to reverse) & Popularity Filter */}
@@ -1684,6 +1689,7 @@ export default function HomePage() {
             showSampleDebug={showSampleDebug}
             compact={simpleMode || matchMode}
             isFocused={shortcutMode && idx === focusedBrawlerIdx}
+            shortcutMode={shortcutMode}
             myPowerLevel={
               myBrawlerPowerMap ? (myBrawlerPowerMap.get(b.id) ?? null) : undefined
             }
