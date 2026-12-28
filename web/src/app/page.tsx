@@ -1000,8 +1000,8 @@ export default function HomePage() {
                       matchMode ? 'h-20' : 'h-32 md:h-[230px]'
                     }`}
                   />
-                  <div className="hidden md:flex absolute inset-x-0 bottom-0 items-center justify-center bg-black/65 px-2 py-1.5 backdrop-blur-[2px]">
-                    <span className="truncate text-sm font-black text-white">
+                  <div className="hidden md:inline-flex absolute bottom-2 left-1/2 -translate-x-1/2 max-w-[90%] items-center justify-center rounded-full bg-black/70 px-3 py-1 backdrop-blur-[2px]">
+                    <span className="truncate text-xs font-black text-white sm:text-sm">
                       {lang === 'zh' ? getMapZhName(m.map_name) : m.map_name}
                     </span>
                   </div>
