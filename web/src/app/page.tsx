@@ -992,12 +992,12 @@ export default function HomePage() {
                     : 'bg-[#0f172a] hover:bg-[#1e293b]'
                 }`}
               >
-                <div className="relative flex w-full justify-center overflow-hidden rounded-lg md:border-2 md:border-black">
+                <div className="relative mx-auto flex w-full justify-center overflow-hidden rounded-lg md:w-[85%] md:border-2 md:border-black">
                   <img
                     src={getMapImageUrl(m.event_id)}
                     alt={m.map_name}
                     className={`w-auto rounded-lg border-2 border-black object-cover md:w-full md:rounded-none md:border-0 md:object-bottom ${
-                      matchMode ? 'h-20' : 'h-32 md:h-[230px]'
+                      matchMode ? 'h-20' : 'h-32 md:h-[196px]'
                     }`}
                   />
                   <div className="hidden md:inline-flex absolute bottom-2 left-1/2 -translate-x-1/2 max-w-[90%] items-center justify-center rounded-full bg-black/70 px-3 py-1 backdrop-blur-[2px]">
