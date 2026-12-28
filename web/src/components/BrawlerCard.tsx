@@ -71,7 +71,7 @@ export function BrawlerCard({
           : {}),
       }}
       className={`brawl-card relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
-        isFocused ? 'ring-2 ring-[#00E5FF] shadow-[0_0_20px_rgba(0,229,255,0.25)]' : ''
+        isFocused ? 'scale-[1.01] ring-2 ring-[#00E5FF] shadow-[0_0_24px_rgba(0,229,255,0.5)]' : ''
       } ${
         compact ? 'p-2.5' : 'p-4'
       }`}
@@ -302,6 +302,9 @@ export function BrawlerCard({
           title={t('查看詳情', 'Details')}
         >
           <Info className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+          {shortcutMode && isFocused && (
+            <kbd className="ml-1 hidden rounded bg-white/15 px-1 font-mono text-[9px] text-slate-200 md:inline">I</kbd>
+          )}
         </button>
       </div>
     </div>
