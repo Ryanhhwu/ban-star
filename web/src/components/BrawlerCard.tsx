@@ -262,7 +262,7 @@ export function BrawlerCard({
         >
           <Swords className="h-3.5 w-3.5 shrink-0" />
           {!compact && <span>{t('敵方', 'Enemy')}</span>}
-          {shortcutMode && isFocused && !compact && (
+          {shortcutMode && isFocused && (
             <kbd className="hidden rounded bg-black/30 px-1 font-mono text-[9px] text-rose-200 md:inline">E</kbd>
           )}
         </button>
@@ -276,7 +276,7 @@ export function BrawlerCard({
         >
           <Shield className="h-3.5 w-3.5 shrink-0" />
           {!compact && <span>{t('我方', 'Ally')}</span>}
-          {shortcutMode && isFocused && !compact && (
+          {shortcutMode && isFocused && (
             <kbd className="hidden rounded bg-black/30 px-1 font-mono text-[9px] text-cyan-200 md:inline">A</kbd>
           )}
         </button>
@@ -290,7 +290,7 @@ export function BrawlerCard({
         >
           <Ban className="h-3.5 w-3.5 shrink-0" />
           {!compact && <span>{t('禁用', 'Ban')}</span>}
-          {shortcutMode && isFocused && !compact && (
+          {shortcutMode && isFocused && (
             <kbd className="hidden rounded bg-black/30 px-1 font-mono text-[9px] text-amber-200 md:inline">B</kbd>
           )}
         </button>
