@@ -996,7 +996,7 @@ export default function HomePage() {
                   src={getMapImageUrl(m.event_id)}
                   alt={m.map_name}
                   className={`w-auto rounded-lg border-2 border-black object-cover lg:w-full lg:object-bottom ${
-                    matchMode ? 'h-20' : 'h-32 lg:h-28'
+                    matchMode ? 'h-20' : 'h-32 lg:h-44'
                   }`}
                 />
                 <div className="w-full">
