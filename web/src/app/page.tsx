@@ -156,7 +156,11 @@ export default function HomePage() {
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
   const [matchMode, setMatchMode] = useState(false);
   const [simpleMode, setSimpleMode] = useState(false);
+  const [shortcutMode, setShortcutMode] = useState(false);
+  const [focusedBrawlerIdx, setFocusedBrawlerIdx] = useState(0);
+  const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [greetingColor, setGreetingColor] = useState('bg-[#9333EA] text-white');
   const [savedAccounts, setSavedAccounts] = useState<{ tag: string; name: string }[]>([]);
 
@@ -187,10 +191,136 @@ export default function HomePage() {
       if (localStorage.getItem('banstar_simple_mode') === '1') {
         setSimpleMode(true);
       }
+      if (localStorage.getItem('banstar_shortcut_mode') === '1') {
+        setShortcutMode(true);
+      }
     } catch {
       // ignore
     }
   }, []);
+
+  const toggleShortcutMode = () => {
+    setShortcutMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('banstar_shortcut_mode', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    let altPressedAlone = false;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Alt') {
+        e.preventDefault();
+        altPressedAlone = true;
+        return;
+      }
+      altPressedAlone = false;
+
+      if (!shortcutMode) return;
+
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        if (isInput) {
+          (target as HTMLInputElement).blur();
+          setSearchQuery('');
+        } else if (showShortcutHelp) {
+          setShowShortcutHelp(false);
+        } else if (showSettings) {
+          setShowSettings(false);
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (isInput) return;
+
+      const k = e.key.toLowerCase();
+      if (e.key === '/') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setShowShortcutHelp((p) => !p);
+      } else if (k === 'm') {
+        setMatchMode((p) => !p);
+      } else if (k === 's') {
+        toggleSimpleMode();
+      } else if (k === 'z') {
+        handleUndoLast();
+      } else if (k === 'x') {
+        setEnemyIds([]);
+        setAllyIds([]);
+        setBanIds([]);
+        setActionHistory([]);
+      } else if (['1', '2', '3', '4', '5', '6'].includes(e.key) && indexData) {
+        const modes = Object.keys(MODE_LABELS).filter((m) =>
+          indexData.maps.some((mp) => mp.mode === m)
+        );
+        const targetMode = modes[Number(e.key) - 1];
+        if (targetMode) {
+          setSelectedMode(targetMode);
+          const firstMap = indexData.maps.find((mp) => mp.mode === targetMode);
+          if (firstMap) setSelectedEventId(firstMap.event_id);
+        }
+      } else if (['q', 'w', 'r', 't'].includes(k) && indexData) {
+        const mapIdx = { q: 0, w: 1, r: 2, t: 3 }[k] ?? 0;
+        const modeMaps = indexData.maps.filter((mp) => mp.mode === selectedMode);
+        if (modeMaps[mapIdx]) setSelectedEventId(modeMaps[mapIdx].event_id);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setFocusedBrawlerIdx((i) => Math.max(0, i - 1));
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const cols = simpleMode || matchMode ? 5 : 3;
+        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + cols));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const cols = simpleMode || matchMode ? 5 : 3;
+        setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
+      } else if (k === 'e' && scoredBrawlers[focusedBrawlerIdx]) {
+        handleAddEnemy(scoredBrawlers[focusedBrawlerIdx].id);
+      } else if (k === 'a' && scoredBrawlers[focusedBrawlerIdx]) {
+        handleAddAlly(scoredBrawlers[focusedBrawlerIdx].id);
+      } else if (k === 'b' && scoredBrawlers[focusedBrawlerIdx]) {
+        handleAddBan(scoredBrawlers[focusedBrawlerIdx].id);
+      } else if (k === 'i' && scoredBrawlers[focusedBrawlerIdx]) {
+        setActiveBrawler(scoredBrawlers[focusedBrawlerIdx]);
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'Alt' && altPressedAlone) {
+        e.preventDefault();
+        toggleShortcutMode();
+      }
+      altPressedAlone = false;
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  });
 
   const toggleSimpleMode = () => {
     setSimpleMode((prev) => {
@@ -203,6 +333,117 @@ export default function HomePage() {
       return next;
     });
   };
+
+  useEffect(() => {
+    let altPressedAlone = false;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Alt') {
+        e.preventDefault();
+        altPressedAlone = true;
+        return;
+      }
+      altPressedAlone = false;
+
+      if (!shortcutMode) return;
+
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        if (isInput) {
+          (target as HTMLInputElement).blur();
+          setSearchQuery('');
+        } else if (showShortcutHelp) {
+          setShowShortcutHelp(false);
+        } else if (showSettings) {
+          setShowSettings(false);
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (isInput) return;
+
+      const k = e.key.toLowerCase();
+      if (e.key === '/') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setShowShortcutHelp((p) => !p);
+      } else if (k === 'm') {
+        setMatchMode((p) => !p);
+      } else if (k === 's') {
+        toggleSimpleMode();
+      } else if (k === 'z') {
+        handleUndoLast();
+      } else if (k === 'x') {
+        setEnemyIds([]);
+        setAllyIds([]);
+        setBanIds([]);
+        setActionHistory([]);
+      } else if (['1', '2', '3', '4', '5', '6'].includes(e.key) && indexData) {
+        const modes = Object.keys(MODE_LABELS).filter((m) =>
+          indexData.maps.some((mp) => mp.mode === m)
+        );
+        const targetMode = modes[Number(e.key) - 1];
+        if (targetMode) {
+          setSelectedMode(targetMode);
+          const firstMap = indexData.maps.find((mp) => mp.mode === targetMode);
+          if (firstMap) setSelectedEventId(firstMap.event_id);
+        }
+      } else if (['q', 'w', 'r', 't'].includes(k) && indexData) {
+        const mapIdx = { q: 0, w: 1, r: 2, t: 3 }[k] ?? 0;
+        const modeMaps = indexData.maps.filter((mp) => mp.mode === selectedMode);
+        if (modeMaps[mapIdx]) setSelectedEventId(modeMaps[mapIdx].event_id);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setFocusedBrawlerIdx((i) => Math.max(0, i - 1));
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const cols = simpleMode || matchMode ? 5 : 3;
+        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + cols));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const cols = simpleMode || matchMode ? 5 : 3;
+        setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
+      } else if (k === 'e' && scoredBrawlers[focusedBrawlerIdx]) {
+        handleAddEnemy(scoredBrawlers[focusedBrawlerIdx].id);
+      } else if (k === 'a' && scoredBrawlers[focusedBrawlerIdx]) {
+        handleAddAlly(scoredBrawlers[focusedBrawlerIdx].id);
+      } else if (k === 'b' && scoredBrawlers[focusedBrawlerIdx]) {
+        handleAddBan(scoredBrawlers[focusedBrawlerIdx].id);
+      } else if (k === 'i' && scoredBrawlers[focusedBrawlerIdx]) {
+        setActiveBrawler(scoredBrawlers[focusedBrawlerIdx]);
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'Alt' && altPressedAlone) {
+        e.preventDefault();
+        toggleShortcutMode();
+      }
+      altPressedAlone = false;
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  });
 
   const [enemyIds, setEnemyIds] = useState<number[]>([]);
   const [allyIds, setAllyIds] = useState<number[]>([]);
@@ -1075,6 +1316,31 @@ export default function HomePage() {
                 />
               </button>
             </div>
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+              <div>
+                <div className="text-sm font-bold text-white">
+                  {t('快捷鍵模式 (Alt)', 'Shortcut Mode (Alt)')}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-400">
+                  {t('單按 Alt 快速開關，支援方向鍵選角、E/A/B/I、1~6 切換模式', 'Press Alt to toggle; use arrows + E/A/B/I, 1-6 modes, / search')}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={shortcutMode}
+                onClick={toggleShortcutMode}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  shortcutMode ? 'bg-[#00E5FF]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    shortcutMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
             {/* Account Management */}
             <div className="mt-4 border-t border-white/10 pt-4">
               <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -1181,6 +1447,7 @@ export default function HomePage() {
           <div className="relative flex-1 lg:max-w-xs">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -1416,6 +1683,7 @@ export default function HomePage() {
             tagMeta={tagMetaMap[String(b.id)]}
             showSampleDebug={showSampleDebug}
             compact={simpleMode || matchMode}
+            isFocused={shortcutMode && idx === focusedBrawlerIdx}
             myPowerLevel={
               myBrawlerPowerMap ? (myBrawlerPowerMap.get(b.id) ?? null) : undefined
             }
@@ -1429,6 +1697,65 @@ export default function HomePage() {
           />
         ))}
       </section>
+
+      {/* Shortcut Mode Floating Indicator + Help Modal */}
+      {shortcutMode && (
+        <button
+          type="button"
+          onClick={() => setShowShortcutHelp(true)}
+          className="fixed bottom-4 right-4 z-40 hidden items-center gap-2 rounded-full border border-[#00E5FF]/50 bg-[#090d1a]/90 px-3.5 py-1.5 text-xs font-bold text-[#00E5FF] shadow-lg backdrop-blur-sm transition hover:bg-[#131b33] md:inline-flex"
+        >
+          <span>{t('Alt 快捷鍵模式中', 'Shortcut Mode (Alt)')}</span>
+          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white">?</span>
+        </button>
+      )}
+      {showShortcutHelp && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('快捷鍵一覽', 'Keyboard Shortcuts')}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setShowShortcutHelp(false)}
+        >
+          <div
+            className="brawl-panel w-full max-w-md rounded-2xl bg-[#131b33] p-5 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+              <span className="text-base font-black text-[#00E5FF]">
+                {t('快捷鍵一覽', 'Keyboard Shortcuts')}
+              </span>
+              <button
+                type="button"
+                aria-label={t('關閉', 'Close')}
+                onClick={() => setShowShortcutHelp(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {[
+                ['Alt', t('開關快捷鍵模式', 'Toggle Shortcut Mode')],
+                ['/ 或 Ctrl+K', t('搜尋英雄', 'Search Brawlers')],
+                ['↑ ↓ ← →', t('移動焦點卡片', 'Move Card Focus')],
+                ['E / A / B', t('敵方 / 我方 / 禁用', 'Enemy / Ally / Ban')],
+                ['I', t('開啟英雄詳情', 'Open Brawler Info')],
+                ['Z / X', t('撤銷 / 清空選角', 'Undo / Clear Draft')],
+                ['1 ~ 6', t('切換對戰模式', 'Switch Mode')],
+                ['Q / W / R / T', t('切換地圖 1~4', 'Switch Map 1-4')],
+                ['M / S', t('對局 / 簡易模式', 'Match / Simple Mode')],
+                ['?', t('開啟此說明', 'Toggle This Help')],
+              ].map(([key, desc]) => (
+                <div key={key} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#090d1a]/70 px-2.5 py-1.5">
+                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFC800]">{key}</kbd>
+                  <span className="truncate text-slate-300">{desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <BrawlerModal
         brawler={activeBrawler}

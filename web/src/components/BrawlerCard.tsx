@@ -14,6 +14,7 @@ interface BrawlerCardProps {
   tagMeta?: BrawlerTagMeta;
   showSampleDebug: boolean;
   compact?: boolean;
+  isFocused?: boolean;
   myPowerLevel?: number | null; // undefined = not loaded; null = not unlocked; 1..11 = level
   enemyDisabled: boolean;
   allyDisabled: boolean;
@@ -30,6 +31,7 @@ export function BrawlerCard({
   tagMeta,
   showSampleDebug,
   compact = false,
+  isFocused = false,
   myPowerLevel,
   enemyDisabled,
   allyDisabled,
@@ -67,6 +69,8 @@ export function BrawlerCard({
           : {}),
       }}
       className={`brawl-card relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#131b33] transition duration-150 hover:-translate-y-0.5 ${
+        isFocused ? 'ring-2 ring-[#00E5FF] shadow-[0_0_20px_rgba(0,229,255,0.25)]' : ''
+      } ${
         compact ? 'p-2.5' : 'p-4'
       }`}
     >
