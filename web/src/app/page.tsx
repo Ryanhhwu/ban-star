@@ -1798,7 +1798,51 @@ export default function HomePage() {
         </div>
       )}
 
-      <BrawlerModal
+      {/* Mobile-only Material 3 Bottom Navigation Bar */}
+      <nav
+        aria-label={t('行動版導覽列', 'Mobile Navigation')}
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-white/10 bg-[#090d1a]/95 px-2 py-2 backdrop-blur-md md:hidden"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTab('banpick')}
+          className={`flex flex-col items-center gap-1 rounded-xl px-5 py-1.5 text-[11px] font-bold transition ${
+            activeTab === 'banpick'
+              ? 'bg-[#FFC800]/15 text-[#FFC800]'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Swords className="h-5 w-5" />
+          <span>{t('選角分析', 'Draft')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('mybrawler')}
+          className={`flex flex-col items-center gap-1 rounded-xl px-5 py-1.5 text-[11px] font-bold transition ${
+            activeTab === 'mybrawler'
+              ? 'bg-[#00E5FF]/15 text-[#00E5FF]'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <User className="h-5 w-5" />
+          <span>{t('個人與英雄', 'Me')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowSettings(true)}
+          className={`flex flex-col items-center gap-1 rounded-xl px-5 py-1.5 text-[11px] font-bold transition ${
+            showSettings
+              ? 'bg-white/15 text-white'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Settings className="h-5 w-5" />
+          <span>{t('設定', 'Settings')}</span>
+        </button>
+      </nav>
+
+      {/* Brawler Detail Modal */}
         brawler={activeBrawler}
         brawlerMap={brawlerMap}
         tagMeta={activeBrawler ? tagMetaMap[String(activeBrawler.id)] : undefined}
