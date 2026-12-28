@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { StarFlowLoader } from '@/components/StarFlowLoader';
 import {
   BrawlerMapStat,
@@ -309,8 +309,10 @@ export default function HomePage() {
       .then((data: MapDetailData) => {
         mapCacheRef.current.set(selectedEventId, data);
         if (!cancelled) {
-          setMapDetail(data);
-          setIsMapLoading(false);
+          startTransition(() => {
+            setMapDetail(data);
+            setIsMapLoading(false);
+          });
         }
       })
       .catch(() => {
