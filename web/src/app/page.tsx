@@ -50,6 +50,24 @@ import {
   User,
 } from 'lucide-react';
 
+const MODE_SHORT_ZH: Record<string, string> = {
+  gemGrab: '寶石',
+  brawlBall: '足球',
+  bounty: '搶星',
+  heist: '金庫',
+  hotZone: '據點',
+  knockout: '淘汰',
+};
+
+const MODE_SHORT_EN: Record<string, string> = {
+  gemGrab: 'Gem',
+  brawlBall: 'Ball',
+  bounty: 'Bounty',
+  heist: 'Heist',
+  hotZone: 'Zone',
+  knockout: 'KO',
+};
+
 const MODE_EN_LABELS: Record<string, string> = {
   knockout: 'Knockout',
   bounty: 'Bounty',
@@ -940,7 +958,18 @@ export default function HomePage() {
                   />
                   {!matchMode && (
                     <span className="hidden md:inline">
-                      {lang === 'zh' ? meta.label : (MODE_EN_LABELS[mode] ?? mode)}
+                      {simpleMode ? (
+                    <span>{lang === 'zh' ? (MODE_SHORT_ZH[mode] ?? meta.label) : (MODE_SHORT_EN[mode] ?? mode)}</span>
+                  ) : (
+                    <>
+                      <span className="sm:hidden">
+                        {lang === 'zh' ? (MODE_SHORT_ZH[mode] ?? meta.label) : (MODE_SHORT_EN[mode] ?? mode)}
+                      </span>
+                      <span className="hidden sm:inline">
+                        {lang === 'zh' ? meta.label : (MODE_EN_LABELS[mode] ?? mode)}
+                      </span>
+                    </>
+                  )}
                     </span>
                   )}
                 </button>
