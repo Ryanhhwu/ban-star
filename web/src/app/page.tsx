@@ -962,10 +962,10 @@ export default function HomePage() {
                     <span>{lang === 'zh' ? (MODE_SHORT_ZH[mode] ?? meta.label) : (MODE_SHORT_EN[mode] ?? mode)}</span>
                   ) : (
                     <>
-                      <span className="sm:hidden">
+                      <span className="lg:hidden">
                         {lang === 'zh' ? (MODE_SHORT_ZH[mode] ?? meta.label) : (MODE_SHORT_EN[mode] ?? mode)}
                       </span>
-                      <span className="hidden sm:inline">
+                      <span className="hidden lg:inline">
                         {lang === 'zh' ? meta.label : (MODE_EN_LABELS[mode] ?? mode)}
                       </span>
                     </>
