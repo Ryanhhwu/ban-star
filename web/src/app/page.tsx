@@ -296,11 +296,11 @@ export default function HomePage() {
         const cols = simpleMode || matchMode ? 5 : 3;
         setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
       } else if (k === 'e' && scoredBrawlers[focusedBrawlerIdx]) {
-        handleAddEnemy(scoredBrawlers[focusedBrawlerIdx].id);
+        addEnemy(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'a' && scoredBrawlers[focusedBrawlerIdx]) {
-        handleAddAlly(scoredBrawlers[focusedBrawlerIdx].id);
+        addAlly(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'b' && scoredBrawlers[focusedBrawlerIdx]) {
-        handleAddBan(scoredBrawlers[focusedBrawlerIdx].id);
+        addBan(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'i' && scoredBrawlers[focusedBrawlerIdx]) {
         setActiveBrawler(scoredBrawlers[focusedBrawlerIdx]);
       }
@@ -419,11 +419,11 @@ export default function HomePage() {
         const cols = simpleMode || matchMode ? 5 : 3;
         setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
       } else if (k === 'e' && scoredBrawlers[focusedBrawlerIdx]) {
-        handleAddEnemy(scoredBrawlers[focusedBrawlerIdx].id);
+        addEnemy(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'a' && scoredBrawlers[focusedBrawlerIdx]) {
-        handleAddAlly(scoredBrawlers[focusedBrawlerIdx].id);
+        addAlly(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'b' && scoredBrawlers[focusedBrawlerIdx]) {
-        handleAddBan(scoredBrawlers[focusedBrawlerIdx].id);
+        addBan(scoredBrawlers[focusedBrawlerIdx].id);
       } else if (k === 'i' && scoredBrawlers[focusedBrawlerIdx]) {
         setActiveBrawler(scoredBrawlers[focusedBrawlerIdx]);
       }
