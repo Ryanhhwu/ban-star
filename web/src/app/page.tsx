@@ -1843,6 +1843,7 @@ export default function HomePage() {
       </nav>
 
       {/* Brawler Detail Modal */}
+      <BrawlerModal
         brawler={activeBrawler}
         brawlerMap={brawlerMap}
         tagMeta={activeBrawler ? tagMetaMap[String(activeBrawler.id)] : undefined}
