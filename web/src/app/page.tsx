@@ -157,7 +157,7 @@ export default function HomePage() {
   const [matchMode, setMatchMode] = useState(false);
   const [simpleMode, setSimpleMode] = useState(false);
   const [shortcutMode, setShortcutMode] = useState(false);
-  const [focusedBrawlerIdx, setFocusedBrawlerIdx] = useState(0);
+  const [focusedBrawlerIdx, setFocusedBrawlerIdx] = useState(-1);
   const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -290,18 +290,19 @@ export default function HomePage() {
         if (modeMaps[mapIdx]) setSelectedEventId(modeMaps[mapIdx].event_id);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + 1));
+        setFocusedBrawlerIdx((i) => (i < 0 ? 0 : Math.min(scoredBrawlers.length - 1, i + 1)));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        setFocusedBrawlerIdx((i) => Math.max(0, i - 1));
+        setFocusedBrawlerIdx((i) => (i < 0 ? 0 : Math.max(0, i - 1)));
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         const cols = simpleMode || matchMode ? 5 : 3;
-        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + cols));
+        setFocusedBrawlerIdx((i) => (i < 0 ? 0 : Math.min(scoredBrawlers.length - 1, i + cols)));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         const cols = simpleMode || matchMode ? 5 : 3;
         if (focusedBrawlerIdx < cols) {
+          setFocusedBrawlerIdx(-1);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
@@ -424,18 +425,19 @@ export default function HomePage() {
         if (modeMaps[mapIdx]) setSelectedEventId(modeMaps[mapIdx].event_id);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + 1));
+        setFocusedBrawlerIdx((i) => (i < 0 ? 0 : Math.min(scoredBrawlers.length - 1, i + 1)));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        setFocusedBrawlerIdx((i) => Math.max(0, i - 1));
+        setFocusedBrawlerIdx((i) => (i < 0 ? 0 : Math.max(0, i - 1)));
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         const cols = simpleMode || matchMode ? 5 : 3;
-        setFocusedBrawlerIdx((i) => Math.min(scoredBrawlers.length - 1, i + cols));
+        setFocusedBrawlerIdx((i) => (i < 0 ? 0 : Math.min(scoredBrawlers.length - 1, i + cols)));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         const cols = simpleMode || matchMode ? 5 : 3;
         if (focusedBrawlerIdx < cols) {
+          setFocusedBrawlerIdx(-1);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           setFocusedBrawlerIdx((i) => Math.max(0, i - cols));
