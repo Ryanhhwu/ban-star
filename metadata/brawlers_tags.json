@@ -8,7 +8,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Common",
+      "color": "#b9eaff"
+    }
   },
   "16000001": {
     "id": 16000001,
@@ -19,7 +23,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000002": {
     "id": 16000002,
@@ -30,7 +38,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000003": {
     "id": 16000003,
@@ -41,7 +53,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000004": {
     "id": 16000004,
@@ -52,7 +68,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000005": {
     "id": 16000005,
@@ -63,7 +83,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000006": {
     "id": 16000006,
@@ -74,7 +98,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000007": {
     "id": 16000007,
@@ -85,7 +113,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000008": {
     "id": 16000008,
@@ -96,7 +128,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000009": {
     "id": 16000009,
@@ -107,7 +143,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000010": {
     "id": 16000010,
@@ -118,7 +158,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000011": {
     "id": 16000011,
@@ -129,7 +173,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000012": {
     "id": 16000012,
@@ -140,7 +188,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000013": {
     "id": 16000013,
@@ -151,7 +203,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000014": {
     "id": 16000014,
@@ -162,7 +218,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000015": {
     "id": 16000015,
@@ -173,7 +233,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000016": {
     "id": 16000016,
@@ -184,7 +248,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000017": {
     "id": 16000017,
@@ -195,7 +263,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000018": {
     "id": 16000018,
@@ -206,7 +278,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000019": {
     "id": 16000019,
@@ -217,7 +293,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000020": {
     "id": 16000020,
@@ -228,7 +308,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000021": {
     "id": 16000021,
@@ -239,7 +323,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000022": {
     "id": 16000022,
@@ -250,7 +338,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000023": {
     "id": 16000023,
@@ -261,7 +353,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000024": {
     "id": 16000024,
@@ -272,7 +368,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Rare",
+      "color": "#68fd58"
+    }
   },
   "16000025": {
     "id": 16000025,
@@ -283,7 +383,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000026": {
     "id": 16000026,
@@ -294,7 +398,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000027": {
     "id": 16000027,
@@ -305,7 +413,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000028": {
     "id": 16000028,
@@ -316,7 +428,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000029": {
     "id": 16000029,
@@ -327,7 +443,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000030": {
     "id": 16000030,
@@ -338,7 +458,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000031": {
     "id": 16000031,
@@ -349,7 +473,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000032": {
     "id": 16000032,
@@ -360,7 +488,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000034": {
     "id": 16000034,
@@ -371,7 +503,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000035": {
     "id": 16000035,
@@ -382,7 +518,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000036": {
     "id": 16000036,
@@ -393,7 +533,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000037": {
     "id": 16000037,
@@ -404,7 +548,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000038": {
     "id": 16000038,
@@ -415,7 +563,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000039": {
     "id": 16000039,
@@ -426,7 +578,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000040": {
     "id": 16000040,
@@ -437,7 +593,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000041": {
     "id": 16000041,
@@ -448,7 +608,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000042": {
     "id": 16000042,
@@ -459,7 +623,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000043": {
     "id": 16000043,
@@ -470,7 +638,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000044": {
     "id": 16000044,
@@ -481,7 +653,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000045": {
     "id": 16000045,
@@ -492,7 +668,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000046": {
     "id": 16000046,
@@ -503,7 +683,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000047": {
     "id": 16000047,
@@ -514,7 +698,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000048": {
     "id": 16000048,
@@ -525,7 +713,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000049": {
     "id": 16000049,
@@ -536,7 +728,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000050": {
     "id": 16000050,
@@ -547,7 +743,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000051": {
     "id": 16000051,
@@ -558,7 +758,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000052": {
     "id": 16000052,
@@ -569,7 +773,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000053": {
     "id": 16000053,
@@ -580,7 +788,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000054": {
     "id": 16000054,
@@ -591,7 +803,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000056": {
     "id": 16000056,
@@ -602,7 +818,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000057": {
     "id": 16000057,
@@ -613,7 +833,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000058": {
     "id": 16000058,
@@ -624,7 +848,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000059": {
     "id": 16000059,
@@ -635,7 +863,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000060": {
     "id": 16000060,
@@ -646,7 +878,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000061": {
     "id": 16000061,
@@ -657,7 +893,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Super Rare",
+      "color": "#5ab3ff"
+    }
   },
   "16000062": {
     "id": 16000062,
@@ -668,7 +908,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000063": {
     "id": 16000063,
@@ -679,7 +923,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000064": {
     "id": 16000064,
@@ -690,7 +938,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000065": {
     "id": 16000065,
@@ -701,7 +953,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000066": {
     "id": 16000066,
@@ -712,7 +968,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000067": {
     "id": 16000067,
@@ -723,7 +983,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000068": {
     "id": 16000068,
@@ -734,7 +998,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000069": {
     "id": 16000069,
@@ -745,7 +1013,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000070": {
     "id": 16000070,
@@ -756,7 +1028,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000071": {
     "id": 16000071,
@@ -767,7 +1043,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000072": {
     "id": 16000072,
@@ -778,7 +1058,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000073": {
     "id": 16000073,
@@ -789,7 +1073,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000074": {
     "id": 16000074,
@@ -800,7 +1088,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000075": {
     "id": 16000075,
@@ -811,7 +1103,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000076": {
     "id": 16000076,
@@ -822,7 +1118,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000077": {
     "id": 16000077,
@@ -833,7 +1133,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000078": {
     "id": 16000078,
@@ -844,7 +1148,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000079": {
     "id": 16000079,
@@ -855,7 +1163,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000080": {
     "id": 16000080,
@@ -866,7 +1178,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000081": {
     "id": 16000081,
@@ -877,7 +1193,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000082": {
     "id": 16000082,
@@ -888,7 +1208,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000083": {
     "id": 16000083,
@@ -899,7 +1223,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000084": {
     "id": 16000084,
@@ -910,7 +1238,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000085": {
     "id": 16000085,
@@ -921,7 +1253,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000086": {
     "id": 16000086,
@@ -932,7 +1268,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000087": {
     "id": 16000087,
@@ -943,7 +1283,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000089": {
     "id": 16000089,
@@ -954,7 +1298,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000090": {
     "id": 16000090,
@@ -965,7 +1313,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000091": {
     "id": 16000091,
@@ -976,7 +1328,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000092": {
     "id": 16000092,
@@ -987,7 +1343,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000093": {
     "id": 16000093,
@@ -998,7 +1358,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000094": {
     "id": 16000094,
@@ -1009,7 +1373,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Ultra Legendary",
+      "color": "#e1fb2a"
+    }
   },
   "16000095": {
     "id": 16000095,
@@ -1020,7 +1388,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000096": {
     "id": 16000096,
@@ -1031,7 +1403,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000097": {
     "id": 16000097,
@@ -1042,7 +1418,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000098": {
     "id": 16000098,
@@ -1053,7 +1433,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000099": {
     "id": 16000099,
@@ -1064,7 +1448,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000100": {
     "id": 16000100,
@@ -1075,7 +1463,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000101": {
     "id": 16000101,
@@ -1086,7 +1478,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000102": {
     "id": 16000102,
@@ -1097,7 +1493,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Ultra Legendary",
+      "color": "#e1fb2a"
+    }
   },
   "16000103": {
     "id": 16000103,
@@ -1108,7 +1508,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000104": {
     "id": 16000104,
@@ -1119,7 +1523,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000105": {
     "id": 16000105,
@@ -1130,7 +1538,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000106": {
     "id": 16000106,
@@ -1141,7 +1553,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Epic",
+      "color": "#d850ff"
+    }
   },
   "16000107": {
     "id": 16000107,
@@ -1152,7 +1568,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Legendary",
+      "color": "#fff11e"
+    }
   },
   "16000108": {
     "id": 16000108,
@@ -1163,7 +1583,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000109": {
     "id": 16000109,
@@ -1174,7 +1598,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000110": {
     "id": 16000110,
@@ -1185,7 +1613,11 @@
       "range": "medium",
       "role": "damage_dealer"
     },
-    "needs_review": true
+    "needs_review": true,
+    "rarity": {
+      "name": "Mythic",
+      "color": "#fe5e72"
+    }
   },
   "16000111": {
     "id": 16000111,
