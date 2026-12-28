@@ -1250,7 +1250,7 @@ export default function HomePage() {
                 <div className="relative mx-auto flex w-full justify-center overflow-hidden rounded-lg md:w-[85%] md:border-2 md:border-black">
                   {shortcutMode && (
                     <kbd className="pointer-events-none absolute left-1.5 top-1.5 z-10 hidden rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFC800] md:inline">
-                      {['Q', 'W', 'R', 'T'][filteredMaps.indexOf(m)] ?? ''}
+                      {['Q', 'W', 'R', 'T'][mapsInMode.indexOf(m)] ?? ''}
                     </kbd>
                   )}
                   <img
