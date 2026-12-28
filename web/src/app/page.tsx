@@ -1798,6 +1798,17 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Brawler Detail Modal */}
+      <BrawlerModal
+        brawler={activeBrawler}
+        brawlerMap={brawlerMap}
+        tagMeta={activeBrawler ? tagMetaMap[String(activeBrawler.id)] : undefined}
+        showSampleDebug={showSampleDebug}
+        onClose={() => setActiveBrawler(null)}
+      />
+          </>
+        )}
+
       {/* Mobile-only Material 3 Bottom Navigation Bar */}
       <nav
         aria-label={t('行動版導覽列', 'Mobile Navigation')}
@@ -1841,17 +1852,6 @@ export default function HomePage() {
           <span>{t('設定', 'Settings')}</span>
         </button>
       </nav>
-
-      {/* Brawler Detail Modal */}
-      <BrawlerModal
-        brawler={activeBrawler}
-        brawlerMap={brawlerMap}
-        tagMeta={activeBrawler ? tagMetaMap[String(activeBrawler.id)] : undefined}
-        showSampleDebug={showSampleDebug}
-        onClose={() => setActiveBrawler(null)}
-      />
-          </>
-        )}
 
       {showUpdateInfo && indexData && (
         <div
