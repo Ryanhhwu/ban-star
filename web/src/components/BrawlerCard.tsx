@@ -49,7 +49,7 @@ export function BrawlerCard({
 
   useEffect(() => {
     if (shortcutMode && isFocused && cardRef.current) {
-      cardRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      cardRef.current.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   }, [shortcutMode, isFocused]);
   const tintGradient = useBrawlerTint(b.id);
