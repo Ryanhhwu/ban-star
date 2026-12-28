@@ -992,21 +992,21 @@ export default function HomePage() {
                     : 'bg-[#0f172a] hover:bg-[#1e293b]'
                 }`}
               >
-                <div className="relative flex w-full justify-center overflow-hidden rounded-lg lg:border-2 lg:border-black">
+                <div className="relative flex w-full justify-center overflow-hidden rounded-lg md:border-2 md:border-black">
                   <img
                     src={getMapImageUrl(m.event_id)}
                     alt={m.map_name}
-                    className={`w-auto rounded-lg border-2 border-black object-cover lg:w-full lg:rounded-none lg:border-0 lg:object-bottom ${
-                      matchMode ? 'h-20' : 'h-32 lg:h-[230px]'
+                    className={`w-auto rounded-lg border-2 border-black object-cover md:w-full md:rounded-none md:border-0 md:object-bottom ${
+                      matchMode ? 'h-20' : 'h-32 md:h-[230px]'
                     }`}
                   />
-                  <div className="hidden lg:flex absolute inset-x-0 bottom-0 items-center justify-center bg-black/65 px-2 py-1.5 backdrop-blur-[2px]">
+                  <div className="hidden md:flex absolute inset-x-0 bottom-0 items-center justify-center bg-black/65 px-2 py-1.5 backdrop-blur-[2px]">
                     <span className="truncate text-sm font-black text-white">
                       {lang === 'zh' ? getMapZhName(m.map_name) : m.map_name}
                     </span>
                   </div>
                 </div>
-                <div className="w-full lg:hidden">
+                <div className="w-full md:hidden">
                   <div className="truncate text-xs font-black text-white sm:text-sm">
                     {lang === 'zh' ? getMapZhName(m.map_name) : m.map_name}
                   </div>
