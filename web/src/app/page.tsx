@@ -1017,7 +1017,7 @@ export default function HomePage() {
         backgroundImage: currentModeTheme?.pageGradient,
       }}
     >
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 md:pb-8 lg:px-8">
         {/* Memphis Design Ban Star Header + Tab Switcher */}
         <header className="mb-6 flex flex-col gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-wrap items-center gap-6">
@@ -1101,7 +1101,7 @@ export default function HomePage() {
                 onClick={() => setActiveTab('banpick')}
                 title="P/B Analysis"
                 aria-label="P/B Analysis"
-                className={`brawl-btn inline-flex h-10 w-11 items-center justify-center rounded-xl transition ${
+                className={`brawl-btn hidden h-10 w-11 items-center justify-center rounded-xl transition md:inline-flex ${
                   activeTab === 'banpick'
                     ? 'bg-[#FFC800] text-black'
                     : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
@@ -1113,7 +1113,7 @@ export default function HomePage() {
                 onClick={() => setActiveTab('mybrawler')}
                 title="ME"
                 aria-label="ME"
-                className={`brawl-btn inline-flex h-10 w-11 items-center justify-center rounded-xl transition ${
+                className={`brawl-btn hidden h-10 w-11 items-center justify-center rounded-xl transition md:inline-flex ${
                   activeTab === 'mybrawler'
                     ? 'bg-[#00E5FF] text-black'
                     : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
@@ -1126,7 +1126,7 @@ export default function HomePage() {
                 onClick={() => setShowSettings((p) => !p)}
                 title={t('設定', 'Settings')}
                 aria-label={t('設定', 'Settings')}
-                className={`brawl-btn inline-flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                className={`brawl-btn hidden h-10 w-10 items-center justify-center rounded-xl transition md:inline-flex ${
                   showSettings
                     ? 'bg-[#00E5FF] text-black'
                     : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549] hover:text-white'
@@ -1350,7 +1350,7 @@ export default function HomePage() {
                 />
               </button>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+            <div className="mt-3 hidden items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5 md:flex">
               <div>
                 <div className="text-sm font-bold text-white">
                   {t('快捷鍵模式 (Alt)', 'Shortcut Mode (Alt)')}

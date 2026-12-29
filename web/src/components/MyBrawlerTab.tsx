@@ -511,10 +511,10 @@ export function MyBrawlerTab({
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="rounded-xl border-2 border-black bg-[#090d1a] px-3 py-2">
                 <div className="text-[10px] font-bold text-slate-400">{t('總獎盃 / 最高', 'Trophies / Best')}</div>
-                <div className="mt-0.5 text-sm font-black text-[#FFC800] whitespace-nowrap">
-                  {activeProfile.trophies.toLocaleString()}
+                <div className="mt-0.5 flex flex-wrap items-baseline justify-center gap-x-1 text-sm font-black text-[#FFC800]">
+                  <span>{activeProfile.trophies.toLocaleString()}</span>
                   <span className="text-xs font-semibold text-slate-400">
-                    {' '}/ {activeProfile.highestTrophies.toLocaleString()}
+                    / {activeProfile.highestTrophies.toLocaleString()}
                   </span>
                 </div>
               </div>
