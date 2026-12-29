@@ -1909,6 +1909,8 @@ export default function HomePage() {
               <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
                 <span className="text-slate-400">對戰類型</span>
                 <span className="font-bold text-emerald-300">排位賽</span>
+              </div>
+            </div>
           </div>
         </div>
       )}
