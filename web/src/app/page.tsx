@@ -152,7 +152,7 @@ export default function HomePage() {
   const [isOverlayMode, setIsOverlayMode] = useState(false);
   const [overlayPart, setOverlayPart] = useState<'top' | 'left' | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler'>('banpick');
+  const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler' | 'settings'>('banpick');
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
   const [matchMode, setMatchMode] = useState(false);
   const [simpleMode, setSimpleMode] = useState(false);
@@ -1174,6 +1174,116 @@ export default function HomePage() {
           </div>
         </header>
 
+        {activeTab === 'settings' && (
+          <section className="brawl-panel rounded-2xl bg-[#131b33] p-5 text-white md:hidden">
+            <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3 text-base font-black">
+              <Settings className="h-4 w-4 text-[#00E5FF]" />
+              <span>{t('設定', 'Settings')}</span>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+                <div>
+                  <div className="text-sm font-bold text-white">{t('簡易模式', 'Simple Mode')}</div>
+                  <div className="mt-0.5 text-xs text-slate-400">
+                    {t('隱藏選角與篩選列，免捲動直接查看地圖與前五名英雄', 'Compact view: pick map and see top 5 brawlers without scrolling')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={simpleMode}
+                  onClick={toggleSimpleMode}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                    simpleMode ? 'bg-[#84cc16]' : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                      simpleMode ? 'translate-x-5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+                <div>
+                  <div className="text-sm font-bold text-white">{t('介面語言', 'Language')}</div>
+                  <div className="mt-0.5 text-xs text-slate-400">{lang === 'zh' ? '繁體中文' : 'English'}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  className="brawl-btn rounded-lg bg-[#1e293b] px-3 py-1.5 text-xs font-black text-white"
+                >
+                  {lang === 'zh' ? '切換 EN' : '切換 中文'}
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                {t('帳號管理', 'Account Management')}
+              </div>
+              {savedAccounts.length === 0 ? (
+                <div className="rounded-xl border border-white/10 bg-[#090d1a]/50 p-3 text-xs text-slate-400">
+                  {t('尚未儲存任何帳號', 'No saved accounts')}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {savedAccounts.map((acc) => {
+                    const isMe = playerProfile?.tag === acc.tag;
+                    return (
+                      <div
+                        key={acc.tag}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#090d1a]/70 px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="truncate font-bold text-white">{acc.name}</span>
+                          <span className="ml-1.5 font-mono text-[10px] text-slate-400">{acc.tag}</span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {isMe ? (
+                            <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
+                              {t('本人', 'Me')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                fetch(`/api/player/${encodeURIComponent(acc.tag.replace(/^#/, ''))}`)
+                                  .then((r) => (r.ok ? r.json() : null))
+                                  .then((data) => {
+                                    if (data && !data.error) {
+                                      setPlayerProfile(data);
+                                      localStorage.setItem('banstar_player_profile', JSON.stringify(data));
+                                    }
+                                  })
+                                  .catch(() => {});
+                              }}
+                              className="rounded-lg border border-[#FFC800]/40 bg-[#FFC800]/15 px-2 py-1 text-[10px] font-bold text-[#FFC800]"
+                            >
+                              {t('設為本人', 'Set Me')}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = savedAccounts.filter((x) => x.tag !== acc.tag);
+                              setSavedAccounts(next);
+                              localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));
+                            }}
+                            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300"
+                          >
+                            {t('移除', 'Remove')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
         {activeTab === 'mybrawler' ? (
           <MyBrawlerTab
             profile={playerProfile}
@@ -1841,9 +1951,9 @@ export default function HomePage() {
         </button>
         <button
           type="button"
-          onClick={() => setShowSettings(true)}
+          onClick={() => setActiveTab('settings')}
           className={`flex flex-col items-center gap-1 rounded-xl px-5 py-1.5 text-[11px] font-bold transition ${
-            showSettings
+            activeTab === 'settings'
               ? 'bg-white/15 text-white'
               : 'text-slate-400 hover:text-white'
           }`}
@@ -1864,7 +1974,7 @@ export default function HomePage() {
           >
             <div className="mb-3 flex items-center justify-between border-b-2 border-black/60 pb-2">
               <h3 className="text-base font-black text-[#FFC800]">
-                資料庫更新資訊
+                {t('資料庫更新資訊', 'Database Update Info')}
               </h3>
               <button
                 type="button"
@@ -1907,8 +2017,8 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
-                <span className="text-slate-400">對戰類型</span>
-                <span className="font-bold text-emerald-300">排位賽</span>
+                <span className="text-slate-400">{t('對戰類型', 'Match Type')}</span>
+                <span className="font-bold text-emerald-300">{t('排位賽', 'Ranked')}</span>
               </div>
             </div>
           </div>
