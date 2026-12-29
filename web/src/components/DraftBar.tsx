@@ -467,7 +467,7 @@ export function DraftBar({
           : 'text-[#FFC800]';
 
   return (
-    <div className="brawl-panel sticky top-2 z-30 rounded-2xl bg-[#131b33]/95 p-4 backdrop-blur-xl">
+    <div className="brawl-panel z-30 rounded-2xl bg-[#131b33]/95 p-4 backdrop-blur-xl md:sticky md:top-2">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Left: Enemy (row 1), Ally (row 2), Ban (row 3) */}
         <div className="flex flex-col gap-2.5">

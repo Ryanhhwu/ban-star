@@ -1999,7 +1999,7 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
-                <span className="text-slate-400">收錄場數</span>
+                <span className="text-slate-400">{t('收錄場數', 'Matches Recorded')}</span>
                 <span className="font-bold text-[#00E5FF]">
                   {(
                     indexData.total_matches ??
@@ -2009,7 +2009,7 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b1021] px-3 py-2">
-                <span className="text-slate-400">資料範圍</span>
+                <span className="text-slate-400">{t('資料範圍', 'Data Range')}</span>
                 <span className="font-bold text-slate-200">
                   {indexData.oldest_match_at && indexData.newest_match_at
                     ? `${indexData.oldest_match_at.slice(0, 4)}/${indexData.oldest_match_at.slice(4, 6)}/${indexData.oldest_match_at.slice(6, 8)} ～ ${indexData.newest_match_at.slice(0, 4)}/${indexData.newest_match_at.slice(4, 6)}/${indexData.newest_match_at.slice(6, 8)}`
