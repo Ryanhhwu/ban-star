@@ -177,14 +177,14 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (!showSettings) return;
+    if (!showSettings && activeTab !== 'settings') return;
     try {
       const raw = localStorage.getItem('banstar_tracked_tags');
       setSavedAccounts(raw ? JSON.parse(raw) : []);
     } catch {
       setSavedAccounts([]);
     }
-  }, [showSettings]);
+  }, [showSettings, activeTab]);
 
   useEffect(() => {
     try {
@@ -1214,7 +1214,7 @@ export default function HomePage() {
                   onClick={toggleLang}
                   className="brawl-btn rounded-lg bg-[#1e293b] px-3 py-1.5 text-xs font-black text-white"
                 >
-                  {lang === 'zh' ? '切換 EN' : '切換 中文'}
+                  {lang === 'zh' ? 'Switch to EN' : '切換為中文'}
                 </button>
               </div>
             </div>
@@ -1290,7 +1290,7 @@ export default function HomePage() {
             allBrawlersMeta={Object.values(tagMetaMap)}
             onProfileLoaded={handleProfileLoaded}
           />
-        ) : (
+        ) : activeTab === 'settings' ? null : (
           <>
 
       {/* Mode Tabs + 4-Column Map Selector (Clean 4x1 row on desktop) */}
