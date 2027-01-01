@@ -497,7 +497,22 @@ export default function HomePage() {
       const savedProfile = localStorage.getItem('banstar_player_profile');
       if (savedProfile) {
         try {
-          setPlayerProfile(JSON.parse(savedProfile));
+          const parsed = JSON.parse(savedProfile);
+          setPlayerProfile(parsed);
+          const lastTs = Number(localStorage.getItem('banstar_player_profile_ts') || '0');
+          if (parsed?.tag && Date.now() - lastTs > 12 * 60 * 60 * 1000) {
+            const cleanTag = String(parsed.tag).replace(/^#/, '');
+            fetch(`/api/player/${encodeURIComponent(cleanTag)}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((fresh) => {
+                if (fresh && !fresh.error) {
+                  setPlayerProfile(fresh);
+                  localStorage.setItem('banstar_player_profile', JSON.stringify(fresh));
+                  localStorage.setItem('banstar_player_profile_ts', String(Date.now()));
+                }
+              })
+              .catch(() => {});
+          }
         } catch {}
       }
     }
