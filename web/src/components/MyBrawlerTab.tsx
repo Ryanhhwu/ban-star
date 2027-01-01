@@ -191,7 +191,7 @@ export function MyBrawlerTab({
           const filtered = prev.filter((item) => item.tag !== data.tag);
           const next = [{ tag: data.tag, name: data.name }, ...filtered].slice(
             0,
-            3
+            5
           );
           if (typeof window !== 'undefined') {
             localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));

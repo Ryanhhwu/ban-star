@@ -1408,150 +1408,6 @@ export default function HomePage() {
       </section>
 
       {/* Sticky Cyber Brawl Draft Bar */}
-      {/* Settings Modal */}
-      {showSettings && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('設定', 'Settings')}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setShowSettings(false)}
-        >
-          <div
-            className="brawl-panel w-full max-w-sm rounded-2xl bg-[#131b33] p-5 text-white"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2 text-base font-black">
-                <Settings className="h-4 w-4 text-[#00E5FF]" />
-                <span>{t('顯示設定', 'Display Settings')}</span>
-              </div>
-              <button
-                type="button"
-                aria-label={t('關閉', 'Close')}
-                onClick={() => setShowSettings(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
-              <div>
-                <div className="text-sm font-bold text-white">
-                  {t('簡易模式', 'Simple Mode')}
-                </div>
-                <div className="mt-0.5 text-xs text-slate-400">
-                  {t('隱藏選角與篩選列，免捲動直接查看地圖與前五名英雄', 'Compact view: pick map and see top 5 brawlers without scrolling')}
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={simpleMode}
-                onClick={toggleSimpleMode}
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
-                  simpleMode ? 'bg-[#84cc16]' : 'bg-slate-700'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
-                    simpleMode ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </div>
-            <div className="mt-3 hidden items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5 md:flex">
-              <div>
-                <div className="text-sm font-bold text-white">
-                  {t('快捷鍵模式 (Alt)', 'Shortcut Mode (Alt)')}
-                </div>
-                <div className="mt-0.5 text-xs text-slate-400">
-                  {t('單按 Alt 快速開關，支援方向鍵選角、E/A/B/I、1~6 切換模式', 'Press Alt to toggle; use arrows + E/A/B/I, 1-6 modes, / search')}
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={shortcutMode}
-                onClick={toggleShortcutMode}
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
-                  shortcutMode ? 'bg-[#00E5FF]' : 'bg-slate-700'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
-                    shortcutMode ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </div>
-            {/* Account Management */}
-            <div className="mt-4 border-t border-white/10 pt-4">
-              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                {t('帳號管理', 'Account Management')}
-              </div>
-              {savedAccounts.length === 0 ? (
-                <div className="rounded-xl border border-white/10 bg-[#090d1a]/50 p-3 text-xs text-slate-400">
-                  {t('尚未儲存任何帳號', 'No saved accounts')}
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {savedAccounts.map((acc) => {
-                    const isMe = playerProfile?.tag === acc.tag;
-                    return (
-                      <div
-                        key={acc.tag}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#090d1a]/70 px-3 py-2 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <span className="truncate font-bold text-white">{acc.name}</span>
-                          <span className="ml-1.5 font-mono text-[10px] text-slate-400">{acc.tag}</span>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          {isMe ? (
-                            <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
-                              {t('本人', 'Me')}
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                fetch(`/api/player/${encodeURIComponent(acc.tag.replace(/^#/, ''))}`)
-                                  .then((r) => (r.ok ? r.json() : null))
-                                  .then((data) => {
-                                    if (data && !data.error) {
-                                      setPlayerProfile(data);
-                                      localStorage.setItem('banstar_player_profile', JSON.stringify(data));
-                                    }
-                                  })
-                                  .catch(() => {});
-                              }}
-                              className="rounded-lg border border-[#FFC800]/40 bg-[#FFC800]/15 px-2 py-1 text-[10px] font-bold text-[#FFC800] hover:bg-[#FFC800]/25"
-                            >
-                              {t('設為本人', 'Set Me')}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = savedAccounts.filter((x) => x.tag !== acc.tag);
-                              setSavedAccounts(next);
-                              localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));
-                            }}
-                            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25"
-                          >
-                            {t('移除', 'Remove')}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {!simpleMode && (
       <DraftBar
@@ -1962,6 +1818,151 @@ export default function HomePage() {
           <span>{t('設定', 'Settings')}</span>
         </button>
       </nav>
+
+      {/* Settings Modal */}
+      {showSettings && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('設定', 'Settings')}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setShowSettings(false)}
+        >
+          <div
+            className="brawl-panel w-full max-w-sm rounded-2xl bg-[#131b33] p-5 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 text-base font-black">
+                <Settings className="h-4 w-4 text-[#00E5FF]" />
+                <span>{t('顯示設定', 'Display Settings')}</span>
+              </div>
+              <button
+                type="button"
+                aria-label={t('關閉', 'Close')}
+                onClick={() => setShowSettings(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+              <div>
+                <div className="text-sm font-bold text-white">
+                  {t('簡易模式', 'Simple Mode')}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-400">
+                  {t('隱藏選角與篩選列，免捲動直接查看地圖與前五名英雄', 'Compact view: pick map and see top 5 brawlers without scrolling')}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={simpleMode}
+                onClick={toggleSimpleMode}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  simpleMode ? 'bg-[#84cc16]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    simpleMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+            <div className="mt-3 hidden items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5 md:flex">
+              <div>
+                <div className="text-sm font-bold text-white">
+                  {t('快捷鍵模式 (Alt)', 'Shortcut Mode (Alt)')}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-400">
+                  {t('單按 Alt 快速開關，支援方向鍵選角、E/A/B/I、1~6 切換模式', 'Press Alt to toggle; use arrows + E/A/B/I, 1-6 modes, / search')}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={shortcutMode}
+                onClick={toggleShortcutMode}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  shortcutMode ? 'bg-[#00E5FF]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    shortcutMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+            {/* Account Management */}
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                {t('帳號管理', 'Account Management')}
+              </div>
+              {savedAccounts.length === 0 ? (
+                <div className="rounded-xl border border-white/10 bg-[#090d1a]/50 p-3 text-xs text-slate-400">
+                  {t('尚未儲存任何帳號', 'No saved accounts')}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {savedAccounts.map((acc) => {
+                    const isMe = playerProfile?.tag === acc.tag;
+                    return (
+                      <div
+                        key={acc.tag}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#090d1a]/70 px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="truncate font-bold text-white">{acc.name}</span>
+                          <span className="ml-1.5 font-mono text-[10px] text-slate-400">{acc.tag}</span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {isMe ? (
+                            <span className="rounded bg-[#FFC800] px-1.5 py-0.5 text-[10px] font-black text-black">
+                              {t('本人', 'Me')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                fetch(`/api/player/${encodeURIComponent(acc.tag.replace(/^#/, ''))}`)
+                                  .then((r) => (r.ok ? r.json() : null))
+                                  .then((data) => {
+                                    if (data && !data.error) {
+                                      setPlayerProfile(data);
+                                      localStorage.setItem('banstar_player_profile', JSON.stringify(data));
+                                    }
+                                  })
+                                  .catch(() => {});
+                              }}
+                              className="rounded-lg border border-[#FFC800]/40 bg-[#FFC800]/15 px-2 py-1 text-[10px] font-bold text-[#FFC800] hover:bg-[#FFC800]/25"
+                            >
+                              {t('設為本人', 'Set Me')}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = savedAccounts.filter((x) => x.tag !== acc.tag);
+                              setSavedAccounts(next);
+                              localStorage.setItem('banstar_tracked_tags', JSON.stringify(next));
+                            }}
+                            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25"
+                          >
+                            {t('移除', 'Remove')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {showUpdateInfo && indexData && (
         <div
