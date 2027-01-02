@@ -153,6 +153,11 @@ export default function HomePage() {
   const [overlayPart, setOverlayPart] = useState<'top' | 'left' | null>(null);
 
   const [activeTab, setActiveTab] = useState<'banpick' | 'mybrawler' | 'settings'>('banpick');
+  const [playerLastUpdated, setPlayerLastUpdated] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const ts = Number(localStorage.getItem('banstar_player_profile_ts') || '0');
+    return ts > 0 ? ts : null;
+  });
   const [playerProfile, setPlayerProfile] = useState<PlayerProfileData | null>(null);
   const [matchMode, setMatchMode] = useState(false);
   const [simpleMode, setSimpleMode] = useState(false);
@@ -188,7 +193,9 @@ export default function HomePage() {
             if (fresh && !fresh.error) {
               setPlayerProfile(fresh);
               localStorage.setItem('banstar_player_profile', JSON.stringify(fresh));
-              localStorage.setItem('banstar_player_profile_ts', String(Date.now()));
+              const nowTs = Date.now();
+              localStorage.setItem('banstar_player_profile_ts', String(nowTs));
+              setPlayerLastUpdated(nowTs);
             }
           })
           .catch(() => {});
@@ -528,7 +535,9 @@ export default function HomePage() {
                 if (fresh && !fresh.error) {
                   setPlayerProfile(fresh);
                   localStorage.setItem('banstar_player_profile', JSON.stringify(fresh));
-                  localStorage.setItem('banstar_player_profile_ts', String(Date.now()));
+                  const nowTs = Date.now();
+              localStorage.setItem('banstar_player_profile_ts', String(nowTs));
+              setPlayerLastUpdated(nowTs);
                 }
               })
               .catch(() => {});
@@ -1194,7 +1203,11 @@ export default function HomePage() {
                 className="brawl-panel brawl-btn cursor-pointer rounded-xl bg-[#131b33] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-[#1e293b] hover:text-white"
               >
                 {t('最後更新：', 'Updated: ')}
-                {new Date(indexData.updated_at).toLocaleString(
+                {new Date(
+                  activeTab === 'mybrawler' && playerLastUpdated
+                    ? playerLastUpdated
+                    : indexData.updated_at
+                ).toLocaleString(
                   lang === 'zh' ? 'zh-TW' : 'en-US',
                   {
                     month: '2-digit',
