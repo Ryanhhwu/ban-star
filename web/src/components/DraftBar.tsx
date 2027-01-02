@@ -672,7 +672,7 @@ export function DraftBar({
               <TrendingUp className="h-5 w-5 text-[#00E5FF]" />
               <div className="text-right">
                 <div className="text-[11px] font-bold text-slate-400">
-                {t('系統預估勝率', 'Est. Win Rate')}
+                {t('預估勝率', 'Est. Win Rate')}
               </div>
                 <div className={`text-2xl font-black leading-tight ${winRateColor}`}>
                   <RollingNumber value={estWinRate} decimals={1} suffix="%" />
@@ -692,30 +692,7 @@ export function DraftBar({
               <HelpCircle className="h-4 w-4" />
             </button>
 
-            {/* Match Mode Left/Right Slider Switch */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={matchMode}
-              onClick={onToggleMatchMode}
-              className="inline-flex h-8 items-center gap-2 text-xs font-bold text-slate-200"
-            >
-              <span>{t('對局模式', 'Match Mode')}</span>
-              {shortcutMode && (
-                <kbd className="hidden rounded bg-white/10 px-1 font-mono text-[9px] text-slate-300 md:inline">M</kbd>
-              )}
-              <span
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
-                  matchMode ? 'bg-[#84cc16]' : 'bg-slate-700'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
-                    matchMode ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
-              </span>
-            </button>
+            {/* Match Mode moved to Settings */}
 
             {hasAny && (
               <button

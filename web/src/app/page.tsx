@@ -1241,6 +1241,29 @@ export default function HomePage() {
               </div>
               <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
                 <div>
+                  <div className="text-sm font-bold text-white">{t('對局模式', 'Match Mode')}</div>
+                  <div className="mt-0.5 text-xs text-slate-400">
+                    {t('精簡卡片按鈕與標籤，適合實戰快速點選', 'Compact cards and tags for live drafting')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={matchMode}
+                  onClick={() => setMatchMode((p) => !p)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                    matchMode ? 'bg-[#84cc16]' : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                      matchMode ? 'translate-x-5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+                <div>
                   <div className="text-sm font-bold text-white">{t('介面語言', 'Language')}</div>
                   <div className="mt-0.5 text-xs text-slate-400">{lang === 'zh' ? '繁體中文' : 'English'}</div>
                 </div>
@@ -1902,6 +1925,31 @@ export default function HomePage() {
                 <span
                   className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
                     simpleMode ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090d1a]/70 p-3.5">
+              <div>
+                <div className="text-sm font-bold text-white">
+                  {t('對局模式', 'Match Mode')}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-400">
+                  {t('精簡卡片按鈕與標籤，適合實戰快速點選', 'Compact cards and tags for live drafting')}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={matchMode}
+                onClick={() => setMatchMode((p) => !p)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-black transition-colors ${
+                  matchMode ? 'bg-[#84cc16]' : 'bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full border border-black bg-white transition-transform ${
+                    matchMode ? 'translate-x-5' : 'translate-x-0.5'
                   }`}
                 />
               </button>
