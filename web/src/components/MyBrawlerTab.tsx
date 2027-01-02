@@ -68,7 +68,8 @@ function MyBrawlerCard({
     (b.starPowers.length >= 2 ? 1 : 0) +
     (b.gears.length >= 2 ? 1 : 0);
 
-  const readinessTitle = `武裝配件 ${b.gadgets.length}/2 • 能力之星 ${b.starPowers.length}/2 • 強化裝置 ${b.gears.length}/2+`;
+  const hcCount = b.hyperCharges?.length ?? 0;
+  const readinessTitle = `武裝配件 ${b.gadgets.length}/2 • 能力之星 ${b.starPowers.length}/2 • 強化裝置 ${b.gears.length}/2+ • 極限威能 ${hcCount}/1`;
 
   return (
     <button
@@ -97,7 +98,7 @@ function MyBrawlerCard({
         <div className="text-right font-mono text-xs font-black text-[#FFC800]">
           🏆 {b.trophies}
         </div>
-        {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2) && (
+        {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2 || hcCount >= 1) && (
           <div
             title={readinessTitle}
             className="flex flex-col items-end justify-center gap-0.5 text-[9px] font-black leading-none"
@@ -105,6 +106,7 @@ function MyBrawlerCard({
             {b.gadgets.length >= 2 && <span className="text-emerald-400">G✓</span>}
             {b.starPowers.length >= 2 && <span className="text-[#FFC800]">SP✓</span>}
             {b.gears.length >= 2 && <span className="text-[#00E5FF]">GR✓</span>}
+            {hcCount >= 1 && <span className="text-fuchsia-400">HC✓</span>}
           </div>
         )}
       </div>
@@ -992,6 +994,18 @@ export function MyBrawlerTab({
                 <p className="text-slate-200">
                   {selectedBrawler.gears.length > 0
                     ? selectedBrawler.gears.map((g) => g.name).join('、')
+                    : t('尚未擁有', 'None')}
+                </p>
+              </div>
+
+              <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                <div className="mb-1 flex items-center justify-between font-bold text-fuchsia-400">
+                  <span>{t('極限威能 (Hypercharges)', 'Hypercharges')}</span>
+                  <span>{selectedBrawler.hyperCharges?.length ?? 0} / 1</span>
+                </div>
+                <p className="text-slate-200">
+                  {(selectedBrawler.hyperCharges?.length ?? 0) > 0
+                    ? selectedBrawler.hyperCharges!.map((hc) => hc.name).join('、')
                     : t('尚未擁有', 'None')}
                 </p>
               </div>
