@@ -90,8 +90,13 @@ function MyBrawlerCard({
         />
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-black text-white">{displayName}</div>
-          <div className="mt-1 flex items-center gap-2.5 text-xs font-bold text-slate-300">
-            <span>Lv.{b.power}</span>
+          <div className="mt-1 flex items-center gap-2">
+            <span
+              title={`戰力等級 Lv.${b.power}`}
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-600 text-[10px] font-black text-white shadow-sm"
+            >
+              {b.power}
+            </span>
             <span className="flex items-center gap-1 font-mono text-sm font-black text-[#FFC800]">
               <img src="/icons/trophy.svg" alt="獎盃" className="h-4 w-4" />
               <span>{b.trophies}</span>
