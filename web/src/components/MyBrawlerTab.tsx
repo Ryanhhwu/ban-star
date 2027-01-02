@@ -176,11 +176,11 @@ export function MyBrawlerTab({
   const [levelFilter, setLevelFilter] = useState<
     'all' | 'max' | 'not_max' | 'locked'
   >('all');
-  const [gadgetFilter, setGadgetFilter] = useState<CountFilter>('all');
-  const [spFilter, setSpFilter] = useState<CountFilter>('all');
-  const [gearFilter, setGearFilter] = useState<CountFilter>('all');
-  const [hcFilter, setHcFilter] = useState<'all' | '1' | '0'>('all');
-  const [buffieFilter, setBuffieFilter] = useState<'all' | 'any' | 'full' | 'none'>('all');
+  const [gadgetCounts, setGadgetCounts] = useState<number[]>([]);
+  const [spCounts, setSpCounts] = useState<number[]>([]);
+  const [gearCounts, setGearCounts] = useState<number[]>([]);
+  const [hcCounts, setHcCounts] = useState<number[]>([]);
+  const [buffieFilters, setBuffieFilters] = useState<('none' | 'gadget' | 'starPower' | 'hyperCharge')[]>([]);
   const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
   const rarityById = useMemo(() => {
     const m = new Map<number, string>();
@@ -305,20 +305,21 @@ export function MyBrawlerTab({
       .filter((b) => {
         if (levelFilter === 'max' && b.power < 11) return false;
         if (levelFilter === 'not_max' && b.power >= 11) return false;
-        if (!matchCountFilter(b.gadgets.length, gadgetFilter)) return false;
-        if (!matchCountFilter(b.starPowers.length, spFilter)) return false;
-        if (!matchCountFilter(b.gears.length, gearFilter)) return false;
+        if (gadgetCounts.length > 0 && !gadgetCounts.includes(b.gadgets.length)) return false;
+        if (spCounts.length > 0 && !spCounts.includes(b.starPowers.length)) return false;
+        if (gearCounts.length > 0 && !gearCounts.includes(b.gears.length)) return false;
         const hcLen = b.hyperCharges?.length ?? 0;
-        if (hcFilter === '1' && hcLen < 1) return false;
-        if (hcFilter === '0' && hcLen >= 1) return false;
-        if (buffieFilter !== 'all') {
-          const bCount =
-            (b.buffies?.gadget ? 1 : 0) +
-            (b.buffies?.starPower ? 1 : 0) +
-            (b.buffies?.hyperCharge ? 1 : 0);
-          if (buffieFilter === 'any' && bCount === 0) return false;
-          if (buffieFilter === 'full' && bCount < 3) return false;
-          if (buffieFilter === 'none' && bCount > 0) return false;
+        if (hcCounts.length > 0 && !hcCounts.includes(hcLen)) return false;
+        if (buffieFilters.length > 0) {
+          const hasNone = !b.buffies?.gadget && !b.buffies?.starPower && !b.buffies?.hyperCharge;
+          const matchesBuffie = buffieFilters.some((f) => {
+            if (f === 'none') return hasNone;
+            if (f === 'gadget') return Boolean(b.buffies?.gadget);
+            if (f === 'starPower') return Boolean(b.buffies?.starPower);
+            if (f === 'hyperCharge') return Boolean(b.buffies?.hyperCharge);
+            return false;
+          });
+          if (!matchesBuffie) return false;
         }
 
         if (selectedRoles.length > 0) {
@@ -358,9 +359,12 @@ export function MyBrawlerTab({
 
   const hasAnyFilter =
     levelFilter !== 'all' ||
-    gadgetFilter !== 'all' ||
-    spFilter !== 'all' ||
-    gearFilter !== 'all' ||
+    gadgetCounts.length > 0 ||
+    spCounts.length > 0 ||
+    gearCounts.length > 0 ||
+    hcCounts.length > 0 ||
+    buffieFilters.length > 0 ||
+    selectedRarities.length > 0 ||
     selectedRoles.length > 0;
 
   return (
@@ -782,11 +786,11 @@ export function MyBrawlerTab({
                   title={t('篩選條件', 'Filters')}
                   className={`brawl-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-black transition ${
                     levelFilter !== 'all' ||
-                    gadgetFilter !== 'all' ||
-                    spFilter !== 'all' ||
-                    gearFilter !== 'all' ||
-                    hcFilter !== 'all' ||
-                    buffieFilter !== 'all' ||
+                    gadgetCounts.length > 0 ||
+                    spCounts.length > 0 ||
+                    gearCounts.length > 0 ||
+                    hcCounts.length > 0 ||
+                    buffieFilters.length > 0 ||
                     selectedRoles.length > 0 ||
                     selectedRarities.length > 0
                       ? 'bg-[#00E5FF] text-black'
@@ -820,262 +824,6 @@ export function MyBrawlerTab({
                 ))}
               </div>
             </div>
-
-            {showFilterModal && (
-              <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
-                onClick={() => setShowFilterModal(false)}
-              >
-                <div
-                  className="brawl-panel w-full max-w-2xl space-y-4 rounded-2xl bg-[#131b33] p-5"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-sm font-black text-white">
-                      <Filter className="h-4 w-4 text-[#00E5FF]" />
-                      <span>{t('篩選條件', 'Filters')}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowFilterModal(false)}
-                      className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  {/* Level Filter */}
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    {(
-                      [
-                        { key: 'all', label: `${t('已解鎖', 'Unlocked')} (${activeProfile.brawlers.length})` },
-                        { key: 'max', label: `${t('已滿 11 等', 'Max Lv.11')} (${maxCount})` },
-                        {
-                          key: 'not_max',
-                          label: `${t('未滿 11 等', 'Under Lv.11')} (${activeProfile.brawlers.length - maxCount})`,
-                        },
-                        { key: 'locked', label: `${t('未解鎖', 'Locked')} (${totalLockedCount})` },
-                      ] as const
-                    ).map((item) => (
-                      <button
-                        key={item.key}
-                        onClick={() => setLevelFilter(item.key)}
-                        className={`brawl-btn rounded-lg px-3 py-1.5 font-bold ${
-                          levelFilter === item.key
-                            ? 'bg-[#00E5FF] text-black'
-                            : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Granular Accessory Filters */}
-                  <div className="grid gap-2.5 border-t-2 border-black/50 pt-3 text-xs md:grid-cols-2">
-              {/* Gadgets */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-emerald-300">{t('武裝配件：', 'Gadgets:')}</span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: '2', label: t('2 個', '2') },
-                    { key: '1', label: t('缺 1', '-1') },
-                    { key: '0', label: t('缺 2', '-2') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setGadgetFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      gadgetFilter === opt.key
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Star Powers (能力之星) */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#FFC800]">{t('能力之星：', 'Star Powers:')}</span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: '2', label: t('2 個', '2') },
-                    { key: '1', label: t('缺 1', '-1') },
-                    { key: '0', label: t('缺 2', '-2') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setSpFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      spFilter === opt.key
-                        ? 'border-[#FFC800] bg-[#FFC800]/20 text-[#FFC800]'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Gears */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#00E5FF]">{t('強化裝置：', 'Gears:')}</span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: '2', label: t('2+ 個', '2+') },
-                    { key: '1', label: t('缺 1', '-1') },
-                    { key: '0', label: t('缺 2', '-2') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setGearFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      gearFilter === opt.key
-                        ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Hypercharges (極限威能) */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-fuchsia-400">{t('極限威能：', 'Hypercharge:')}</span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: '1', label: t('已擁有', 'Owned') },
-                    { key: '0', label: t('未擁有', 'Missing') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setHcFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      hcFilter === opt.key
-                        ? 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Buffies (增益吊飾) */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="bg-gradient-to-r from-cyan-200 via-pink-200 to-amber-200 bg-clip-text font-semibold text-transparent">
-                  {t('增益吊飾：', 'Buffies:')}
-                </span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: 'any', label: t('有任一', 'Has Any') },
-                    { key: 'full', label: t('全滿 (3)', 'Full (3)') },
-                    { key: 'none', label: t('無', 'None') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setBuffieFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      buffieFilter === opt.key
-                        ? 'border-pink-300/70 bg-pink-400/15 text-pink-200'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Rarity Filter */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
-              <span className="font-semibold text-slate-300">{t('稀有度：', 'Rarity:')}</span>
-              {[
-                { key: 'Common', zh: '初始' },
-                { key: 'Rare', zh: '稀有' },
-                { key: 'Super Rare', zh: '超稀有' },
-                { key: 'Epic', zh: '史詩' },
-                { key: 'Mythic', zh: '神話' },
-                { key: 'Legendary', zh: '傳奇' },
-                { key: 'Ultra Legendary', zh: '超傳奇' },
-              ].map((r) => {
-                const active = selectedRarities.includes(r.key);
-                return (
-                  <button
-                    key={r.key}
-                    onClick={() =>
-                      setSelectedRarities((prev) =>
-                        prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key]
-                      )
-                    }
-                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
-                      active
-                        ? 'border-amber-300 bg-amber-400/20 text-amber-200'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {lang === 'zh' ? r.zh : r.key}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Role Filter */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
-              <div className="flex items-center gap-1 text-slate-300">
-                <Filter className="h-3.5 w-3.5 text-[#00E5FF]" />
-                <span>{t('定位：', 'Role:')}</span>
-              </div>
-              {(Object.keys(ROLE_LABELS) as BrawlerStaticInfo['role'][]).map((role) => {
-                const active = selectedRoles.includes(role);
-                return (
-                  <button
-                    key={role}
-                    onClick={() => toggleRole(role)}
-                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
-                      active
-                        ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
-                    }`}
-                  >
-                    {lang === 'zh' ? ROLE_LABELS[role] : (ROLE_EN_LABELS[role] ?? role)}
-                  </button>
-                );
-              })}
-              {hasAnyFilter && (
-                <button
-                  onClick={() => {
-                    setLevelFilter('all');
-                    setGadgetFilter('all');
-                    setSpFilter('all');
-                    setGearFilter('all');
-                    setHcFilter('all');
-                    setBuffieFilter('all');
-                    setSelectedRoles([]);
-                    setSelectedRarities([]);
-                  }}
-                  className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
-                >
-                  {t('重設篩選', 'Reset Filters')}
-                </button>
-              )}
-            </div>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Simplified Click-to-Expand Roster Grid (or Locked Brawlers) */}
@@ -1118,6 +866,275 @@ export function MyBrawlerTab({
       )}
 
       {/* Expanded Detail Modal */}
+      {showFilterModal && activeProfile && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          onClick={() => setShowFilterModal(false)}
+        >
+          <div
+            className="brawl-panel w-full max-w-2xl space-y-4 rounded-2xl bg-[#131b33] p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-black text-white">
+                <Filter className="h-4 w-4 text-[#00E5FF]" />
+                <span>{t('篩選條件', 'Filters')}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFilterModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Level Filter */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {(
+                [
+                  { key: 'all', label: `${t('已解鎖', 'Unlocked')} (${activeProfile.brawlers.length})` },
+                  { key: 'max', label: `${t('已滿 11 等', 'Max Lv.11')} (${maxCount})` },
+                  {
+                    key: 'not_max',
+                    label: `${t('未滿 11 等', 'Under Lv.11')} (${activeProfile.brawlers.length - maxCount})`,
+                  },
+                  { key: 'locked', label: `${t('未解鎖', 'Locked')} (${totalLockedCount})` },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => setLevelFilter(item.key)}
+                  className={`brawl-btn rounded-lg px-3 py-1.5 font-bold ${
+                    levelFilter === item.key
+                      ? 'bg-[#00E5FF] text-black'
+                      : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Granular Accessory Filters */}
+            <div className="space-y-2.5 border-t-2 border-black/50 pt-3 text-xs">
+              {/* Gadgets */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-emerald-300">{t('武裝配件：', 'Gadgets:')}</span>
+                {[0, 1, 2].map((n) => {
+                  const active = gadgetCounts.includes(n);
+                  return (
+                    <button
+                      key={n}
+                      onClick={() =>
+                        setGadgetCounts((prev) =>
+                          prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]
+                        )
+                      }
+                      className={`rounded-md border px-2 py-0.5 font-semibold ${
+                        active
+                          ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                          : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+                <span className="text-slate-400">{t('個', '')}</span>
+              </div>
+
+              {/* Star Powers */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-[#FFC800]">{t('能力之星：', 'Star Powers:')}</span>
+                {[0, 1, 2].map((n) => {
+                  const active = spCounts.includes(n);
+                  return (
+                    <button
+                      key={n}
+                      onClick={() =>
+                        setSpCounts((prev) =>
+                          prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]
+                        )
+                      }
+                      className={`rounded-md border px-2 py-0.5 font-semibold ${
+                        active
+                          ? 'border-[#FFC800] bg-[#FFC800]/20 text-[#FFC800]'
+                          : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+                <span className="text-slate-400">{t('個', '')}</span>
+              </div>
+
+              {/* Gears */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-[#00E5FF]">{t('強化裝置：', 'Gears:')}</span>
+                {[0, 1, 2, 3, 4, 5, 6].map((n) => {
+                  const active = gearCounts.includes(n);
+                  return (
+                    <button
+                      key={n}
+                      onClick={() =>
+                        setGearCounts((prev) =>
+                          prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]
+                        )
+                      }
+                      className={`rounded-md border px-2 py-0.5 font-semibold ${
+                        active
+                          ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                          : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+                <span className="text-slate-400">{t('個', '')}</span>
+              </div>
+
+              {/* Hypercharges */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-fuchsia-400">{t('極限威能：', 'Hypercharge:')}</span>
+                {[0, 1].map((n) => {
+                  const active = hcCounts.includes(n);
+                  return (
+                    <button
+                      key={n}
+                      onClick={() =>
+                        setHcCounts((prev) =>
+                          prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]
+                        )
+                      }
+                      className={`rounded-md border px-2 py-0.5 font-semibold ${
+                        active
+                          ? 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200'
+                          : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+                <span className="text-slate-400">{t('個', '')}</span>
+              </div>
+
+              {/* Buffies */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="bg-gradient-to-r from-cyan-200 via-pink-200 to-amber-200 bg-clip-text font-semibold text-transparent">
+                  {t('增益吊飾：', 'Buffies:')}
+                </span>
+                {(
+                  [
+                    { key: 'none', label: t('無', 'None') },
+                    { key: 'gadget', label: t('武裝配件', 'Gadget') },
+                    { key: 'starPower', label: t('能力之星', 'Star Power') },
+                    { key: 'hyperCharge', label: t('極限威能', 'Hypercharge') },
+                  ] as const
+                ).map((opt) => {
+                  const active = buffieFilters.includes(opt.key);
+                  return (
+                    <button
+                      key={opt.key}
+                      onClick={() =>
+                        setBuffieFilters((prev) =>
+                          prev.includes(opt.key) ? prev.filter((x) => x !== opt.key) : [...prev, opt.key]
+                        )
+                      }
+                      className={`rounded-md border px-2 py-0.5 font-semibold ${
+                        active
+                          ? 'border-pink-300/70 bg-pink-400/15 text-pink-200'
+                          : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Rarity Filter */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
+              <span className="font-semibold text-slate-300">{t('稀有度：', 'Rarity:')}</span>
+              {[
+                { key: 'Common', zh: '初始', activeCls: 'border-sky-300 bg-sky-400/20 text-sky-200' },
+                { key: 'Rare', zh: '稀有', activeCls: 'border-emerald-400 bg-emerald-500/20 text-emerald-200' },
+                { key: 'Super Rare', zh: '超稀有', activeCls: 'border-blue-400 bg-blue-500/20 text-blue-200' },
+                { key: 'Epic', zh: '史詩', activeCls: 'border-purple-400 bg-purple-500/20 text-purple-200' },
+                { key: 'Mythic', zh: '神話', activeCls: 'border-red-400 bg-red-500/20 text-red-200' },
+                { key: 'Legendary', zh: '傳奇', activeCls: 'border-yellow-400 bg-yellow-400/20 text-yellow-200' },
+                {
+                  key: 'Ultra Legendary',
+                  zh: '超傳奇',
+                  activeCls: 'border-fuchsia-400 bg-gradient-to-r from-cyan-400/25 via-fuchsia-400/25 to-amber-400/25 text-fuchsia-200',
+                },
+              ].map((r) => {
+                const active = selectedRarities.includes(r.key);
+                return (
+                  <button
+                    key={r.key}
+                    onClick={() =>
+                      setSelectedRarities((prev) =>
+                        prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key]
+                      )
+                    }
+                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                      active
+                        ? r.activeCls
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {lang === 'zh' ? r.zh : r.key}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Role Filter */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
+              <span className="font-semibold text-slate-300">{t('定位：', 'Role:')}</span>
+              {(Object.keys(ROLE_LABELS) as BrawlerStaticInfo['role'][]).map((role) => {
+                const active = selectedRoles.includes(role);
+                return (
+                  <button
+                    key={role}
+                    onClick={() => toggleRole(role)}
+                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                      active
+                        ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:border-slate-500'
+                    }`}
+                  >
+                    {lang === 'zh' ? ROLE_LABELS[role] : (ROLE_EN_LABELS[role] ?? role)}
+                  </button>
+                );
+              })}
+              {hasAnyFilter && (
+                <button
+                  onClick={() => {
+                    setLevelFilter('all');
+                    setGadgetCounts([]);
+                    setSpCounts([]);
+                    setGearCounts([]);
+                    setHcCounts([]);
+                    setBuffieFilters([]);
+                    setSelectedRoles([]);
+                    setSelectedRarities([]);
+                  }}
+                  className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
+                >
+                  {t('重設篩選', 'Reset Filters')}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {selectedBrawler && (
         <div
           role="dialog"
