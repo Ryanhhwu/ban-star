@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <defs>
-    <linearGradient id="bling8-g" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="bling-pearl-g" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#67E8F9"/>
-      <stop offset="14%" stop-color="#2DD4BF"/>
-      <stop offset="28%" stop-color="#4ADE80"/>
-      <stop offset="42%" stop-color="#FDE047"/>
-      <stop offset="57%" stop-color="#FB923C"/>
-      <stop offset="71%" stop-color="#F43F5E"/>
-      <stop offset="85%" stop-color="#E879F9"/>
-      <stop offset="100%" stop-color="#818CF8"/>
+      <stop offset="45%" stop-color="#FFFFFF"/>
+      <stop offset="80%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#F472B6"/>
     </linearGradient>
   </defs>
-  <path d="M9.4 4.9a2.8 2.8 0 0 1 5.2 0A7.5 7.5 0 0 1 19.1 9.4a2.8 2.8 0 0 1 0 5.2A7.5 7.5 0 0 1 14.6 19.1a2.8 2.8 0 0 1-5.2 0A7.5 7.5 0 0 1 4.9 14.6a2.8 2.8 0 0 1 0-5.2A7.5 7.5 0 0 1 9.4 4.9Z" fill="url(#bling8-g)"/>
+  <path d="M9.4 4.9a2.8 2.8 0 0 1 5.2 0A7.5 7.5 0 0 1 19.1 9.4a2.8 2.8 0 0 1 0 5.2A7.5 7.5 0 0 1 14.6 19.1a2.8 2.8 0 0 1-5.2 0A7.5 7.5 0 0 1 4.9 14.6a2.8 2.8 0 0 1 0-5.2A7.5 7.5 0 0 1 9.4 4.9Z" fill="url(#bling-pearl-g)"/>
 </svg>
