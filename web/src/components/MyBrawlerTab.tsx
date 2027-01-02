@@ -93,7 +93,7 @@ function MyBrawlerCard({
           <div className="mt-1 flex items-center gap-2">
             <span
               title={`戰力等級 Lv.${b.power}`}
-              className="flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border-2 border-fuchsia-400 text-[10px] font-black leading-none text-white"
+              className="flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border-2 border-fuchsia-400 text-[10px] font-black leading-none text-white [-webkit-text-stroke:0.4px_white]"
             >
               {b.power}
             </span>
@@ -128,7 +128,7 @@ function MyBrawlerCard({
             <img
               src="/icons/gadget.svg"
               alt=""
-              className="pointer-events-none absolute top-0 left-1 h-4 w-4 grayscale opacity-20"
+              className="pointer-events-none absolute top-0 left-1 z-10 h-4 w-4 grayscale opacity-20"
             />
           </div>
         ) : (
@@ -158,7 +158,7 @@ function MyBrawlerCard({
             <img
               src="/icons/star-power.svg"
               alt=""
-              className="pointer-events-none absolute top-0 left-1 h-4 w-4 grayscale opacity-20"
+              className="pointer-events-none absolute top-0 left-1 z-10 h-4 w-4 grayscale opacity-20"
             />
           </div>
         ) : (
@@ -184,7 +184,7 @@ function MyBrawlerCard({
             <img
               src="/icons/gear.svg"
               alt=""
-              className="pointer-events-none absolute top-0 left-1 h-4 w-4 grayscale opacity-20"
+              className="pointer-events-none absolute top-0 left-1 z-10 h-4 w-4 grayscale opacity-20"
             />
           </div>
         ) : (
