@@ -1359,8 +1359,11 @@ export function MyBrawlerTab({
                     <span className="rounded-md bg-slate-800 px-2 py-0.5 font-bold text-[#FFC800]">
                       Lv.{selectedBrawler.power}
                     </span>
-                    <span className="text-slate-300">
-                      🏆 {selectedBrawler.trophies}（{t('最高', 'Best')} {selectedBrawler.highestTrophies}）
+                    <span className="flex items-center gap-1 text-slate-300">
+                      <img src="/icons/trophy.svg" alt="獎盃" className="h-4 w-4" />
+                      <span>
+                        {selectedBrawler.trophies}（{t('最高', 'Best')} {selectedBrawler.highestTrophies}）
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1383,7 +1386,7 @@ export function MyBrawlerTab({
                       alt="武裝配件"
                       className="h-4 w-4"
                     />
-                    <span>{t('武裝配件 (Gadgets)', 'Gadgets')}</span>
+                    <span>{t('武裝配件', 'Gadgets')}</span>
                   </span>
                   <span>{selectedBrawler.gadgets.length} / 2</span>
                 </div>
@@ -1402,7 +1405,7 @@ export function MyBrawlerTab({
                       alt="能力之星"
                       className="h-4 w-4"
                     />
-                    <span>{t('能力之星 (Star Powers)', 'Star Powers')}</span>
+                    <span>{t('能力之星', 'Star Powers')}</span>
                   </span>
                   <span>{selectedBrawler.starPowers.length} / 2</span>
                 </div>
@@ -1417,7 +1420,7 @@ export function MyBrawlerTab({
                 <div className="mb-1 flex items-center justify-between font-bold text-[#00E5FF]">
                   <span className="flex items-center gap-1.5">
                     <img src="/icons/gear.svg" alt="強化裝置" className="h-4 w-4" />
-                    <span>{t('強化裝置 (Gears)', 'Gears')}</span>
+                    <span>{t('強化裝置', 'Gears')}</span>
                   </span>
                   <span>{selectedBrawler.gears.length} {t('個', '')}</span>
                 </div>
@@ -1436,7 +1439,7 @@ export function MyBrawlerTab({
                       alt="極限威能"
                       className="h-4 w-4"
                     />
-                    <span>{t('極限威能 (Hypercharges)', 'Hypercharges')}</span>
+                    <span>{t('極限威能', 'Hypercharges')}</span>
                   </span>
                   <span>{selectedBrawler.hyperCharges?.length ?? 0} / 1</span>
                 </div>
