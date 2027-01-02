@@ -1073,7 +1073,7 @@ export function MyBrawlerTab({
                 { key: 'Legendary', zh: '傳奇', activeCls: 'border-yellow-400 bg-yellow-400/20 text-yellow-200' },
                 {
                   key: 'Ultra Legendary',
-                  zh: '超傳奇',
+                  zh: '超凡',
                   activeCls: 'border-fuchsia-400 bg-gradient-to-r from-cyan-400/25 via-fuchsia-400/25 to-amber-400/25 text-fuchsia-200',
                 },
               ].map((r) => {
