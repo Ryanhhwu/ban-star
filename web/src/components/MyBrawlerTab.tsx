@@ -98,8 +98,9 @@ function MyBrawlerCard({
 
       {/* Right: Trophies + Vertical Checkmarks to the right */}
       <div className="flex shrink-0 items-center gap-2">
-        <div className="text-right font-mono text-xs font-black text-[#FFC800]">
-          🏆 {b.trophies}
+        <div className="flex items-center gap-1 text-right font-mono text-xs font-black text-[#FFC800]">
+          <img src="/icons/trophy.svg" alt="獎盃" className="h-3.5 w-3.5" />
+          <span>{b.trophies}</span>
         </div>
         {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2 || hcCount >= 1) && (
           <div
@@ -184,6 +185,7 @@ export function MyBrawlerTab({
   const [rosterSort, setRosterSort] = useState<RosterSort>('power');
   const [selectedBrawler, setSelectedBrawler] = useState<PlayerBrawlerInfo | null>(null);
   const [showTagSearch, setShowTagSearch] = useState(false);
+  const [showFilterModal, setShowFilterModal] = useState(false);
 
   useEffect(() => {
     if (!selectedBrawler) return;
@@ -747,43 +749,38 @@ export function MyBrawlerTab({
           {/* Multi-Filter & Sort Bar */}
           <div className="brawl-panel space-y-3 rounded-2xl bg-[#131b33] p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative flex-1 lg:max-w-xs">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('搜尋英雄（支援中英文）', 'Search brawlers (EN / ZH)')}
-                  className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
-                />
+              <div className="flex flex-1 items-center gap-2 lg:max-w-sm">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t('搜尋英雄（支援中英文）', 'Search brawlers (EN / ZH)')}
+                    className="w-full rounded-xl border-2 border-black bg-[#090d1a] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowFilterModal(true)}
+                  title={t('篩選條件', 'Filters')}
+                  className={`brawl-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-black transition ${
+                    levelFilter !== 'all' ||
+                    gadgetFilter !== 'all' ||
+                    spFilter !== 'all' ||
+                    gearFilter !== 'all' ||
+                    hcFilter !== 'all' ||
+                    buffieFilter !== 'all' ||
+                    selectedRoles.length > 0
+                      ? 'bg-[#00E5FF] text-black'
+                      : 'bg-[#1e293b] text-slate-200 hover:bg-[#273549]'
+                  }`}
+                >
+                  <Filter className="h-4 w-4" />
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                {(
-                  [
-                    { key: 'all', label: `${t('已解鎖', 'Unlocked')} (${activeProfile.brawlers.length})` },
-                    { key: 'max', label: `${t('已滿 11 等', 'Max Lv.11')} (${maxCount})` },
-                    {
-                      key: 'not_max',
-                      label: `${t('未滿 11 等', 'Under Lv.11')} (${activeProfile.brawlers.length - maxCount})`,
-                    },
-                    { key: 'locked', label: `${t('未解鎖', 'Locked')} (${totalLockedCount})` },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.key}
-                    onClick={() => setLevelFilter(item.key)}
-                    className={`brawl-btn rounded-lg px-3 py-1.5 font-bold ${
-                      levelFilter === item.key
-                        ? 'bg-[#00E5FF] text-black'
-                        : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-
-                <span className="mx-1 hidden h-4 w-px bg-slate-700 sm:inline-block" />
                 <span className="text-slate-400">{t('排序：', 'Sort:')}</span>
                 {(
                   [
@@ -856,8 +853,58 @@ export function MyBrawlerTab({
               </div>
             </div>
 
-            {/* Granular Accessory Filters */}
-            <div className="grid gap-2.5 border-t-2 border-black/50 pt-3 text-xs md:grid-cols-3">
+            {showFilterModal && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+                onClick={() => setShowFilterModal(false)}
+              >
+                <div
+                  className="brawl-panel w-full max-w-2xl space-y-4 rounded-2xl bg-[#131b33] p-5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-sm font-black text-white">
+                      <Filter className="h-4 w-4 text-[#00E5FF]" />
+                      <span>{t('篩選條件', 'Filters')}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowFilterModal(false)}
+                      className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  {/* Level Filter */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {(
+                      [
+                        { key: 'all', label: `${t('已解鎖', 'Unlocked')} (${activeProfile.brawlers.length})` },
+                        { key: 'max', label: `${t('已滿 11 等', 'Max Lv.11')} (${maxCount})` },
+                        {
+                          key: 'not_max',
+                          label: `${t('未滿 11 等', 'Under Lv.11')} (${activeProfile.brawlers.length - maxCount})`,
+                        },
+                        { key: 'locked', label: `${t('未解鎖', 'Locked')} (${totalLockedCount})` },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.key}
+                        onClick={() => setLevelFilter(item.key)}
+                        className={`brawl-btn rounded-lg px-3 py-1.5 font-bold ${
+                          levelFilter === item.key
+                            ? 'bg-[#00E5FF] text-black'
+                            : 'bg-[#1e293b] text-slate-300 hover:bg-[#273549]'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Granular Accessory Filters */}
+                  <div className="grid gap-2.5 border-t-2 border-black/50 pt-3 text-xs md:grid-cols-2">
               {/* Gadgets */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-emerald-300">{t('武裝配件：', 'Gadgets:')}</span>
@@ -1012,6 +1059,8 @@ export function MyBrawlerTab({
                     setGadgetFilter('all');
                     setSpFilter('all');
                     setGearFilter('all');
+                    setHcFilter('all');
+                    setBuffieFilter('all');
                     setSelectedRoles([]);
                   }}
                   className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
@@ -1020,6 +1069,9 @@ export function MyBrawlerTab({
                 </button>
               )}
             </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Simplified Click-to-Expand Roster Grid (or Locked Brawlers) */}
