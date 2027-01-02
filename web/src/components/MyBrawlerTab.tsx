@@ -81,65 +81,131 @@ function MyBrawlerCard({
       style={tintGradient ? { backgroundImage: tintGradient } : undefined}
       className="brawl-card flex items-center justify-between gap-3 rounded-2xl bg-[#131b33] p-3.5 text-left transition hover:-translate-y-0.5"
     >
-      {/* Left: Portrait + Name + Level underneath */}
-      <div className="flex min-w-0 items-center gap-3">
+      {/* Left: Portrait + Name (top) + Lv & Trophies (bottom row) */}
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <img
           src={getBrawlerImageUrl(b.id)}
           alt={b.name}
           className="h-12 w-12 shrink-0 rounded-xl border-2 border-black bg-slate-900 object-cover"
         />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-black text-white">{displayName}</div>
-          <div className="mt-0.5 text-xs font-bold text-slate-300">
-            Lv.{b.power}
+          <div className="mt-1 flex items-center gap-2.5 text-xs font-bold text-slate-300">
+            <span>Lv.{b.power}</span>
+            <span className="flex items-center gap-1 font-mono text-sm font-black text-[#FFC800]">
+              <img src="/icons/trophy.svg" alt="獎盃" className="h-4 w-4" />
+              <span>{b.trophies}</span>
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Right: Trophies + 2x2 Equipment Icons */}
-      <div className="flex shrink-0 items-center gap-2.5">
-        <div className="flex items-center gap-1.5 text-right font-mono text-sm font-black text-[#FFC800]">
-          <img src="/icons/trophy.svg" alt="獎盃" className="h-4 w-4" />
-          <span>{b.trophies}</span>
-        </div>
-        {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2 || hcCount >= 1) && (
-          <div
-            title={readinessTitle}
-            className="grid grid-cols-2 gap-1 leading-none"
-          >
-            {b.gadgets.length >= 2 && (
-              <img
-                src={b.buffies?.gadget ? '/icons/gadget-buffie.svg' : '/icons/gadget.svg'}
-                alt="武裝配件"
-                title={b.buffies?.gadget ? '武裝配件（含增益吊飾）' : '武裝配件'}
-                className="h-4 w-4"
-              />
-            )}
-            {b.starPowers.length >= 2 && (
-              <img
-                src={b.buffies?.starPower ? '/icons/star-power-buffie.svg' : '/icons/star-power.svg'}
-                alt="能力之星"
-                title={b.buffies?.starPower ? '能力之星（含增益吊飾）' : '能力之星'}
-                className="h-4 w-4"
-              />
-            )}
-            {b.gears.length >= 2 && (
-              <img
-                src="/icons/gear.svg"
-                alt="強化裝置"
-                title="強化裝置"
-                className="h-4 w-4"
-              />
-            )}
-            {hcCount >= 1 && (
-              <img
-                src={b.buffies?.hyperCharge ? '/icons/hypercharge-buffie.svg' : '/icons/hypercharge.svg'}
-                alt="極限威能"
-                title={b.buffies?.hyperCharge ? '極限威能（含增益吊飾）' : '極限威能'}
-                className="h-4 w-4"
-              />
-            )}
+      {/* Right: 2x2 Equipment Icons (always shown; missing=gray, missing-1=stacked) */}
+      <div
+        title={readinessTitle}
+        className="grid shrink-0 grid-cols-2 gap-1.5 leading-none"
+      >
+        {/* Gadget (max 2) */}
+        {b.gadgets.length >= 2 ? (
+          <img
+            src={b.buffies?.gadget ? '/icons/gadget-buffie.svg' : '/icons/gadget.svg'}
+            alt="武裝配件"
+            title={b.buffies?.gadget ? '武裝配件 2/2（含增益吊飾）' : '武裝配件 2/2'}
+            className="h-4 w-4"
+          />
+        ) : b.gadgets.length === 1 ? (
+          <div className="relative h-4 w-4" title="武裝配件 1/2">
+            <img
+              src={b.buffies?.gadget ? '/icons/gadget-buffie.svg' : '/icons/gadget.svg'}
+              alt="武裝配件"
+              className="h-4 w-4"
+            />
+            <img
+              src="/icons/gadget.svg"
+              alt=""
+              className="pointer-events-none absolute -top-0.5 left-0.5 h-4 w-4 grayscale opacity-50"
+            />
           </div>
+        ) : (
+          <img
+            src="/icons/gadget.svg"
+            alt="武裝配件未擁有"
+            title="武裝配件 0/2"
+            className="h-4 w-4 grayscale opacity-40"
+          />
+        )}
+
+        {/* Star Power (max 2) */}
+        {b.starPowers.length >= 2 ? (
+          <img
+            src={b.buffies?.starPower ? '/icons/star-power-buffie.svg' : '/icons/star-power.svg'}
+            alt="能力之星"
+            title={b.buffies?.starPower ? '能力之星 2/2（含增益吊飾）' : '能力之星 2/2'}
+            className="h-4 w-4"
+          />
+        ) : b.starPowers.length === 1 ? (
+          <div className="relative h-4 w-4" title="能力之星 1/2">
+            <img
+              src={b.buffies?.starPower ? '/icons/star-power-buffie.svg' : '/icons/star-power.svg'}
+              alt="能力之星"
+              className="h-4 w-4"
+            />
+            <img
+              src="/icons/star-power.svg"
+              alt=""
+              className="pointer-events-none absolute -top-0.5 left-0.5 h-4 w-4 grayscale opacity-50"
+            />
+          </div>
+        ) : (
+          <img
+            src="/icons/star-power.svg"
+            alt="能力之星未擁有"
+            title="能力之星 0/2"
+            className="h-4 w-4 grayscale opacity-40"
+          />
+        )}
+
+        {/* Gear (max 2+) */}
+        {b.gears.length >= 2 ? (
+          <img
+            src="/icons/gear.svg"
+            alt="強化裝置"
+            title={`強化裝置 ${b.gears.length}`}
+            className="h-4 w-4"
+          />
+        ) : b.gears.length === 1 ? (
+          <div className="relative h-4 w-4" title="強化裝置 1/2+">
+            <img src="/icons/gear.svg" alt="強化裝置" className="h-4 w-4" />
+            <img
+              src="/icons/gear.svg"
+              alt=""
+              className="pointer-events-none absolute -top-0.5 left-0.5 h-4 w-4 grayscale opacity-50"
+            />
+          </div>
+        ) : (
+          <img
+            src="/icons/gear.svg"
+            alt="強化裝置未擁有"
+            title="強化裝置 0"
+            className="h-4 w-4 grayscale opacity-40"
+          />
+        )}
+
+        {/* Hypercharge (max 1) */}
+        {hcCount >= 1 ? (
+          <img
+            src={b.buffies?.hyperCharge ? '/icons/hypercharge-buffie.svg' : '/icons/hypercharge.svg'}
+            alt="極限威能"
+            title={b.buffies?.hyperCharge ? '極限威能 1/1（含增益吊飾）' : '極限威能 1/1'}
+            className="h-4 w-4"
+          />
+        ) : (
+          <img
+            src="/icons/hypercharge.svg"
+            alt="極限威能未擁有"
+            title="極限威能 0/1"
+            className="h-4 w-4 grayscale opacity-40"
+          />
         )}
       </div>
     </button>
