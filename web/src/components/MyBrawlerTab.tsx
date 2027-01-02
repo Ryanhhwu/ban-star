@@ -613,29 +613,36 @@ export function MyBrawlerTab({
       </section>
 
       {activeProfile && (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSubTab('profile')}
-            className={`brawl-btn rounded-xl px-4 py-2 text-xs font-black transition ${
-              subTab === 'profile'
-                ? 'bg-[#FFC800] text-black'
-                : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
-            }`}
-          >
-            PROFILE
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('brawlers')}
-            className={`brawl-btn rounded-xl px-4 py-2 text-xs font-black transition ${
-              subTab === 'brawlers'
-                ? 'bg-[#00E5FF] text-black'
-                : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
-            }`}
-          >
-            My Brawler
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('profile')}
+              className={`brawl-btn rounded-xl px-4 py-2 text-xs font-black transition ${
+                subTab === 'profile'
+                  ? 'bg-[#FFC800] text-black'
+                  : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
+              }`}
+            >
+              PROFILE
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('brawlers')}
+              className={`brawl-btn rounded-xl px-4 py-2 text-xs font-black transition ${
+                subTab === 'brawlers'
+                  ? 'bg-[#00E5FF] text-black'
+                  : 'bg-[#131b33] text-slate-300 hover:bg-[#1e293b]'
+              }`}
+            >
+              My Brawler
+            </button>
+          </div>
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
+            {t('已解鎖', 'Unlocked')} {activeProfile.brawlers.length}
+            {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} {t('隻 • 滿等 Lv.11：', ' • Max Lv.11: ')}
+            {maxCount} {t('隻', '')}
+          </div>
         </div>
       )}
 
@@ -956,13 +963,6 @@ export function MyBrawlerTab({
 
       {activeProfile && subTab === 'brawlers' && (
         <>
-          <div className="flex items-center justify-between">
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">
-              {t('已解鎖', 'Unlocked')} {activeProfile.brawlers.length}
-              {totalBrawlerCount > 0 ? `/${totalBrawlerCount}` : ''} {t('隻 • 滿等 Lv.11：', ' • Max Lv.11: ')}
-              {maxCount} {t('隻', '')}
-            </div>
-          </div>
           {/* Multi-Filter & Sort Bar */}
           <div className="brawl-panel space-y-3 rounded-2xl bg-[#131b33] p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
