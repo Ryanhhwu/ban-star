@@ -264,7 +264,7 @@ export function BrawlerCard({
             </div>
             <div className="font-bold text-[#00E5FF]">
               <RollingNumber
-                value={b.pick_rate * 100}
+                value={b.pick_rate * 600}
                 decimals={1}
                 suffix="%"
               />

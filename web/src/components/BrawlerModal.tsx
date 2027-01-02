@@ -155,7 +155,7 @@ export function BrawlerModal({
             <div className="rounded-xl border-2 border-black bg-[#131b33] p-3 text-center shadow-[0_3px_0_#000]">
               <div className="text-xs font-bold text-slate-300">{t('出場率', 'Pick Rate')}</div>
               <div className="mt-1 text-lg font-black text-[#00E5FF]">
-                {(brawler.pick_rate * 100).toFixed(1)}%
+                {(brawler.pick_rate * 600).toFixed(1)}%
               </div>
             </div>
           </div>
