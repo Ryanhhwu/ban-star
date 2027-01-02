@@ -266,6 +266,29 @@ export function MyBrawlerTab({
   const [showTagSearch, setShowTagSearch] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [rankedHistory, setRankedHistory] = useState<{ date: string; elo: number }[]>([]);
+  const [equipMeta, setEquipMeta] = useState<
+    Record<number, { imageUrl?: string; description?: string }>
+  >({});
+
+  useEffect(() => {
+    if (!selectedBrawler || Object.keys(equipMeta).length > 0) return;
+    fetch('https://api.brawlapi.com/v1/brawlers')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.list) return;
+        const next: Record<number, { imageUrl?: string; description?: string }> = {};
+        for (const br of data.list) {
+          for (const g of br.gadgets ?? []) {
+            if (g.id) next[g.id] = { imageUrl: g.imageUrl, description: g.description };
+          }
+          for (const sp of br.starPowers ?? []) {
+            if (sp.id) next[sp.id] = { imageUrl: sp.imageUrl, description: sp.description };
+          }
+        }
+        setEquipMeta(next);
+      })
+      .catch(() => {});
+  }, [selectedBrawler, equipMeta]);
 
   useEffect(() => {
     if (!activeProfile?.tag) return;
@@ -1390,11 +1413,32 @@ export function MyBrawlerTab({
                   </span>
                   <span>{selectedBrawler.gadgets.length} / 2</span>
                 </div>
-                <p className="text-slate-200">
-                  {selectedBrawler.gadgets.length > 0
-                    ? selectedBrawler.gadgets.map((g) => g.name).join('、')
-                    : t('尚未擁有', 'None')}
-                </p>
+                {selectedBrawler.gadgets.length > 0 ? (
+                  <div className="space-y-2">
+                    {selectedBrawler.gadgets.map((g) => {
+                      const meta = equipMeta[g.id];
+                      return (
+                        <div key={g.id} className="flex items-start gap-2">
+                          <img
+                            src={meta?.imageUrl || '/icons/gadget.svg'}
+                            alt={g.name}
+                            className="mt-0.5 h-6 w-6 shrink-0 rounded-md object-contain"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-100">{g.name}</div>
+                            {meta?.description && (
+                              <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                                {meta.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-slate-200">{t('尚未擁有', 'None')}</p>
+                )}
               </div>
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
@@ -1409,11 +1453,32 @@ export function MyBrawlerTab({
                   </span>
                   <span>{selectedBrawler.starPowers.length} / 2</span>
                 </div>
-                <p className="text-slate-200">
-                  {selectedBrawler.starPowers.length > 0
-                    ? selectedBrawler.starPowers.map((sp) => sp.name).join('、')
-                    : t('尚未擁有', 'None')}
-                </p>
+                {selectedBrawler.starPowers.length > 0 ? (
+                  <div className="space-y-2">
+                    {selectedBrawler.starPowers.map((sp) => {
+                      const meta = equipMeta[sp.id];
+                      return (
+                        <div key={sp.id} className="flex items-start gap-2">
+                          <img
+                            src={meta?.imageUrl || '/icons/star-power.svg'}
+                            alt={sp.name}
+                            className="mt-0.5 h-6 w-6 shrink-0 rounded-md object-contain"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-100">{sp.name}</div>
+                            {meta?.description && (
+                              <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                                {meta.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-slate-200">{t('尚未擁有', 'None')}</p>
+                )}
               </div>
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
@@ -1424,11 +1489,18 @@ export function MyBrawlerTab({
                   </span>
                   <span>{selectedBrawler.gears.length} {t('個', '')}</span>
                 </div>
-                <p className="text-slate-200">
-                  {selectedBrawler.gears.length > 0
-                    ? selectedBrawler.gears.map((g) => g.name).join('、')
-                    : t('尚未擁有', 'None')}
-                </p>
+                {selectedBrawler.gears.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedBrawler.gears.map((g) => (
+                      <div key={g.id} className="flex items-center gap-1.5 rounded-lg bg-[#131b33] px-2 py-1 text-slate-200">
+                        <img src="/icons/gear.svg" alt={g.name} className="h-4 w-4 shrink-0" />
+                        <span>{g.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-slate-200">{t('尚未擁有', 'None')}</p>
+                )}
               </div>
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
@@ -1443,11 +1515,22 @@ export function MyBrawlerTab({
                   </span>
                   <span>{selectedBrawler.hyperCharges?.length ?? 0} / 1</span>
                 </div>
-                <p className="text-slate-200">
-                  {(selectedBrawler.hyperCharges?.length ?? 0) > 0
-                    ? selectedBrawler.hyperCharges!.map((hc) => hc.name).join('、')
-                    : t('尚未擁有', 'None')}
-                </p>
+                {(selectedBrawler.hyperCharges?.length ?? 0) > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedBrawler.hyperCharges!.map((hc) => (
+                      <div key={hc.id} className="flex items-center gap-1.5 rounded-lg bg-[#131b33] px-2 py-1 text-slate-200">
+                        <img
+                          src={selectedBrawler.buffies?.hyperCharge ? '/icons/hypercharge-buffie.svg' : '/icons/hypercharge.svg'}
+                          alt={hc.name}
+                          className="h-4 w-4 shrink-0"
+                        />
+                        <span>{hc.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-slate-200">{t('尚未擁有', 'None')}</p>
+                )}
               </div>
             </div>
           </div>
