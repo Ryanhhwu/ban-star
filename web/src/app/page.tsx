@@ -179,17 +179,20 @@ export default function HomePage() {
   useEffect(() => {
     if (activeTab !== 'mybrawler' || !playerProfile?.tag) return;
     try {
-      const cleanTag = String(playerProfile.tag).replace(/^#/, '');
-      fetch(`/api/player/${encodeURIComponent(cleanTag)}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((fresh) => {
-          if (fresh && !fresh.error) {
-            setPlayerProfile(fresh);
-            localStorage.setItem('banstar_player_profile', JSON.stringify(fresh));
-            localStorage.setItem('banstar_player_profile_ts', String(Date.now()));
-          }
-        })
-        .catch(() => {});
+      const lastTs = Number(localStorage.getItem('banstar_player_profile_ts') || '0');
+      if (Date.now() - lastTs > 3 * 60 * 60 * 1000) {
+        const cleanTag = String(playerProfile.tag).replace(/^#/, '');
+        fetch(`/api/player/${encodeURIComponent(cleanTag)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fresh) => {
+            if (fresh && !fresh.error) {
+              setPlayerProfile(fresh);
+              localStorage.setItem('banstar_player_profile', JSON.stringify(fresh));
+              localStorage.setItem('banstar_player_profile_ts', String(Date.now()));
+            }
+          })
+          .catch(() => {});
+      }
     } catch {}
   }, [activeTab, playerProfile?.tag]);
 

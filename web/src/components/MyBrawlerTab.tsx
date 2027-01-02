@@ -16,6 +16,7 @@ import {
 } from '@/lib/zhTwMap';
 import {
   Check,
+  Cog,
   Filter,
   RefreshCw,
   Search,
@@ -23,6 +24,8 @@ import {
   Trash2,
   Trophy,
   User,
+  Wrench,
+  Zap,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -101,12 +104,28 @@ function MyBrawlerCard({
         {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2 || hcCount >= 1) && (
           <div
             title={readinessTitle}
-            className="flex flex-col items-end justify-center gap-0.5 text-[9px] font-black leading-none"
+            className="flex flex-col items-end justify-center gap-0.5 leading-none"
           >
-            {b.gadgets.length >= 2 && <span className="text-emerald-400">G✓</span>}
-            {b.starPowers.length >= 2 && <span className="text-[#FFC800]">SP✓</span>}
-            {b.gears.length >= 2 && <span className="text-[#00E5FF]">GR✓</span>}
-            {hcCount >= 1 && <span className="text-fuchsia-400">HC✓</span>}
+            {b.gadgets.length >= 2 && (
+              <span title="武裝配件" className="text-emerald-400">
+                <Wrench className="h-3 w-3" />
+              </span>
+            )}
+            {b.starPowers.length >= 2 && (
+              <span title="能力之星" className="text-[#FFC800]">
+                <Star className="h-3 w-3 fill-current" />
+              </span>
+            )}
+            {b.gears.length >= 2 && (
+              <span title="強化裝置" className="text-[#00E5FF]">
+                <Cog className="h-3 w-3" />
+              </span>
+            )}
+            {hcCount >= 1 && (
+              <span title="極限威能" className="text-fuchsia-400">
+                <Zap className="h-3 w-3 fill-current" />
+              </span>
+            )}
           </div>
         )}
       </div>
