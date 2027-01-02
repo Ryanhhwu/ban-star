@@ -107,24 +107,36 @@ function MyBrawlerCard({
             className="flex flex-col items-end justify-center gap-0.5 leading-none"
           >
             {b.gadgets.length >= 2 && (
-              <span title="武裝配件" className="text-emerald-400">
-                <Wrench className="h-3 w-3" />
-              </span>
+              <img
+                src={b.buffies?.gadget ? '/icons/gadget-buffie.svg' : '/icons/gadget.svg'}
+                alt="武裝配件"
+                title={b.buffies?.gadget ? '武裝配件（含增益吊飾）' : '武裝配件'}
+                className="h-3.5 w-3.5"
+              />
             )}
             {b.starPowers.length >= 2 && (
-              <span title="能力之星" className="text-[#FFC800]">
-                <Star className="h-3 w-3 fill-current" />
-              </span>
+              <img
+                src={b.buffies?.starPower ? '/icons/star-power-buffie.svg' : '/icons/star-power.svg'}
+                alt="能力之星"
+                title={b.buffies?.starPower ? '能力之星（含增益吊飾）' : '能力之星'}
+                className="h-3.5 w-3.5"
+              />
             )}
             {b.gears.length >= 2 && (
-              <span title="強化裝置" className="text-[#00E5FF]">
-                <Cog className="h-3 w-3" />
-              </span>
+              <img
+                src="/icons/gear.svg"
+                alt="強化裝置"
+                title="強化裝置"
+                className="h-3.5 w-3.5"
+              />
             )}
             {hcCount >= 1 && (
-              <span title="極限威能" className="text-fuchsia-400">
-                <Zap className="h-3 w-3 fill-current" />
-              </span>
+              <img
+                src={b.buffies?.hyperCharge ? '/icons/hypercharge-buffie.svg' : '/icons/hypercharge.svg'}
+                alt="極限威能"
+                title={b.buffies?.hyperCharge ? '極限威能（含增益吊飾）' : '極限威能'}
+                className="h-3.5 w-3.5"
+              />
             )}
           </div>
         )}
@@ -166,6 +178,8 @@ export function MyBrawlerTab({
   const [gadgetFilter, setGadgetFilter] = useState<CountFilter>('all');
   const [spFilter, setSpFilter] = useState<CountFilter>('all');
   const [gearFilter, setGearFilter] = useState<CountFilter>('all');
+  const [hcFilter, setHcFilter] = useState<'all' | '1' | '0'>('all');
+  const [buffieFilter, setBuffieFilter] = useState<'all' | 'any' | 'full' | 'none'>('all');
   const [selectedRoles, setSelectedRoles] = useState<BrawlerStaticInfo['role'][]>([]);
   const [rosterSort, setRosterSort] = useState<RosterSort>('power');
   const [selectedBrawler, setSelectedBrawler] = useState<PlayerBrawlerInfo | null>(null);
@@ -280,6 +294,18 @@ export function MyBrawlerTab({
         if (!matchCountFilter(b.gadgets.length, gadgetFilter)) return false;
         if (!matchCountFilter(b.starPowers.length, spFilter)) return false;
         if (!matchCountFilter(b.gears.length, gearFilter)) return false;
+        const hcLen = b.hyperCharges?.length ?? 0;
+        if (hcFilter === '1' && hcLen < 1) return false;
+        if (hcFilter === '0' && hcLen >= 1) return false;
+        if (buffieFilter !== 'all') {
+          const bCount =
+            (b.buffies?.gadget ? 1 : 0) +
+            (b.buffies?.starPower ? 1 : 0) +
+            (b.buffies?.hyperCharge ? 1 : 0);
+          if (buffieFilter === 'any' && bCount === 0) return false;
+          if (buffieFilter === 'full' && bCount < 3) return false;
+          if (buffieFilter === 'none' && bCount > 0) return false;
+        }
 
         if (selectedRoles.length > 0) {
           const role = getBrawlerStaticInfo(b.name).role;
@@ -779,6 +805,55 @@ export function MyBrawlerTab({
                   </button>
                 ))}
               </div>
+
+              {/* Hypercharges (極限威能) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-fuchsia-400">{t('極限威能：', 'Hypercharge:')}</span>
+                {(
+                  [
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: '1', label: t('已擁有', 'Owned') },
+                    { key: '0', label: t('未擁有', 'Missing') },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setHcFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      hcFilter === opt.key
+                        ? 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Buffies (增益吊飾) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-cyan-300">{t('增益吊飾：', 'Buffies:')}</span>
+                {(
+                  [
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: 'any', label: t('有任一', 'Has Any') },
+                    { key: 'full', label: t('全滿 (3)', 'Full (3)') },
+                    { key: 'none', label: t('無', 'None') },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setBuffieFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      buffieFilter === opt.key
+                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Granular Accessory Filters */}
@@ -850,6 +925,55 @@ export function MyBrawlerTab({
                     className={`rounded-md border px-2 py-0.5 font-semibold ${
                       gearFilter === opt.key
                         ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Hypercharges (極限威能) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-fuchsia-400">{t('極限威能：', 'Hypercharge:')}</span>
+                {(
+                  [
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: '1', label: t('已擁有', 'Owned') },
+                    { key: '0', label: t('未擁有', 'Missing') },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setHcFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      hcFilter === opt.key
+                        ? 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Buffies (增益吊飾) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-cyan-300">{t('增益吊飾：', 'Buffies:')}</span>
+                {(
+                  [
+                    { key: 'all', label: t('不限', 'Any') },
+                    { key: 'any', label: t('有任一', 'Has Any') },
+                    { key: 'full', label: t('全滿 (3)', 'Full (3)') },
+                    { key: 'none', label: t('無', 'None') },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setBuffieFilter(opt.key)}
+                    className={`rounded-md border px-2 py-0.5 font-semibold ${
+                      buffieFilter === opt.key
+                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
                         : 'border-slate-700 bg-[#0f172a] text-slate-400'
                     }`}
                   >

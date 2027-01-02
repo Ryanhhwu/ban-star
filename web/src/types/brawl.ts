@@ -79,6 +79,11 @@ export interface PlayerBrawlerInfo {
   gadgets: PlayerAccessory[];
   gears: PlayerAccessory[];
   hyperCharges?: PlayerAccessory[];
+  buffies?: {
+    gadget: boolean;
+    starPower: boolean;
+    hyperCharge: boolean;
+  };
 }
 
 export interface PlayerProfileData {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="bling8-sp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="14%" stop-color="#2DD4BF"/>
+      <stop offset="28%" stop-color="#4ADE80"/>
+      <stop offset="42%" stop-color="#FDE047"/>
+      <stop offset="57%" stop-color="#FB923C"/>
+      <stop offset="71%" stop-color="#F43F5E"/>
+      <stop offset="85%" stop-color="#E879F9"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+    <clipPath id="clip-sp">
+      <polygon points="12,1.5 15.15,4.39 19.42,4.58 19.61,8.85 22.5,12 19.61,15.15 19.42,19.42 15.15,19.61 12,22.5 8.85,19.61 4.58,19.42 4.39,15.15 1.5,12 4.39,8.85 4.58,4.58 8.85,4.39"/>
+    </clipPath>
+  </defs>
+  <polygon points="12,1.5 15.15,4.39 19.42,4.58 19.61,8.85 22.5,12 19.61,15.15 19.42,19.42 15.15,19.61 12,22.5 8.85,19.61 4.58,19.42 4.39,15.15 1.5,12 4.39,8.85 4.58,4.58 8.85,4.39" fill="#FFC800" stroke="url(#bling8-sp)" stroke-width="3.2" stroke-linejoin="round" clip-path="url(#clip-sp)"/>
+</svg>
