@@ -181,6 +181,14 @@ export function MyBrawlerTab({
   const [gearFilter, setGearFilter] = useState<CountFilter>('all');
   const [hcFilter, setHcFilter] = useState<'all' | '1' | '0'>('all');
   const [buffieFilter, setBuffieFilter] = useState<'all' | 'any' | 'full' | 'none'>('all');
+  const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
+  const rarityById = useMemo(() => {
+    const m = new Map<number, string>();
+    for (const b of allBrawlersMeta) {
+      if (b.rarity?.name) m.set(b.id, b.rarity.name);
+    }
+    return m;
+  }, [allBrawlersMeta]);
   const [selectedRoles, setSelectedRoles] = useState<BrawlerStaticInfo['role'][]>([]);
   const [rosterSort, setRosterSort] = useState<RosterSort>('power');
   const [selectedBrawler, setSelectedBrawler] = useState<PlayerBrawlerInfo | null>(null);
@@ -273,6 +281,10 @@ export function MyBrawlerTab({
           const role = getBrawlerStaticInfo(m.name, m.tactical_tags).role;
           if (!selectedRoles.includes(role)) return false;
         }
+        if (selectedRarities.length > 0) {
+          const rName = m.rarity?.name ?? '';
+          if (!selectedRarities.includes(rName)) return false;
+        }
         if (searchQuery.trim() && !matchesBrawlerSearch(m.name, searchQuery)) {
           return false;
         }
@@ -312,6 +324,10 @@ export function MyBrawlerTab({
         if (selectedRoles.length > 0) {
           const role = getBrawlerStaticInfo(b.name).role;
           if (!selectedRoles.includes(role)) return false;
+        }
+        if (selectedRarities.length > 0) {
+          const rName = rarityById.get(b.id) ?? '';
+          if (!selectedRarities.includes(rName)) return false;
         }
 
         if (searchQuery.trim() && !matchesBrawlerSearch(b.name, searchQuery)) {
@@ -771,7 +787,8 @@ export function MyBrawlerTab({
                     gearFilter !== 'all' ||
                     hcFilter !== 'all' ||
                     buffieFilter !== 'all' ||
-                    selectedRoles.length > 0
+                    selectedRoles.length > 0 ||
+                    selectedRarities.length > 0
                       ? 'bg-[#00E5FF] text-black'
                       : 'bg-[#1e293b] text-slate-200 hover:bg-[#273549]'
                   }`}
@@ -799,55 +816,6 @@ export function MyBrawlerTab({
                     }`}
                   >
                     {s.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Hypercharges (極限威能) */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-fuchsia-400">{t('極限威能：', 'Hypercharge:')}</span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: '1', label: t('已擁有', 'Owned') },
-                    { key: '0', label: t('未擁有', 'Missing') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setHcFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      hcFilter === opt.key
-                        ? 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Buffies (增益吊飾) */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-cyan-300">{t('增益吊飾：', 'Buffies:')}</span>
-                {(
-                  [
-                    { key: 'all', label: t('不限', 'Any') },
-                    { key: 'any', label: t('有任一', 'Has Any') },
-                    { key: 'full', label: t('全滿 (3)', 'Full (3)') },
-                    { key: 'none', label: t('無', 'None') },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => setBuffieFilter(opt.key)}
-                    className={`rounded-md border px-2 py-0.5 font-semibold ${
-                      buffieFilter === opt.key
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-slate-700 bg-[#0f172a] text-slate-400'
-                    }`}
-                  >
-                    {opt.label}
                   </button>
                 ))}
               </div>
@@ -1006,7 +974,9 @@ export function MyBrawlerTab({
 
               {/* Buffies (增益吊飾) */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-cyan-300">{t('增益吊飾：', 'Buffies:')}</span>
+                <span className="bg-gradient-to-r from-cyan-200 via-pink-200 to-amber-200 bg-clip-text font-semibold text-transparent">
+                  {t('增益吊飾：', 'Buffies:')}
+                </span>
                 {(
                   [
                     { key: 'all', label: t('不限', 'Any') },
@@ -1020,7 +990,7 @@ export function MyBrawlerTab({
                     onClick={() => setBuffieFilter(opt.key)}
                     className={`rounded-md border px-2 py-0.5 font-semibold ${
                       buffieFilter === opt.key
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                        ? 'border-pink-300/70 bg-pink-400/15 text-pink-200'
                         : 'border-slate-700 bg-[#0f172a] text-slate-400'
                     }`}
                   >
@@ -1028,6 +998,39 @@ export function MyBrawlerTab({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Rarity Filter */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2.5 text-xs">
+              <span className="font-semibold text-slate-300">{t('稀有度：', 'Rarity:')}</span>
+              {[
+                { key: 'Common', zh: '初始' },
+                { key: 'Rare', zh: '稀有' },
+                { key: 'Super Rare', zh: '超稀有' },
+                { key: 'Epic', zh: '史詩' },
+                { key: 'Mythic', zh: '神話' },
+                { key: 'Legendary', zh: '傳奇' },
+                { key: 'Ultra Legendary', zh: '超傳奇' },
+              ].map((r) => {
+                const active = selectedRarities.includes(r.key);
+                return (
+                  <button
+                    key={r.key}
+                    onClick={() =>
+                      setSelectedRarities((prev) =>
+                        prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key]
+                      )
+                    }
+                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                      active
+                        ? 'border-amber-300 bg-amber-400/20 text-amber-200'
+                        : 'border-slate-700 bg-[#0f172a] text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {lang === 'zh' ? r.zh : r.key}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Role Filter */}
@@ -1062,6 +1065,7 @@ export function MyBrawlerTab({
                     setHcFilter('all');
                     setBuffieFilter('all');
                     setSelectedRoles([]);
+                    setSelectedRarities([]);
                   }}
                   className="ml-auto text-xs font-semibold text-[#00E5FF] hover:underline"
                 >
