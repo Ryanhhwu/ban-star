@@ -194,6 +194,35 @@ export function MyBrawlerTab({
   const [selectedBrawler, setSelectedBrawler] = useState<PlayerBrawlerInfo | null>(null);
   const [showTagSearch, setShowTagSearch] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [rankedHistory, setRankedHistory] = useState<{ date: string; elo: number }[]>([]);
+
+  useEffect(() => {
+    if (!activeProfile?.tag) return;
+    const cleanTag = String(activeProfile.tag).replace(/^#/, '');
+    const storageKey = `banstar_ranked_history_${cleanTag}`;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const localHist: { date: string; elo: number }[] = raw ? JSON.parse(raw) : [];
+      const merged = new Map<string, number>();
+      for (const item of activeProfile.rankedHistory ?? []) {
+        merged.set(item.date, item.elo);
+      }
+      for (const item of localHist) {
+        merged.set(item.date, item.elo);
+      }
+      if (typeof activeProfile.rankedElo === 'number' && activeProfile.rankedElo > 0) {
+        const today = new Date().toISOString().slice(0, 10);
+        merged.set(today, activeProfile.rankedElo);
+      }
+      const next = Array.from(merged.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, elo]) => ({ date, elo }));
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setRankedHistory(next);
+    } catch {
+      setRankedHistory(activeProfile.rankedHistory ?? []);
+    }
+  }, [activeProfile?.tag, activeProfile?.rankedElo, activeProfile?.rankedHistory]);
 
   useEffect(() => {
     if (!selectedBrawler) return;
@@ -748,6 +777,99 @@ export function MyBrawlerTab({
                                 fontSize="9"
                               >
                                 {p.date.slice(5).replace('-', '/')}
+                              </text>
+                            </>
+                          )}
+                        </g>
+                      ))}
+                    </svg>
+                  </div>
+                </div>
+              );
+            })()}
+
+          {rankedHistory.length > 0 &&
+            (() => {
+              const hist =
+                historyRange === '7d'
+                  ? rankedHistory.slice(-7)
+                  : historyRange === '30d'
+                    ? rankedHistory.slice(-30)
+                    : rankedHistory;
+              const vals = hist.map((h) => h.elo);
+              const minVal = Math.min(...vals);
+              const maxVal = Math.max(...vals);
+              const span = Math.max(1, maxVal - minVal);
+              const w = 540;
+              const h = 136;
+              const padX = 28;
+              const padTop = 22;
+              const padBottom = 22;
+              const pts = hist.map((item, idx) => {
+                const x =
+                  hist.length === 1
+                    ? w / 2
+                    : padX + (idx / (hist.length - 1)) * (w - padX * 2);
+                const y =
+                  h -
+                  padBottom -
+                  ((item.elo - minVal) / span) * (h - padTop - padBottom);
+                return { x, y, ...item };
+              });
+              const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+              const maxLabels = 6;
+              const step = Math.max(1, Math.ceil((pts.length - 1) / (maxLabels - 1)));
+              const showLabel = (i: number) =>
+                i === 0 || i === pts.length - 1 || i % step === 0;
+
+              return (
+                <div className="mt-5 border-t-2 border-black/50 pt-4">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-extrabold uppercase tracking-wider text-fuchsia-300">
+                      {t('排位積分變化', 'Ranked ELO History')}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
+                    <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full overflow-visible">
+                      {pts.length > 1 && (
+                        <polyline
+                          fill="none"
+                          stroke="#D946EF"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={polyline}
+                        />
+                      )}
+                      {pts.map((p, i) => (
+                        <g key={p.date}>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={i === pts.length - 1 ? 5 : 3.5}
+                            fill={i === pts.length - 1 ? '#00E5FF' : '#D946EF'}
+                            stroke="#000"
+                            strokeWidth="1.5"
+                          >
+                            <title>{`${p.date}: ${p.elo.toLocaleString()} ELO`}</title>
+                          </circle>
+                          {showLabel(i) && (
+                            <>
+                              <text
+                                x={p.x}
+                                y={p.y - 9}
+                                textAnchor="middle"
+                                className="fill-slate-200 text-[10px] font-bold"
+                              >
+                                {p.elo.toLocaleString()}
+                              </text>
+                              <text
+                                x={p.x}
+                                y={h - 4}
+                                textAnchor="middle"
+                                className="fill-slate-400 text-[9px] font-semibold"
+                              >
+                                {p.date.slice(5)}
                               </text>
                             </>
                           )}

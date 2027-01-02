@@ -75,6 +75,8 @@ export interface PlayerBrawlerInfo {
   rank: number;
   trophies: number;
   highestTrophies: number;
+  rankedElo?: number;
+  rankedHistory?: { date: string; elo: number }[];
   starPowers: PlayerAccessory[];
   gadgets: PlayerAccessory[];
   gears: PlayerAccessory[];
@@ -94,6 +96,8 @@ export interface PlayerProfileData {
   expPoints?: number;
   trophies: number;
   highestTrophies: number;
+  rankedElo?: number;
+  rankedHistory?: { date: string; elo: number }[];
   club?: { tag?: string; name?: string };
   brawlers: PlayerBrawlerInfo[];
   recentStats?: {
