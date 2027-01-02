@@ -1377,7 +1377,14 @@ export function MyBrawlerTab({
             <div className="mt-4 space-y-3 text-xs">
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-emerald-300">
-                  <span>{t('武裝配件 (Gadgets)', 'Gadgets')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <img
+                      src={selectedBrawler.buffies?.gadget ? '/icons/gadget-buffie.svg' : '/icons/gadget.svg'}
+                      alt="武裝配件"
+                      className="h-4 w-4"
+                    />
+                    <span>{t('武裝配件 (Gadgets)', 'Gadgets')}</span>
+                  </span>
                   <span>{selectedBrawler.gadgets.length} / 2</span>
                 </div>
                 <p className="text-slate-200">
@@ -1389,7 +1396,14 @@ export function MyBrawlerTab({
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-[#FFC800]">
-                  <span>{t('能力之星 (Star Powers)', 'Star Powers')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <img
+                      src={selectedBrawler.buffies?.starPower ? '/icons/star-power-buffie.svg' : '/icons/star-power.svg'}
+                      alt="能力之星"
+                      className="h-4 w-4"
+                    />
+                    <span>{t('能力之星 (Star Powers)', 'Star Powers')}</span>
+                  </span>
                   <span>{selectedBrawler.starPowers.length} / 2</span>
                 </div>
                 <p className="text-slate-200">
@@ -1401,7 +1415,10 @@ export function MyBrawlerTab({
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-[#00E5FF]">
-                  <span>{t('強化裝置 (Gears)', 'Gears')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <img src="/icons/gear.svg" alt="強化裝置" className="h-4 w-4" />
+                    <span>{t('強化裝置 (Gears)', 'Gears')}</span>
+                  </span>
                   <span>{selectedBrawler.gears.length} {t('個', '')}</span>
                 </div>
                 <p className="text-slate-200">
@@ -1413,7 +1430,14 @@ export function MyBrawlerTab({
 
               <div className="rounded-xl border-2 border-black bg-[#090d1a] p-3">
                 <div className="mb-1 flex items-center justify-between font-bold text-fuchsia-400">
-                  <span>{t('極限威能 (Hypercharges)', 'Hypercharges')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <img
+                      src={selectedBrawler.buffies?.hyperCharge ? '/icons/hypercharge-buffie.svg' : '/icons/hypercharge.svg'}
+                      alt="極限威能"
+                      className="h-4 w-4"
+                    />
+                    <span>{t('極限威能 (Hypercharges)', 'Hypercharges')}</span>
+                  </span>
                   <span>{selectedBrawler.hyperCharges?.length ?? 0} / 1</span>
                 </div>
                 <p className="text-slate-200">
