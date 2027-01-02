@@ -96,23 +96,23 @@ function MyBrawlerCard({
         </div>
       </div>
 
-      {/* Right: Trophies + Vertical Checkmarks to the right */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="flex items-center gap-1 text-right font-mono text-xs font-black text-[#FFC800]">
-          <img src="/icons/trophy.svg" alt="獎盃" className="h-3.5 w-3.5" />
+      {/* Right: Trophies + 2x2 Equipment Icons */}
+      <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex items-center gap-1.5 text-right font-mono text-sm font-black text-[#FFC800]">
+          <img src="/icons/trophy.svg" alt="獎盃" className="h-4 w-4" />
           <span>{b.trophies}</span>
         </div>
         {(b.gadgets.length >= 2 || b.starPowers.length >= 2 || b.gears.length >= 2 || hcCount >= 1) && (
           <div
             title={readinessTitle}
-            className="flex flex-col items-end justify-center gap-0.5 leading-none"
+            className="grid grid-cols-2 gap-1 leading-none"
           >
             {b.gadgets.length >= 2 && (
               <img
                 src={b.buffies?.gadget ? '/icons/gadget-buffie.svg' : '/icons/gadget.svg'}
                 alt="武裝配件"
                 title={b.buffies?.gadget ? '武裝配件（含增益吊飾）' : '武裝配件'}
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
               />
             )}
             {b.starPowers.length >= 2 && (
@@ -120,7 +120,7 @@ function MyBrawlerCard({
                 src={b.buffies?.starPower ? '/icons/star-power-buffie.svg' : '/icons/star-power.svg'}
                 alt="能力之星"
                 title={b.buffies?.starPower ? '能力之星（含增益吊飾）' : '能力之星'}
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
               />
             )}
             {b.gears.length >= 2 && (
@@ -128,7 +128,7 @@ function MyBrawlerCard({
                 src="/icons/gear.svg"
                 alt="強化裝置"
                 title="強化裝置"
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
               />
             )}
             {hcCount >= 1 && (
@@ -136,7 +136,7 @@ function MyBrawlerCard({
                 src={b.buffies?.hyperCharge ? '/icons/hypercharge-buffie.svg' : '/icons/hypercharge.svg'}
                 alt="極限威能"
                 title={b.buffies?.hyperCharge ? '極限威能（含增益吊飾）' : '極限威能'}
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
               />
             )}
           </div>
