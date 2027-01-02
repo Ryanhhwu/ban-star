@@ -128,7 +128,7 @@ function MyBrawlerCard({
             <img
               src="/icons/gadget.svg"
               alt=""
-              className="pointer-events-none absolute -top-0.5 left-0.5 h-4 w-4 grayscale opacity-50"
+              className="pointer-events-none absolute top-0 left-1 h-4 w-4 grayscale opacity-20"
             />
           </div>
         ) : (
@@ -158,7 +158,7 @@ function MyBrawlerCard({
             <img
               src="/icons/star-power.svg"
               alt=""
-              className="pointer-events-none absolute -top-0.5 left-0.5 h-4 w-4 grayscale opacity-50"
+              className="pointer-events-none absolute top-0 left-1 h-4 w-4 grayscale opacity-20"
             />
           </div>
         ) : (
@@ -184,7 +184,7 @@ function MyBrawlerCard({
             <img
               src="/icons/gear.svg"
               alt=""
-              className="pointer-events-none absolute -top-0.5 left-0.5 h-4 w-4 grayscale opacity-50"
+              className="pointer-events-none absolute top-0 left-1 h-4 w-4 grayscale opacity-20"
             />
           </div>
         ) : (
