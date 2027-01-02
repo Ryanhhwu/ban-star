@@ -93,7 +93,7 @@ function MyBrawlerCard({
           <div className="mt-1 flex items-center gap-2">
             <span
               title={`戰力等級 Lv.${b.power}`}
-              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2 border-fuchsia-400 text-[13px] font-black leading-none text-white"
+              className="flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border-2 border-fuchsia-400 text-[10px] font-black leading-none text-white"
             >
               {b.power}
             </span>
